@@ -151,8 +151,9 @@ pass@1 / pass@2 / quality of the 6-task set; the 2-seed ranking follows when eve
 
 | setup | joined s1 | joined s2 | joined2 s1 | joined2 s2 |
 |---|---|---|---|---|
-| DeepSeek alone | 0 / 1 / 0.857, 131 min | 1 / 3 / 0.947, 150 min | 1 / 3 / 0.947, 104 min | queued |
+| DeepSeek alone | 0 / 1 / 0.857, 131 min | 1 / 3 / 0.947, 150 min | 1 / 3 / 0.947, 104 min | 0 / 1 / 0.919, 89 min |
 | DS + DeepSeek review | 2 / 2 / 0.978, 177 min | 2 / 4 / 0.904, 317 min | 1 / 3 / 0.939, 210 min | queued |
+| nav DS + driver DS (pair) | 1 / 3 / 0.982, 329 min | 2 / 3 / 0.931, 233 min | 2 / 5 / 0.964, 209 min | queued |
 
 - DeepSeek alone on joined, seed 2 vs seed 1: py_patcher and py_release now pass on attempt 2 and py_scheduler on
   attempt 1 (all failed in seed 1); kt_cache_render passed on attempt 2 in seed 1 and fails both here; sh_log_report
@@ -160,6 +161,12 @@ pass@1 / pass@2 / quality of the 6-task set; the 2-seed ranking follows when eve
 - DS + DeepSeek review on joined, seed 2 vs seed 1: py_patcher and py_release now pass on attempt 2 (failed in seed 1),
   the other four are the same (kt_cache_render and py_scheduler pass first try, sh_log_report and sh_ops fail).
   Quality drops (0.904 vs 0.978) because the failing bash tasks score lower; 1.8x the time.
+- DS>DS pair on joined, seed 2 vs seed 1: 3 of 6 in both, but py_release now passes on attempt 2 and py_patcher
+  fails both (passed on attempt 2 in seed 1); py_scheduler moves to attempt 1. Same total, one task swaps.
+- DeepSeek alone on joined2, seed 2 vs seed 1: 1 vs 3; kt_booking (first try in seed 1) and py_splitter (attempt 2)
+  now fail both attempts, py_build passes on attempt 2 in both, the other three fail in both. Over the 12 joined tasks
+  DeepSeek alone solves 4 in both seeds (1 + 3, then 3 + 1): each 6-task set moves by 2 between seeds while the
+  12-task total stays put, so compare setups on the pooled 12 and only read gaps of 3 or more.
 
 ## Smoke follow-up (queued)
 
