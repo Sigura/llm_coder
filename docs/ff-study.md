@@ -171,9 +171,11 @@ pass@1 / pass@2 / quality of the 6-task set; the 2-seed ranking follows when eve
 ## Smoke follow-up (queued)
 
 Smoke's seed-1 0.997 on DS + Qwen3.8 review is 0.009 over the no-FF mean, inside the 0.02-0.04 seed spread. To
-settle it, on the 29 tasks (stack/scripts/tmp_ff_smoke.sh, one KT slot, interleaved): smoke-judged seed 1, smoke
-seeds 2-3 and compile seeds 2-3 for DS + Qwen3.8 review (compile seed 1 is in tmp_ff_next.sh), and smoke-judged
-seed 1, smoke seeds 2-3 and compile seeds 1-3 for the DS>DS pair. Why a judged smoke: of 102 stored smoke failures
+settle it, on the 29 tasks (stack/scripts/tmp_ff_smoke.sh, two workers): smoke-judged seed 1, smoke seeds 2-3 and
+compile seed 2 for DS + Qwen3.8 review (compile seed 1 is in tmp_ff_next.sh), and smoke-judged seed 1, smoke seeds
+2-3 and compile seeds 1-2 for the DS>DS pair. Compile seed 3 was dropped to save ~11 h, so compile has 2 seeds per
+setup and smoke 3. The pair worker starts when lane b exits and runs the pair first (KT only, no competition with lane
+a for the single Qwen3.8 slot); the rq8 worker starts when both lanes have exited. Why a judged smoke: of 102 stored smoke failures
 only 7 predicted an output that is written in the task text, and 40 were on attempts that passed the hidden tests
 anyway, so most smoke catches are false alarms that cost a full rewrite. A judge call costs a word, not a file.
 
@@ -214,4 +216,5 @@ anyway, so most smoke catches are false alarms that cost a full rewrite. A judge
   (29); seed 2 on the 12 joined tasks for DS + Qwen3.8 review (compile and off).
 - tmp_ff_next.sh b: seed 2 on the 12 joined tasks: DS>DS pair joined (running), then DeepSeek alone, DS +
   DeepSeek review and the pair on joined2.
-- tmp_ff_smoke.sh (when lane a or b frees a slot): the smoke follow-up above, ~75-80 h.
+- tmp_ff_smoke.sh: the smoke follow-up above; pair worker from ~Nov 29 17:00, rq8 worker from ~Nov 30 20:00,
+  done around Dec 1.
