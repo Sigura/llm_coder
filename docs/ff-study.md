@@ -152,7 +152,7 @@ pass@1 / pass@2 / quality of the 6-task set; the 2-seed ranking follows when eve
 | setup | joined s1 | joined s2 | joined2 s1 | joined2 s2 |
 |---|---|---|---|---|
 | DeepSeek alone | 0 / 1 / 0.857, 131 min | 1 / 3 / 0.947, 150 min | 1 / 3 / 0.947, 104 min | 0 / 1 / 0.919, 89 min |
-| DS + DeepSeek review | 2 / 2 / 0.978, 177 min | 2 / 4 / 0.904, 317 min | 1 / 3 / 0.939, 210 min | queued |
+| DS + DeepSeek review | 2 / 2 / 0.978, 177 min | 2 / 4 / 0.904, 317 min | 1 / 3 / 0.939, 210 min | 2 / 5 / 0.895, 208 min |
 | nav DS + driver DS (pair) | 1 / 3 / 0.982, 329 min | 2 / 3 / 0.931, 233 min | 2 / 5 / 0.964, 209 min | queued |
 
 - DeepSeek alone on joined, seed 2 vs seed 1: py_patcher and py_release now pass on attempt 2 and py_scheduler on
@@ -166,7 +166,13 @@ pass@1 / pass@2 / quality of the 6-task set; the 2-seed ranking follows when eve
 - DeepSeek alone on joined2, seed 2 vs seed 1: 1 vs 3; kt_booking (first try in seed 1) and py_splitter (attempt 2)
   now fail both attempts, py_build passes on attempt 2 in both, the other three fail in both. Over the 12 joined tasks
   DeepSeek alone solves 4 in both seeds (1 + 3, then 3 + 1): each 6-task set moves by 2 between seeds while the
-  12-task total stays put, so compare setups on the pooled 12 and only read gaps of 3 or more.
+  12-task total stays put.
+- DS + DeepSeek review on joined2, seed 2 vs seed 1: 5 vs 3; kt_booking, py_build (attempt 2) and py_splitter (first
+  try) now pass, sh_files (first try in seed 1) fails both; py_table and sh_net pass in both. Quality drops (0.895 vs
+  0.939) because sh_files scores low. Over the 12 joined tasks: 9 in seed 2 vs 5 in seed 1, with no FF and the same
+  setup. So a pooled 12-task gap of 4 can be pure seed noise; single-seed joined comparisons (including every Step 3
+  joined cell) only count where an FF-changed attempt explains the difference, and setups are ranked on the 2-seed
+  pool.
 
 ## Smoke follow-up (queued)
 
