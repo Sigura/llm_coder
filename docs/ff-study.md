@@ -63,6 +63,7 @@ The 12 joined tasks, pass@2 pooled over joined + joined2 ("from FF" = FF-changed
 | setup | no FF s1 | FF s1 | from FF | no FF s2 | min/task, no FF s1 | min/task, FF s1 |
 |---|---|---|---|---|---|---|
 | DS + Qwen3.8 review | 7 | **11** | 2 | running | 41.0 | 46.5 |
+| DS + Qwen3.8 review, compile gate only | 7 | 7 | 0 | running | 41.0 | 35.9 |
 | DS + DeepSeek review | 5 | 10 | 2 | 9 | 32.3 | 44.9 |
 | nav DS + driver DS (pair) | 8 | 9 | 1 | 5 | 44.8 | 55.8 |
 | DeepSeek alone | 4 | 5 | — | 4 | 19.6 | 36.4 |
@@ -144,7 +145,7 @@ pass@2 / quality, time. "FF changed" = attempts where a check failed and a fix t
 | DS + Qwen3.8 review | 20 / **28** / **0.997**, 357 min | 19.7 / 27.0 / 0.988, ~256 min | 4 / **11** / **0.995**, 558 min | 3 / 7 / 0.960, 492 min | 8 / 5 |
 | nav DS + driver DS (pair) | 20 / 26 / 0.979, 567 min | 19.7 / 25.7 / 0.971, ~260 min | 5 / 9 / 0.985, 669 min | 3 / 8 / 0.973, 538 min | 8 / 7 |
 | DS + Qwen3.8 review only on FF fail | 21 / 27 / 0.981, 279 min | 19.7 / 27.0 / 0.988, ~256 min | 0 / 5 / 0.950, 355 min | 3 / 7 / 0.960, 492 min | 12 / 3 |
-| DS + Qwen3.8 review, compile gate only | 18 / 28 / 0.989, 410 min | 19.7 / 27.0 / 0.988, ~256 min | running | 3 / 7 / 0.960, 492 min | 0 / — |
+| DS + Qwen3.8 review, compile gate only | 18 / 28 / 0.989, 410 min | 19.7 / 27.0 / 0.988, ~256 min | 5 / 7 / 0.960, 431 min | 3 / 7 / 0.960, 492 min | 0 / 1 |
 | Qwen3.8 + DeepSeek review | 17 / **24** / **0.962**, 158 min | 12.3 / 20.3 / 0.902, ~161 min | — | | 13 / — |
 
 - On DeepSeek the checks change about 8-12 attempts per 29-task run and turn 1-3 of them into passes; the rest are
@@ -179,6 +180,12 @@ pass@2 / quality, time. "FF changed" = attempts where a check failed and a fix t
   kt_booking and the gain sh_files had no FF change: noise. Readout: on the 29 tasks it ties no FF at +9% time; on
   the joined tasks it is 2 under no FF (noise-sized) and 6 under always-review, because most of the review's fixes
   come on attempts whose checks pass. Gating the review on FF drops the review's value; don't use it.
+- DS + Qwen3.8 review + compile gate only on the 12 joined tasks: 7 vs 7 without FF and 11 with smoke; pass@1 5 vs
+  3 and 4, quality 0.960 vs 0.960 and 0.995, 431 vs 492 and 558 min. Joined 4 of 6 (no FF 3), joined2 3 of 6 (no FF
+  4). The gate fired on 1 of 19 attempts (sh_net attempt 1 on joined2, fixed, still failed; passed on attempt 2).
+  Every other change against no FF had no FF change: joined gains py_release, sh_ops, loss py_patcher; joined2 gain
+  py_splitter, losses py_build, py_table; kt_booking moved to a first-try pass. All noise. Readout: the compile gate
+  is a no-op on DeepSeek's joined tasks; smoke's 4 extra solves there come from smoke (2 traced fixes) and noise.
 - Qwen3.8 + DeepSeek review + FF smoke, 29 tasks: 17 / 24 / 0.962 in 158 min against the no-FF mean 12.3 / 20.3 /
   0.902 (seeds 21, 21, 19) in ~161 min. FF changed 13 attempts: 4 fixes then passed (kt_fix_money, kt_render,
   py_expr_eval, sh_retry, all attempt 1), 3 fixes still failed, 5 attempts passed although the check still failed
