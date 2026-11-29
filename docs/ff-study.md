@@ -232,7 +232,7 @@ pass@1 / pass@2 / quality of the 6-task set; the 2-seed ranking follows when eve
   Pooled over both seeds (of 24): DS + DeepSeek review 14, pair 13, DeepSeek alone 8; DS + Qwen3.8 review 7 in seed 1,
   seed 2 queued in lane a.
 
-## Smoke follow-up (queued)
+## Smoke follow-up (running)
 
 Smoke's seed-1 0.997 on DS + Qwen3.8 review is 0.009 over the no-FF mean, inside the 0.02-0.04 seed spread. To
 settle it, on the 29 tasks (stack/scripts/tmp_ff_smoke.sh, two workers): smoke-judged seed 1, smoke seeds 2-3 and
@@ -242,6 +242,20 @@ setup and smoke 3. The pair worker starts when lane b exits and runs the pair fi
 a for the single Qwen3.8 slot); the rq8 worker starts when both lanes have exited. Why a judged smoke: of 102 stored smoke failures
 only 7 predicted an output that is written in the task text, and 40 were on attempts that passed the hidden tests
 anyway, so most smoke catches are false alarms that cost a full rewrite. A judge call costs a word, not a file.
+
+| setup, 29 tasks | FF | pass@1 / pass@2 / quality | time | failed checks | FF fixes then passed | false alarms (passed, check still failed) |
+|---|---|---|---|---|---|---|
+| DS>DS pair | off (3-seed mean) | 19.7 / 25.7 / 0.971 | ~260 min | — | — | — |
+| DS>DS pair | smoke s1 | 20 / 26 / 0.979 | 567 min | 20 | 1 | 4 |
+| DS>DS pair | smoke-judged s1 | 19 / 26 / 0.977 | 478 min | 10 | 3 | 1 |
+
+- DS>DS pair smoke-judged s1: the judge said "expectation wrong" on 7 of 16 smoke mismatches (44%); 5 of those 7
+  attempts passed the hidden tests (judge right, no rewrite), 2 failed (py_fix_merge_intervals attempt 1, sh_wordfreq
+  attempt 1). Code-wrong verdicts led to 4 fixes and 3 then passed (sh_access_log attempt 2, sh_env_export and sh_retry
+  attempt 1). Against smoke s1: pass@2 26 vs 26, failed checks 10 vs 20, false alarms 1 vs 4, 0.84x the time (both
+  shared KT). Ten tasks changed marks against smoke s1, nearly all attempt shifts with no FF change (gains
+  py_e_logstats, py_typed_load; losses py_expr_eval, py_fix_merge_intervals): noise. Readout: judging halves the
+  checks that trigger a rewrite at no loss in score; smoke seeds 2-3 decide whether either beats no FF.
 
 ## Open questions and expectations (written Nov 29, before the results)
 
