@@ -21,7 +21,8 @@ joined tasks, practices), this file (FF). State 2026-11-29 06:50; step 3 and the
   0.997 on the 29 tasks (28 solved, no-FF mean 27.0), at 1.4x the time; with the plain gate the time cost should be
   near zero (DeepSeek's gate-catchable share is 6%).
 - **Single-seed joined-task results are noise-bound.** DS + DeepSeek review solved 5 of 12 joined tasks without FF and
-  10 with FF, although FF changed only 2 attempts: run-to-run variation of ±several tasks on 6-task sets.
+  10 with FF, although FF changed only 2 attempts; a second no-FF seed then solved 9. The same setup moves by up to 4 of
+  12 between seeds, so on the joined tasks only FF-changed attempts that then passed count as FF's effect.
 
 ## What FF is
 
