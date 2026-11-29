@@ -24,6 +24,49 @@ joined tasks, practices), this file (FF). State 2026-11-29 06:50; step 3 and the
   10 with FF, although FF changed only 2 attempts; a second no-FF seed then solved 9. The same setup moves by up to 4 of
   12 between seeds, so on the joined tasks only FF-changed attempts that then passed count as FF's effect.
 
+### At a glance
+
+tg = single-stream decode of the writer, tok/s (DeepSeek on KT shares two slots with other runs, about 12 tok/s each
+when both are busy). min/task = eval wall time / tasks in the run, all attempts included. DeepSeek runs shared KT with
+another run most of the time, so their times are pessimistic and noisy.
+
+Best setup per practice, 29 tasks, 3 seeds, no FF ([pair-eval-winners.md](pair-eval-winners.md)):
+
+| practice | best setup | quality | pass@2 | pass@1 | min per solved task | min/task | writer tg |
+|---|---|---|---|---|---|---|---|
+| solo + reviewer | DeepSeek + Qwen3.8 review | **0.988** | **27.0** | 19.7 | 9.5 | 8.8 | 18–20 (KT) |
+| pair | nav DS + driver DS | 0.971 | 25.7 | 19.7 | 10.1 | 9.0 | 18–20 (KT) |
+| pair, tests first | nav Qwen3.8 + driver DS | 0.966 | 26.0 | **21.3** | 18.6 | 16.7 | 18–20 (KT) |
+| pair, keep the pre-review file | nav DS + driver DS | 0.965 | 25.3 | 18.7 | 12.7 | 11.1 | 18–20 (KT) |
+| solo | DeepSeek alone | 0.938 | 24.7 | 19.0 | 6.6 | 5.6 | 14.1–14.5 (llama.cpp) |
+| best Qwen-only | nav Qwen3.8 + driver Qwen3.8, tests first | 0.940 | 21.7 | 17.0 | 9.8 | 7.3 | 31–35 |
+| solo, small writer | Qwen3.8 alone | 0.825 | 15.7 | 9.0 | 2.7 | 1.5 | 31–35 |
+
+FF practices, 29 tasks, pass@1 / pass@2 / quality (* = the 95% CI of the net gain over off excludes 0):
+
+| writer setup | FF | result | min/task | no FF | min/task, no FF |
+|---|---|---|---|---|---|
+| Qwen3.8 alone, 3 seeds | compile gate | 11.0 / 17.3 / 0.864, net +2.7 * | 1.7 | 9.0 / 14.7 / 0.821 | 1.6 |
+| Qwen3.8 alone, 3 seeds | smoke | 11.3 / 17.7 / 0.891, net +3.0 * | 2.6 | 9.0 / 14.7 / 0.821 | 1.6 |
+| Qwen3.8 alone, 3 seeds | compile gate + rules2 | 13.3 / 17.7 / 0.886, net +3.0 | 1.5 | 9.0 / 14.7 / 0.821 | 1.6 |
+| DS + Qwen3.8 review, seed 1 | smoke | 20 / 28 / 0.997 | 12.3 | 19.7 / 27.0 / 0.988 (mean) | 8.8 |
+| DS + Qwen3.8 review, seed 1 | compile gate | 18 / 28 / 0.989 | 14.1 | 19.7 / 27.0 / 0.988 (mean) | 8.8 |
+| DS + Qwen3.8 review, seed 1 | review only on FF fail | 21 / 27 / 0.981 | 9.6 | 19.7 / 27.0 / 0.988 (mean) | 8.8 |
+| Qwen3.8 + DeepSeek review, seed 1 | smoke | 17 / 24 / 0.962 | 5.4 | 12.3 / 20.3 / 0.902 (mean) | 5.6 |
+| DeepSeek alone, seed 1 | smoke | 21 / 25 / 0.973 | 12.7 | 19.0 / 24.7 / 0.938 (mean) | 5.5 |
+
+The compile-gate run on DS + Qwen3.8 review fired on 0 of 40 attempts, so its extra time most likely comes from
+sharing KT with the other lanes, not from the gate.
+
+The 12 joined tasks, pass@2 pooled over joined + joined2 ("from FF" = FF-changed attempts that then passed):
+
+| setup | no FF s1 | FF s1 | from FF | no FF s2 | min/task, no FF s1 | min/task, FF s1 |
+|---|---|---|---|---|---|---|
+| DS + Qwen3.8 review | 7 | **11** | 2 | running | 41.0 | 46.5 |
+| DS + DeepSeek review | 5 | 10 | 2 | 9 | 32.3 | 44.9 |
+| nav DS + driver DS (pair) | 8 | 9 | 1 | 3 + running | 44.8 | 55.8 |
+| DeepSeek alone | 4 | 5 | — | 4 | 19.6 | 36.4 |
+
 ## What FF is
 
 After each draft (and after review, if the setup has one) the harness runs checks that cannot leak the hidden tests and
