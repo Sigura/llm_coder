@@ -1,7 +1,7 @@
 # Fast feedback (FF) study: results and findings (Nov 26-29)
 
 Files: [pair-eval-winners.md](pair-eval-winners.md) (winners), [pair-eval-report.md](pair-eval-report.md) (matrix,
-joined tasks, practices), this file (FF). State 2026-11-29 04:20; step 3 and the smoke follow-up still running (see the end).
+joined tasks, practices), this file (FF). State 2026-11-29 06:50; step 3 and the smoke follow-up still running (see the end).
 
 ## Summary
 
@@ -100,7 +100,7 @@ pass@2 / quality, time. "FF changed" = attempts where a check failed and a fix t
 | DS + Qwen3.8 review | 20 / **28** / **0.997**, 357 min | 19.7 / 27.0 / 0.988, ~256 min | 4 / **11** / **0.995**, 558 min | 3 / 7 / 0.960, 492 min | 8 / 5 |
 | nav DS + driver DS (pair) | 20 / 26 / 0.979, 567 min | 19.7 / 25.7 / 0.971, ~260 min | 5 / 9 / 0.985, 669 min | 3 / 8 / 0.973, 538 min | 8 / 7 |
 | DS + Qwen3.8 review only on FF fail | 21 / 27 / 0.981, 279 min | 19.7 / 27.0 / 0.988, ~256 min | 0 / 5 / 0.950, 355 min | 3 / 7 / 0.960, 492 min | 12 / 3 |
-| Qwen3.8 + DeepSeek review | queued (29 only) | 12.3 / 20.3 / 0.902 | — | | |
+| Qwen3.8 + DeepSeek review | 17 / **24** / **0.962**, 158 min | 12.3 / 20.3 / 0.902, ~161 min | — | | 13 / — |
 
 - On DeepSeek the checks change about 8-12 attempts per 29-task run and turn 1-3 of them into passes; the rest are
   false alarms (4-5 per run) or "fixes" that still fail. Gains are +0 to +1.3 tasks at 1.4-2.2x the time.
@@ -134,6 +134,15 @@ pass@2 / quality, time. "FF changed" = attempts where a check failed and a fix t
   kt_booking and the gain sh_files had no FF change: noise. Readout: on the 29 tasks it ties no FF at +9% time; on
   the joined tasks it is 2 under no FF (noise-sized) and 6 under always-review, because most of the review's fixes
   come on attempts whose checks pass. Gating the review on FF drops the review's value; don't use it.
+- Qwen3.8 + DeepSeek review + FF smoke, 29 tasks: 17 / 24 / 0.962 in 158 min against the no-FF mean 12.3 / 20.3 /
+  0.902 (seeds 21, 21, 19) in ~161 min. FF changed 13 attempts: 4 fixes then passed (kt_fix_money, kt_render,
+  py_expr_eval, sh_retry, all attempt 1), 3 fixes still failed, 5 attempts passed although the check still failed
+  (false alarms). Against seed 1 the run gains py_expr_eval (an FF fix; failed both attempts without FF),
+  py_e_logstats, py_semver_range, sh_csv_col and sh_e_lowercase (no FF change) and loses py_shell_split and
+  sh_wordfreq (no FF change). kt_fix_money and kt_render passed on attempt 2 without FF, so FF moved them to pass@1.
+  Readout: pass@2 is 3 over the best no-FF seed, but only 1 of those solves traces to FF, so most of the gap is
+  seed noise; the pass@1 gain (+4.7) is partly FF (2-3 first-try passes). Same time: the checks are cheap next to
+  Qwen3.8's own turns. Still well under DS + Qwen3.8 review (28 / 0.997).
 - First solves by any setup: py_release and sh_ops (DS + DeepSeek review + FF, old joined set).
 
 ## Seed 2 on the 12 joined tasks (running)
@@ -192,10 +201,9 @@ anyway, so most smoke catches are false alarms that cost a full rewrite. A judge
   before replying" unless the agent has the tool.
 - Default coder: DeepSeek + Qwen3.8 review plus the compile gate. Skip the smoke run.
 
-## Still running (Nov 29, 04:20)
+## Still running (Nov 29, 06:50)
 
-- tmp_ff_combo.sh review: Qwen3.8 + DeepSeek review + FF smoke (29, running); review only on FF fail is done.
-- tmp_ff_next.sh a (after the review lane): DS + Qwen3.8 review + compile gate only (29, joined, joined2), + rules2
+- tmp_ff_next.sh a: DS + Qwen3.8 review + compile gate only (29 running, joined, joined2), + rules2
   (29); seed 2 on the 12 joined tasks for DS + Qwen3.8 review (compile and off).
 - tmp_ff_next.sh b: seed 2 on the 12 joined tasks: DS>DS pair joined (running), then DeepSeek alone, DS +
   DeepSeek review and the pair on joined2.
