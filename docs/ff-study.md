@@ -101,6 +101,7 @@ pass@2 / quality, time. "FF changed" = attempts where a check failed and a fix t
 | DS + Qwen3.8 review | 20 / **28** / **0.997**, 357 min | 19.7 / 27.0 / 0.988, ~256 min | 4 / **11** / **0.995**, 558 min | 3 / 7 / 0.960, 492 min | 8 / 5 |
 | nav DS + driver DS (pair) | 20 / 26 / 0.979, 567 min | 19.7 / 25.7 / 0.971, ~260 min | 5 / 9 / 0.985, 669 min | 3 / 8 / 0.973, 538 min | 8 / 7 |
 | DS + Qwen3.8 review only on FF fail | 21 / 27 / 0.981, 279 min | 19.7 / 27.0 / 0.988, ~256 min | 0 / 5 / 0.950, 355 min | 3 / 7 / 0.960, 492 min | 12 / 3 |
+| DS + Qwen3.8 review, compile gate only | 18 / 28 / 0.989, 410 min | 19.7 / 27.0 / 0.988, ~256 min | running | 3 / 7 / 0.960, 492 min | 0 / — |
 | Qwen3.8 + DeepSeek review | 17 / **24** / **0.962**, 158 min | 12.3 / 20.3 / 0.902, ~161 min | — | | 13 / — |
 
 - On DeepSeek the checks change about 8-12 attempts per 29-task run and turn 1-3 of them into passes; the rest are
