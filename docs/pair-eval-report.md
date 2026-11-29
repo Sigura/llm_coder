@@ -329,6 +329,8 @@ Readout (one seed, 12 tasks: a 1-2 task gap is within noise; the 29-task matrix 
   Qwen3.8 review nearly double it (8 and 7 vs 4), DeepSeek review adds one.
 - Qwen3.8 as reviewer beats DeepSeek reviewing itself here (7 vs 5, losses 1 vs 3), unlike on the 29 small tasks,
   where both were level (27.0 vs 26.3 over 3 seeds); a fresh model seems to matter more on larger files.
+  Update Nov 29: DS + DeepSeek review solved 9 of 12 in seed 2 without FF, so this gap is seed noise
+  (ff-study.md, "Seed 2 on the 12 joined tasks").
 - The pair is the best on joined tasks by one task and 0.013 quality, at about the same time per solved task as Qwen3.8
   review (67 vs 70 min); all its calls go to KT, while Qwen3.8 review moves the reviewer onto its own GPU.
 

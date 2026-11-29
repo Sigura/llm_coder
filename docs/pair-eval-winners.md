@@ -127,12 +127,15 @@ with integration tests (18-71 hidden tests). Details: [pair-eval-report.md](pair
   +0.06-0.07 quality, pass@1 3 vs 1).
 - Who looks matters less than that someone looks: the top three are within a seed's noise on each set, and the order
   flips between sets (review first on small tasks, pair first on joined, by one task).
-- Qwen3.8 is the better reviewer for DeepSeek than DeepSeek itself: level on small tasks, 7 vs 5 on joined tasks
-  (losses against solo 1 vs 3). A different model catches more of the writer's own blind spots (one seed; hypothesis).
+- Qwen3.8 vs DeepSeek as DeepSeek's reviewer: level on small tasks. The seed-1 joined gap (7 vs 5) did not hold: DS +
+  DeepSeek review solved 9 of 12 in seed 2 (Nov 29, no FF), so the "fresh model catches more" hypothesis is
+  unsupported until DS + Qwen3.8 review's seed 2 is in ([ff-study.md](ff-study.md), "Seed 2").
 - Why review stays the default: best on the 29-task set over 3 seeds (the only setup whose gain over solo is
   significant), level with the pair on joined tasks, and its reviewer runs on Qwen3.8's GPU instead of a second KT call.
 - Not settled: 3 joined tasks are solved by no setup (one test short in most cases), and the joined numbers are one
-  seed. More seeds on the 12 joined tasks would decide pair vs review; the fast-feedback study (report, "Practices to
+  seed. Seed 2 (running, [ff-study.md](ff-study.md)) shows one setup moving by up to 4 of 12 between seeds
+  (DeepSeek alone 4 and 4, DS + DeepSeek review 5 and 9), so the seed-1 joined order above is within noise apart
+  from DeepSeek alone being last. The 2-seed pool will decide pair vs review; the fast-feedback study (report, "Practices to
   test next") is the next lever, mainly for Qwen writers, Kotlin and bash.
 
 ## Headline (sort: quality, then pass@1; generated)
