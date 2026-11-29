@@ -179,6 +179,30 @@ a for the single Qwen3.8 slot); the rq8 worker starts when both lanes have exite
 only 7 predicted an output that is written in the task text, and 40 were on attempts that passed the hidden tests
 anyway, so most smoke catches are false alarms that cost a full rewrite. A judge call costs a word, not a file.
 
+## Open questions and expectations (written Nov 29, before the results)
+
+Stated up front so the final readout can be checked against them. Thresholds use the noise levels measured so far:
+quality moves 0.02-0.04 between seeds on the 29 tasks, and a 6-task joined set moves by 2.
+
+| question | runs that answer it | expectation | if confirmed | if not |
+|---|---|---|---|---|
+| Is smoke worth its time on the default (DS + Qwen3.8 review)? Seed 1: 0.997 / 28 vs no-FF mean 0.988 / 27.0 at 1.4x the time, inside seed noise | smoke s2-3, compile s1-2 | smoke s2-3 at 0.985-0.995; compile level with smoke at ~1.05x the no-FF time | "compile on, smoke off" becomes firm for every setup | smoke >= 0.995 on all 3 seeds and compile below: smoke becomes an opt-in for hard tasks |
+| Does a judged smoke keep smoke's gains at less cost? | smoke-judged s1 (rQ8, pair) | "expectation wrong" on ~30-50% of mismatches; score like smoke; time between compile and smoke | smoke-judged replaces smoke as the extra-check level | judge clears real bugs (an "expectation wrong" attempt then fails the tests): judged smoke is dropped too |
+| Joined-task ranking over 2 seeds | seed 2 on joined/joined2 for all four setups | DS + Qwen3.8 review first; pair and DS + DeepSeek review within 2 of 12 (a tie); DeepSeek alone last (4 of 12 in both seeds) | the default holds on harder tasks | the default loses by 3+ of 12: re-rank on the pooled 2-seed numbers |
+| Do the writer rules help DeepSeek? | rules2 on DS + Qwen3.8 review (29) | about +0 (DeepSeek's gate-catchable share is 6%) | rules stay a Qwen-only suggestion | +2 or more pass@1 with an FF-free explanation: suggest them for every writer |
+
+Already settled: review only on FF fail drops the review's value (Step 3); Qwen3.8 + DeepSeek review gains 1 solve
+from FF, the rest is noise.
+
+What may change in the recommendations:
+- Likely: "compile gate always on, smoke off" for every setup, not only Qwen3.8.
+- Possible: smoke-judged replaces smoke as the extra-check option, or the smoke advice becomes "not worth it, even
+  judged".
+- Not expected to change: DeepSeek + Qwen3.8 review stays the default; the rules stay Qwen-specific.
+- For CLAUDE.md and hooks: keep the syntax-check hook (the compile gate's counterpart) and "run the real check, don't
+  predict it"; possibly add "when your own expected output disagrees with the code, check the spec before changing
+  the code".
+
 ## Findings
 
 1. **Compile errors are cheap to catch and the writer fixes them.** Kotlin: 6 of 6 caught attempts fixed and passed.
