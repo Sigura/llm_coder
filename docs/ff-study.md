@@ -64,7 +64,7 @@ The 12 joined tasks, pass@2 pooled over joined + joined2 ("from FF" = FF-changed
 |---|---|---|---|---|---|---|
 | DS + Qwen3.8 review | 7 | **11** | 2 | running | 41.0 | 46.5 |
 | DS + DeepSeek review | 5 | 10 | 2 | 9 | 32.3 | 44.9 |
-| nav DS + driver DS (pair) | 8 | 9 | 1 | 3 + running | 44.8 | 55.8 |
+| nav DS + driver DS (pair) | 8 | 9 | 1 | 5 | 44.8 | 55.8 |
 | DeepSeek alone | 4 | 5 | — | 4 | 19.6 | 36.4 |
 
 ## What FF is
@@ -198,7 +198,7 @@ pass@1 / pass@2 / quality of the 6-task set; the 2-seed ranking follows when eve
 |---|---|---|---|---|
 | DeepSeek alone | 0 / 1 / 0.857, 131 min | 1 / 3 / 0.947, 150 min | 1 / 3 / 0.947, 104 min | 0 / 1 / 0.919, 89 min |
 | DS + DeepSeek review | 2 / 2 / 0.978, 177 min | 2 / 4 / 0.904, 317 min | 1 / 3 / 0.939, 210 min | 2 / 5 / 0.895, 208 min |
-| nav DS + driver DS (pair) | 1 / 3 / 0.982, 329 min | 2 / 3 / 0.931, 233 min | 2 / 5 / 0.964, 209 min | queued |
+| nav DS + driver DS (pair) | 1 / 3 / 0.982, 329 min | 2 / 3 / 0.931, 233 min | 2 / 5 / 0.964, 209 min | 0 / 2 / 0.807, 293 min |
 
 - DeepSeek alone on joined, seed 2 vs seed 1: py_patcher and py_release now pass on attempt 2 and py_scheduler on
   attempt 1 (all failed in seed 1); kt_cache_render passed on attempt 2 in seed 1 and fails both here; sh_log_report
@@ -218,6 +218,12 @@ pass@1 / pass@2 / quality of the 6-task set; the 2-seed ranking follows when eve
   setup. So a pooled 12-task gap of 4 can be pure seed noise; single-seed joined comparisons (including every Step 3
   joined cell) only count where an FF-changed attempt explains the difference, and setups are ranked on the 2-seed
   pool.
+- DS>DS pair on joined2, seed 2 vs seed 1: 2 vs 5, pass@1 0 vs 2, quality 0.807 vs 0.964, 1.4x the time (293 vs 209
+  min). py_build and py_splitter pass on attempt 2 (py_splitter was first try in seed 1); kt_booking (first try in seed
+  1, 18/19 at best now), py_table (19/20) and sh_files (54/57) fail both after passing in seed 1; sh_net fails in both
+  (its last attempt hung the tests past the 60 s limit). Over the 12 joined tasks: 5 in seed 2 vs 8 in seed 1, no FF.
+  Pooled over both seeds (of 24): DS + DeepSeek review 14, pair 13, DeepSeek alone 8; DS + Qwen3.8 review 7 in seed 1,
+  seed 2 queued in lane a.
 
 ## Smoke follow-up (queued)
 
