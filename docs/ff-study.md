@@ -257,6 +257,7 @@ anyway, so most smoke catches are false alarms that cost a full rewrite. A judge
 |---|---|---|---|---|---|---|
 | DS>DS pair | off (3-seed mean) | 19.7 / 25.7 / 0.971 | ~260 min | — | — | — |
 | DS>DS pair | smoke s1 | 20 / 26 / 0.979 | 567 min | 20 | 1 | 4 |
+| DS>DS pair | smoke s2 | 21 / 28 / 0.986 | 442 min | 16 | 2 | 2 |
 | DS>DS pair | smoke-judged s1 | 19 / 26 / 0.977 | 478 min | 10 | 3 | 1 |
 
 - DS>DS pair smoke-judged s1: the judge said "expectation wrong" on 7 of 16 smoke mismatches (44%); 5 of those 7
@@ -266,6 +267,12 @@ anyway, so most smoke catches are false alarms that cost a full rewrite. A judge
   shared KT). Ten tasks changed marks against smoke s1, nearly all attempt shifts with no FF change (gains
   py_e_logstats, py_typed_load; losses py_expr_eval, py_fix_merge_intervals): noise. Readout: judging halves the
   checks that trigger a rewrite at no loss in score; smoke seeds 2-3 decide whether either beats no FF.
+- DS>DS pair smoke s2: 21 / 28 / 0.986 in 442 min, 2 over the best no-FF seed (pass@2 26, 26, 25). FF changed 7
+  attempts: 2 fixes then passed (kt_tokens, sh_e_lowercase, both attempt 1, both tasks passed in every no-FF seed), 2
+  false alarms (py_typed_load, sh_retry), 3 still failed (sh_e_ext_count attempt 1, sh_rotate both attempts). The only
+  failure, sh_rotate, passed in all three no-FF seeds; the tasks that failed without FF (py_semver_range,
+  sh_access_log, py_e_logstats and others) passed here with no FF change. So the +2 is seed noise, not FF. Smoke over
+  2 seeds: 20.5 / 27.0 / 0.983 vs no FF 19.7 / 25.7 / 0.971; seed 3 pending.
 
 ## Open questions and expectations (written Nov 29, before the results)
 
