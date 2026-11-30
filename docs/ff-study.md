@@ -51,6 +51,7 @@ FF practices, 29 tasks, pass@1 / pass@2 / quality (* = the 95% CI of the net gai
 | Qwen3.8 alone, 3 seeds | compile gate + rules2 | 13.3 / 17.7 / 0.886, net +3.0 | 1.5 | 9.0 / 14.7 / 0.821 | 1.6 |
 | DS + Qwen3.8 review, seed 1 | smoke | 20 / 28 / 0.997 | 12.3 | 19.7 / 27.0 / 0.988 (mean) | 8.8 |
 | DS + Qwen3.8 review, seed 1 | compile gate | 18 / 28 / 0.989 | 14.1 | 19.7 / 27.0 / 0.988 (mean) | 8.8 |
+| DS + Qwen3.8 review, seed 1 | compile gate + rules2 | 20 / 23 / 0.953 | 9.8 | 19.7 / 27.0 / 0.988 (mean) | 8.8 |
 | DS + Qwen3.8 review, seed 1 | review only on FF fail | 21 / 27 / 0.981 | 9.6 | 19.7 / 27.0 / 0.988 (mean) | 8.8 |
 | Qwen3.8 + DeepSeek review, seed 1 | smoke | 17 / 24 / 0.962 | 5.4 | 12.3 / 20.3 / 0.902 (mean) | 5.6 |
 | DeepSeek alone, seed 1 | smoke | 21 / 25 / 0.973 | 12.7 | 19.0 / 24.7 / 0.938 (mean) | 5.5 |
@@ -146,6 +147,7 @@ pass@2 / quality, time. "FF changed" = attempts where a check failed and a fix t
 | nav DS + driver DS (pair) | 20 / 26 / 0.979, 567 min | 19.7 / 25.7 / 0.971, ~260 min | 5 / 9 / 0.985, 669 min | 3 / 8 / 0.973, 538 min | 8 / 7 |
 | DS + Qwen3.8 review only on FF fail | 21 / 27 / 0.981, 279 min | 19.7 / 27.0 / 0.988, ~256 min | 0 / 5 / 0.950, 355 min | 3 / 7 / 0.960, 492 min | 12 / 3 |
 | DS + Qwen3.8 review, compile gate only | 18 / 28 / 0.989, 410 min | 19.7 / 27.0 / 0.988, ~256 min | 5 / 7 / 0.960, 431 min | 3 / 7 / 0.960, 492 min | 0 / 1 |
+| DS + Qwen3.8 review, compile gate + rules2 | 20 / 23 / 0.953, 285 min | 19.7 / 27.0 / 0.988, ~256 min | — | | 0 / — |
 | Qwen3.8 + DeepSeek review | 17 / **24** / **0.962**, 158 min | 12.3 / 20.3 / 0.902, ~161 min | — | | 13 / — |
 
 - On DeepSeek the checks change about 8-12 attempts per 29-task run and turn 1-3 of them into passes; the rest are
@@ -186,6 +188,14 @@ pass@2 / quality, time. "FF changed" = attempts where a check failed and a fix t
   Every other change against no FF had no FF change: joined gains py_release, sh_ops, loss py_patcher; joined2 gain
   py_splitter, losses py_build, py_table; kt_booking moved to a first-try pass. All noise. Readout: the compile gate
   is a no-op on DeepSeek's joined tasks; smoke's 4 extra solves there come from smoke (2 traced fixes) and noise.
+- DS + Qwen3.8 review + compile gate + rules2, 29 tasks: 20 / 23 / 0.953 in 285 min against the compile gate alone
+  (same seed) 18 / 28 / 0.989 in 410 min and the no-FF matrix mean 19.7 / 27.0 / 0.988 (burnish no-FF seeds Nov 23-24:
+  pass@2 29, 27, 26). The gate fired on
+  0 of 38 attempts, so the difference is the rules text or seed noise. The 6 failures (py_semver_range, py_shell_split,
+  py_typed_load, sh_csv_col, sh_env_export, sh_rotate; 3 of them passed first try with the gate alone) are logic and
+  test-output errors, none of the quote-in-awk or Kotlin-escape kind the rules target. pass@2 23 is 3 under the lowest
+  no-FF seed. Readout: the rules prevent nothing on DeepSeek (its gate-catchable share is ~6%) and may cost a few
+  tasks; keep them Qwen-only.
 - Qwen3.8 + DeepSeek review + FF smoke, 29 tasks: 17 / 24 / 0.962 in 158 min against the no-FF mean 12.3 / 20.3 /
   0.902 (seeds 21, 21, 19) in ~161 min. FF changed 13 attempts: 4 fixes then passed (kt_fix_money, kt_render,
   py_expr_eval, sh_retry, all attempt 1), 3 fixes still failed, 5 attempts passed although the check still failed
