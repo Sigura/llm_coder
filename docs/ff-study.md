@@ -216,6 +216,7 @@ pass@1 / pass@2 / quality of the 6-task set; the 2-seed ranking follows when eve
 | DeepSeek alone | 0 / 1 / 0.857, 131 min | 1 / 3 / 0.947, 150 min | 1 / 3 / 0.947, 104 min | 0 / 1 / 0.919, 89 min |
 | DS + DeepSeek review | 2 / 2 / 0.978, 177 min | 2 / 4 / 0.904, 317 min | 1 / 3 / 0.939, 210 min | 2 / 5 / 0.895, 208 min |
 | nav DS + driver DS (pair) | 1 / 3 / 0.982, 329 min | 2 / 3 / 0.931, 233 min | 2 / 5 / 0.964, 209 min | 0 / 2 / 0.807, 293 min |
+| DS + Qwen3.8 review, compile gate only | 4 / 4 / 0.960, 254 min | 1 / 3 / 0.960, 247 min | 1 / 3 / 0.959, 177 min | queued |
 
 - DeepSeek alone on joined, seed 2 vs seed 1: py_patcher and py_release now pass on attempt 2 and py_scheduler on
   attempt 1 (all failed in seed 1); kt_cache_render passed on attempt 2 in seed 1 and fails both here; sh_log_report
@@ -241,6 +242,12 @@ pass@1 / pass@2 / quality of the 6-task set; the 2-seed ranking follows when eve
   (its last attempt hung the tests past the 60 s limit). Over the 12 joined tasks: 5 in seed 2 vs 8 in seed 1, no FF.
   Pooled over both seeds (of 24): DS + DeepSeek review 14, pair 13, DeepSeek alone 8; DS + Qwen3.8 review 7 in seed 1,
   seed 2 queued in lane a.
+- DS + Qwen3.8 review + compile gate on joined, seed 2 vs seed 1: 3 vs 4, pass@1 1 vs 4, quality 0.960 vs 0.960, 247
+  vs 254 min. The gate fired once (kt_cache_render attempt 1, a Kotlin type error, fixed, tests still failed; passed
+  on attempt 2), as in seed 1 on joined2 (sh_net): a fixed compile error has not yet turned into a pass. sh_ops (first
+  try in seed 1) now fails both (68/71), py_scheduler moves to attempt 2, py_release passes first try in both,
+  py_patcher and sh_log_report fail in both. No FF change explains any difference: seed noise. Against no FF seed 1
+  (3 of 6) it is 3 vs 3.
 
 ## Smoke follow-up (running)
 
