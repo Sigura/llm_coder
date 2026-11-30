@@ -71,8 +71,8 @@ The 12 joined tasks, pass@2 pooled over joined + joined2 ("from FF" = FF-changed
 
 | setup | no FF s1 | FF s1 | from FF | no FF s2 | FF s2 | min/task, no FF s1 | min/task, FF s1 |
 |---|---|---|---|---|---|---|---|
-| DS + Qwen3.8 review | 7 | **11** | 2 | 1 of 6 on joined, joined2 queued | not run | 41.0 | 46.5 |
-| DS + Qwen3.8 review, compile gate only | 7 | 7 | 0 | 1 of 6 on joined, joined2 queued | 3 of 6 on joined (0 from FF), joined2 running | 41.0 | 35.9 |
+| DS + Qwen3.8 review | 7 | **11** | 2 | 1 of 6 on joined, joined2 running | not run | 41.0 | 46.5 |
+| DS + Qwen3.8 review, compile gate only | 7 | 7 | 0 | 1 of 6 on joined, joined2 running | 7 (0 from FF) | 41.0 | 35.9 |
 | DS + DeepSeek review | 5 | 10 | 2 | 9 | not run | 32.3 | 44.9 |
 | nav DS + driver DS (pair) | 8 | 9 | 1 | 5 | not run | 44.8 | 55.8 |
 | DeepSeek alone | 4 | 5 | — | 4 | not run | 19.6 | 36.4 |
@@ -224,8 +224,8 @@ pass@1 / pass@2 / quality of the 6-task set; the 2-seed ranking follows when eve
 | DeepSeek alone | 0 / 1 / 0.857, 131 min | 1 / 3 / 0.947, 150 min | 1 / 3 / 0.947, 104 min | 0 / 1 / 0.919, 89 min |
 | DS + DeepSeek review | 2 / 2 / 0.978, 177 min | 2 / 4 / 0.904, 317 min | 1 / 3 / 0.939, 210 min | 2 / 5 / 0.895, 208 min |
 | nav DS + driver DS (pair) | 1 / 3 / 0.982, 329 min | 2 / 3 / 0.931, 233 min | 2 / 5 / 0.964, 209 min | 0 / 2 / 0.807, 293 min |
-| DS + Qwen3.8 review | 2 / 3 / 0.937, 276 min | 1 / 1 / 0.884, 209 min | 1 / 4 / 0.983, 216 min | queued |
-| DS + Qwen3.8 review, compile gate only | 4 / 4 / 0.960, 254 min | 1 / 3 / 0.960, 247 min | 1 / 3 / 0.959, 177 min | running |
+| DS + Qwen3.8 review | 2 / 3 / 0.937, 276 min | 1 / 1 / 0.884, 209 min | 1 / 4 / 0.983, 216 min | running |
+| DS + Qwen3.8 review, compile gate only | 4 / 4 / 0.960, 254 min | 1 / 3 / 0.960, 247 min | 1 / 3 / 0.959, 177 min | 0 / 4 / 0.950, 166 min |
 
 - DeepSeek alone on joined, seed 2 vs seed 1: py_patcher and py_release now pass on attempt 2 and py_scheduler on
   attempt 1 (all failed in seed 1); kt_cache_render passed on attempt 2 in seed 1 and fails both here; sh_log_report
@@ -263,6 +263,11 @@ pass@1 / pass@2 / quality of the 6-task set; the 2-seed ranking follows when eve
   on joined seed 2 it is 1 vs 3, but the gate fired only once there (kt_cache_render, fixed, still failed on that
   attempt) and none of the compile run's extra passes (py_release, py_scheduler) had an FF change behind them: seed
   noise, as is the 2-of-6 swing between the no-FF seeds.
+- DS + Qwen3.8 review + compile gate on joined2, seed 2 vs seed 1: 4 vs 3, pass@1 0 vs 1, quality 0.950 vs 0.959, 166
+  vs 177 min. The gate fired on 0 attempts. py_build and py_table now pass on attempt 2 (failed both in seed 1),
+  kt_booking (first try in seed 1) fails both at 14/19, py_splitter and sh_net pass on attempt 2 in both, sh_files
+  fails in both (55/57). Against no FF seed 1 on joined2 (1 / 4 / 0.983) it is 4 vs 4. Compile over the 12 joined
+  tasks: 7 in seed 2 (3 + 4) and 7 in seed 1, 0 passes from FF in either seed.
 
 ## Smoke follow-up (running)
 
@@ -365,10 +370,10 @@ What may change in the recommendations:
   before replying" unless the agent has the tool.
 - Default coder: DeepSeek + Qwen3.8 review plus the compile gate. Skip the smoke run.
 
-## Still running (Nov 30, 16:55)
+## Still running (Nov 30, 19:55)
 
 - tmp_ff_next.sh a: seed 2 of DS + Qwen3.8 review on the 12 joined tasks: compile on joined done (3 of 6), no FF on
-  joined done (1 of 6), compile on joined2 running since 16:37, then no FF on joined2. ETA Nov 30 evening; then the
+  joined done (1 of 6), compile on joined2 done (4 of 6, gate fired 0), no FF on joined2 running since 19:24. ETA Nov 30 evening; then the
   2-seed joined ranking.
 - Order (re-sorted Nov 30 13:55 by what a run can change in the llm_coder config): the default coder's FF level first
   (DS + Qwen3.8 review smoke s2, compile s2, smoke s3), then judged smoke (smoke-judged s1), then the gate placement
