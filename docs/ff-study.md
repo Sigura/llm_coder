@@ -60,6 +60,7 @@ passed" = FF-changed attempts that then passed the hidden tests:
 | DS + Qwen3.8 review, seed 1 | review only on FF fail | 21 / 27 / 0.981 | 9.6 | 19.7 / 27.0 / 0.988 (mean) | 8.8 | — | cheaper, loses the review's value |
 | DS>DS pair, 2 seeds | smoke | 20.5 / 27.0 / 0.983 | 17.4 | 19.7 / 25.7 / 0.971 (mean) | 9.0 | 1 (s1), 2 (s2) | gains have no FF change behind them: noise |
 | DS>DS pair, seed 1 | smoke-judged | 19 / 26 / 0.977 | 16.5 | 19.7 / 25.7 / 0.971 (mean) | 9.0 | 3 | half the failed checks of smoke s1 (10 vs 20) |
+| DS>DS pair, seed 1 | compile gate | 15 / 21 / 0.925 | 11.2 | 19.7 / 25.7 / 0.971 (mean) | 9.0 | 0 (fired 0 of 43) | no-op; the loss is seed noise |
 | Qwen3.8 + DeepSeek review, seed 1 | smoke | 17 / 24 / 0.962 | 5.4 | 12.3 / 20.3 / 0.902 (mean) | 5.6 | — | helps the small writer, 1 solve from FF |
 | DeepSeek alone, seed 1 | smoke | 21 / 25 / 0.973 | 12.7 | 19.0 / 24.7 / 0.938 (mean) | 5.5 | — | 2.3x the time |
 
@@ -273,6 +274,7 @@ anyway, so most smoke catches are false alarms that cost a full rewrite. A judge
 | DS>DS pair | smoke s1 | 20 / 26 / 0.979 | 567 min | 20 | 1 | 4 |
 | DS>DS pair | smoke s2 | 21 / 28 / 0.986 | 442 min | 16 | 2 | 2 |
 | DS>DS pair | smoke-judged s1 | 19 / 26 / 0.977 | 478 min | 10 | 3 | 1 |
+| DS>DS pair | compile s1 | 15 / 21 / 0.925 | 326 min | 0 (fired 0 of 43) | 0 | 0 |
 
 - DS>DS pair smoke-judged s1: the judge said "expectation wrong" on 7 of 16 smoke mismatches (44%); 5 of those 7
   attempts passed the hidden tests (judge right, no rewrite), 2 failed (py_fix_merge_intervals attempt 1, sh_wordfreq
@@ -287,6 +289,12 @@ anyway, so most smoke catches are false alarms that cost a full rewrite. A judge
   failure, sh_rotate, passed in all three no-FF seeds; the tasks that failed without FF (py_semver_range,
   sh_access_log, py_e_logstats and others) passed here with no FF change. So the +2 is seed noise, not FF. Smoke over
   2 seeds: 20.5 / 27.0 / 0.983 vs no FF 19.7 / 25.7 / 0.971; seed 3 pending.
+- DS>DS pair compile s1: 15 / 21 / 0.925 in 326 min (11.2 min/task) vs no FF 19.7 / 25.7 / 0.971 (pass@2 26, 26, 25;
+  220-330 min). The gate ran on all 43 attempts and passed every one, so FF changed nothing and the -4.7 is seed noise
+  (or KT load: it shared KT with lane a throughout). Losses on tasks that passed in all three no-FF seeds:
+  py_async_limit, sh_csv_col, sh_e_lowercase, sh_rotate; gains py_e_duration, py_semver_range, sh_wordfreq. With smoke
+  s2 at 28 on the same setup, the pair's seed spread on 29 tasks is now 21-28, wider than the 25-26 of the no-FF seeds.
+  Readout: on DeepSeek the compile gate is a no-op (0 fires here, 0 of 40 on DS + Qwen3.8 review); compile s2 is running.
 
 ## Open questions and expectations (written Nov 29, before the results)
 
@@ -350,14 +358,15 @@ What may change in the recommendations:
   before replying" unless the agent has the tool.
 - Default coder: DeepSeek + Qwen3.8 review plus the compile gate. Skip the smoke run.
 
-## Still running (Nov 30, 13:40)
+## Still running (Nov 30, 16:30)
 
 - tmp_ff_next.sh a: seed 2 of DS + Qwen3.8 review on the 12 joined tasks: compile on joined done (3 of 6), no FF on
   joined running, then compile and no FF on joined2. ETA Nov 30 evening; then the 2-seed joined ranking.
 - Order (re-sorted Nov 30 13:55 by what a run can change in the llm_coder config): the default coder's FF level first
   (DS + Qwen3.8 review smoke s2, compile s2, smoke s3), then judged smoke (smoke-judged s1), then the gate placement
   (compile-br s1); the pair runs (compile s2, then smoke s3) only confirm the rule on a non-default setup.
-- tmp_ff_smoke.sh pair: compile s1 (19 of 29 done, 17 passed), then compile s2 and smoke s3. ETA Dec 1 midday.
+- tmp_ff_smoke.sh pair: compile s1 done (15 / 21 / 0.925, gate fired 0 of 43), compile s2 running since 16:19, then
+  smoke s3. ETA Dec 1 midday.
 - tmp_ff_smoke.sh rq8 (starts after lane a): smoke s2, compile s2, smoke s3, smoke-judged s1, compile-br s1 on DS +
   Qwen3.8 review. ETA Dec 2.
 - compile-br (`--feedback-before-review`, burnish 4575355): the compile gate also runs on the draft before the review,
