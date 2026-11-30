@@ -298,6 +298,7 @@ quality moves 0.02-0.04 between seeds on the 29 tasks, and a 6-task joined set m
 | Is smoke worth its time on the default (DS + Qwen3.8 review)? Seed 1: 0.997 / 28 vs no-FF mean 0.988 / 27.0 at 1.4x the time, inside seed noise | smoke s2-3, compile s1-2 | smoke s2-3 at 0.985-0.995; compile level with smoke at ~1.05x the no-FF time | "compile on, smoke off" becomes firm for every setup | smoke >= 0.995 on all 3 seeds and compile below: smoke becomes an opt-in for hard tasks |
 | Does a judged smoke keep smoke's gains at less cost? | smoke-judged s1 (rQ8, pair) | "expectation wrong" on ~30-50% of mismatches; score like smoke; time between compile and smoke | smoke-judged replaces smoke as the extra-check level | judge clears real bugs (an "expectation wrong" attempt then fails the tests): judged smoke is dropped too |
 | Joined-task ranking over 2 seeds | seed 2 on joined/joined2 for all four setups | DS + Qwen3.8 review first; pair and DS + DeepSeek review within 2 of 12 (a tie); DeepSeek alone last (4 of 12 in both seeds) | the default holds on harder tasks | the default loses by 3+ of 12: re-rank on the pooled 2-seed numbers |
+| Does a gate on the draft before review help (compile-br)? | compile-br s1 (rQ8, 29) vs compile s1-2 | about +0: the gate fired on 0 of 40 post-review attempts on the 29 tasks, so few drafts fail it; time ~1.0x compile | the gate stays after the revision only; hooks keep checking after each edit | +2 or more pass@2 with a draft-gate fix behind it: gate the draft too, before asking for review |
 | Do the writer rules help DeepSeek? | rules2 on DS + Qwen3.8 review (29) | about +0 (DeepSeek's gate-catchable share is 6%) | rules stay a Qwen-only suggestion | +2 or more pass@1 with an FF-free explanation: suggest them for every writer |
 
 Already settled: review only on FF fail drops the review's value (Step 3); Qwen3.8 + DeepSeek review gains 1 solve
@@ -353,8 +354,13 @@ What may change in the recommendations:
 
 - tmp_ff_next.sh a: seed 2 of DS + Qwen3.8 review on the 12 joined tasks: compile on joined done (3 of 6), no FF on
   joined running, then compile and no FF on joined2. ETA Nov 30 evening; then the 2-seed joined ranking.
-- tmp_ff_smoke.sh pair: compile s1 (18 of 29 done, 16 passed), then smoke s3 and compile s2. ETA Dec 1 midday.
-- tmp_ff_smoke.sh rq8 (starts after lane a): smoke s2, smoke-judged s1, compile s2, smoke s3 on DS + Qwen3.8
-  review. ETA Dec 1 evening to Dec 2 morning.
+- Order (re-sorted Nov 30 13:55 by what a run can change in the llm_coder config): the default coder's FF level first
+  (DS + Qwen3.8 review smoke s2, compile s2, smoke s3), then judged smoke (smoke-judged s1), then the gate placement
+  (compile-br s1); the pair runs (compile s2, then smoke s3) only confirm the rule on a non-default setup.
+- tmp_ff_smoke.sh pair: compile s1 (19 of 29 done, 17 passed), then compile s2 and smoke s3. ETA Dec 1 midday.
+- tmp_ff_smoke.sh rq8 (starts after lane a): smoke s2, compile s2, smoke s3, smoke-judged s1, compile-br s1 on DS +
+  Qwen3.8 review. ETA Dec 2.
+- compile-br (`--feedback-before-review`, burnish 4575355): the compile gate also runs on the draft before the review,
+  so the reviewer only sees a file that compiles (the gate still runs after the revision).
 - The open questions above are checked against these runs when they finish; until then the recommendations are
   interim.
