@@ -105,38 +105,39 @@ Readout:
 
 ## Final summary (state 2026-11-27 03:00)
 
-Default coder: **DeepSeek (KT) + Qwen3.8 review**. For larger, multi-part tasks the **DS>DS pair** is the equal
-alternative.
+Default coder: **DeepSeek (KT) + Qwen3.8 review**. For larger, multi-part tasks the **DS>DS pair** is an equal
+alternative (level on the 12 joined tasks over 2 seeds), not a better one.
 
 Two task sets, same scoring (quality = share of hidden tests passed by the better attempt; pass@1 / pass@2 = solved on
 the first / within two attempts):
 
-| setup | 29 small tasks, 3 seeds: quality | pass@2 of 29 | 12 joined tasks, seed 1: quality | pass@1 of 12 | pass@2 of 12 | min per solved (joined) |
+| setup | 29 small tasks, 3 seeds: quality | pass@2 of 29 | 12 joined tasks, 2 seeds: quality | pass@1 of 12 | pass@2 of 12 (s1 / s2) | min per solved (joined) |
 |---|---|---|---|---|---|---|
-| DeepSeek + Qwen3.8 review | **0.988** | **27.0** | 0.960 | 3 | 7 | 70 |
-| nav DS + driver DS | 0.971 | 25.7 | **0.973** | 3 | **8** | 67 |
-| DeepSeek + DeepSeek review | 0.973 | 26.3 | 0.958 | 3 | 5 | 77 |
-| DeepSeek alone | 0.938 | 24.7 | 0.902 | 1 | 4 | 59 |
+| DeepSeek + Qwen3.8 review | **0.988** | **27.0** | **0.937** | 2.0 | 5.5 (7 / 4) | 83 |
+| nav DS + driver DS | 0.971 | 25.7 | 0.921 | 2.5 | 6.5 (8 / 5) | 82 |
+| DeepSeek + DeepSeek review | 0.973 | 26.3 | 0.929 | **3.5** | **7.0** (5 / 9) | 65 |
+| DeepSeek alone | 0.938 | 24.7 | 0.918 | 1.0 | 4.0 (4 / 4) | 59 |
 
 Joined tasks: 6 in stack/eval/tasks-joined, 6 in tasks-joined2, each 3 burnish tasks joined into one module or script
 with integration tests (18-71 hidden tests). Details: [pair-eval-report.md](pair-eval-report.md), "Joined tasks, seed
-1", "Joined tasks 2, seed 1" and the pooled table.
+1", "Joined tasks 2, seed 1" and the pooled table; seed 2 and the 2-seed ranking: [ff-study.md](ff-study.md), "Seed 2".
 
 - A second look is the one thing that clearly pays: on both sets every DeepSeek setup with a reviewer or navigator
   beats DeepSeek alone (small tasks: net +2.7 to +4.0 tasks, the review's interval excludes 0; joined: +1 to +4 tasks,
   +0.06-0.07 quality, pass@1 3 vs 1).
-- Who looks matters less than that someone looks: the top three are within a seed's noise on each set, and the order
-  flips between sets (review first on small tasks, pair first on joined, by one task).
-- Qwen3.8 vs DeepSeek as DeepSeek's reviewer: level on small tasks. The seed-1 joined gap (7 vs 5) did not hold: DS +
-  DeepSeek review solved 9 of 12 in seed 2 (Nov 29, no FF), so the "fresh model catches more" hypothesis is
-  unsupported until DS + Qwen3.8 review's seed 2 is in ([ff-study.md](ff-study.md), "Seed 2").
+- Who looks matters less than that someone looks: the top three are within a seed's noise on each set. On joined
+  tasks the seed-1 order (pair 8, Qwen3.8 review 7, DeepSeek review 5) reversed in seed 2 (9, 5, 4 for DeepSeek
+  review, pair, Qwen3.8 review); a setup moves by up to 4 of 12 between seeds.
+- Qwen3.8 vs DeepSeek as DeepSeek's reviewer: level on small tasks and on joined tasks. The seed-1 joined gap (7 vs 5)
+  reversed in seed 2 (4 vs 9). The two DS + Qwen3.8 review compile-gate runs on the joined tasks are effectively two
+  more no-FF seeds (the gate fired twice in 24 task runs and decided no task): 7 and 7. Over four runs that setup
+  solves 6.25 of 12 (quality 0.947) vs 7.0 for DeepSeek review over two: no "fresh model catches more" effect.
 - Why review stays the default: best on the 29-task set over 3 seeds (the only setup whose gain over solo is
   significant), level with the pair on joined tasks, and its reviewer runs on Qwen3.8's GPU instead of a second KT call.
-- Not settled: 3 joined tasks are solved by no setup (one test short in most cases), and the joined numbers are one
-  seed. Seed 2 (running, [ff-study.md](ff-study.md)) shows one setup moving by up to 4 of 12 between seeds
-  (DeepSeek alone 4 and 4, DS + DeepSeek review 5 and 9), so the seed-1 joined order above is within noise apart
-  from DeepSeek alone being last. The 2-seed pool will decide pair vs review; the fast-feedback study (report, "Practices to
-  test next") is the next lever, mainly for Qwen writers, Kotlin and bash.
+- Settled by the 2-seed pool (Nov 30): on joined tasks pair vs review does not separate (6.5 vs 5.5-7.0 of 12, inside
+  the 4-of-12 seed swing); only DeepSeek alone is clearly last (4 and 4). So the joined tasks do not change the default.
+  Still open: 3 joined tasks are solved by no setup (one test short in most cases). The fast-feedback study is the
+  next lever, mainly for Qwen writers, Kotlin and bash.
 - Fast feedback (interim, Nov 30, [ff-study.md](ff-study.md)): the compile gate is the one FF practice with a
   confirmed gain (Qwen3.8 alone +2.7 of 29 at +4% time, never loses a task); on DeepSeek setups it rarely fires and
   smoke runs gain nothing beyond seed noise at 1.4-2.2x the time. FF does not change the winners above.
