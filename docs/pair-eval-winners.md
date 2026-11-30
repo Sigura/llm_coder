@@ -137,6 +137,9 @@ with integration tests (18-71 hidden tests). Details: [pair-eval-report.md](pair
   (DeepSeek alone 4 and 4, DS + DeepSeek review 5 and 9), so the seed-1 joined order above is within noise apart
   from DeepSeek alone being last. The 2-seed pool will decide pair vs review; the fast-feedback study (report, "Practices to
   test next") is the next lever, mainly for Qwen writers, Kotlin and bash.
+- Fast feedback (interim, Nov 30, [ff-study.md](ff-study.md)): the compile gate is the one FF practice with a
+  confirmed gain (Qwen3.8 alone +2.7 of 29 at +4% time, never loses a task); on DeepSeek setups it rarely fires and
+  smoke runs gain nothing beyond seed noise at 1.4-2.2x the time. FF does not change the winners above.
 
 ## Headline (sort: quality, then pass@1; generated)
 

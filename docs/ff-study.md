@@ -1,7 +1,8 @@
-# Fast feedback (FF) study: results and findings (Nov 26-29)
+# Fast feedback (FF) study: results and findings (Nov 26-30)
 
 Files: [pair-eval-winners.md](pair-eval-winners.md) (winners), [pair-eval-report.md](pair-eval-report.md) (matrix,
-joined tasks, practices), this file (FF). State 2026-11-29 06:50; step 3 and the smoke follow-up still running (see the end).
+joined tasks, practices), this file (FF). State 2026-11-30 13:40, interim: seed 2 of DS + Qwen3.8 review and the smoke follow-up are still
+running (see the end); the numbers below may still move within seed noise.
 
 ## Summary
 
@@ -23,6 +24,9 @@ joined tasks, practices), this file (FF). State 2026-11-29 06:50; step 3 and the
 - **Single-seed joined-task results are noise-bound.** DS + DeepSeek review solved 5 of 12 joined tasks without FF and
   10 with FF, although FF changed only 2 attempts; a second no-FF seed then solved 9. The same setup moves by up to 4 of
   12 between seeds, so on the joined tasks only FF-changed attempts that then passed count as FF's effect.
+- **If an extra check runs, judge it first.** On the DS>DS pair, a judge call on each smoke mismatch ("is the code or
+  the expectation wrong?") halved the checks that trigger a rewrite (10 vs 20) at no loss in score (26 vs 26), and was
+  right on 5 of 7 "expectation wrong" verdicts.
 
 ### At a glance
 
@@ -42,32 +46,35 @@ Best setup per practice, 29 tasks, 3 seeds, no FF ([pair-eval-winners.md](pair-e
 | best Qwen-only | nav Qwen3.8 + driver Qwen3.8, tests first | 0.940 | 21.7 | 17.0 | 9.8 | 7.3 | 31–35 |
 | solo, small writer | Qwen3.8 alone | 0.825 | 15.7 | 9.0 | 2.7 | 1.5 | 31–35 |
 
-FF practices, 29 tasks, pass@1 / pass@2 / quality (* = the 95% CI of the net gain over off excludes 0):
+FF practices, 29 tasks, pass@1 / pass@2 / quality (* = the 95% CI of the net gain over off excludes 0); "fixes
+passed" = FF-changed attempts that then passed the hidden tests:
 
-| writer setup | FF | result | min/task | no FF | min/task, no FF |
-|---|---|---|---|---|---|
-| Qwen3.8 alone, 3 seeds | compile gate | 11.0 / 17.3 / 0.864, net +2.7 * | 1.7 | 9.0 / 14.7 / 0.821 | 1.6 |
-| Qwen3.8 alone, 3 seeds | smoke | 11.3 / 17.7 / 0.891, net +3.0 * | 2.6 | 9.0 / 14.7 / 0.821 | 1.6 |
-| Qwen3.8 alone, 3 seeds | compile gate + rules2 | 13.3 / 17.7 / 0.886, net +3.0 | 1.5 | 9.0 / 14.7 / 0.821 | 1.6 |
-| DS + Qwen3.8 review, seed 1 | smoke | 20 / 28 / 0.997 | 12.3 | 19.7 / 27.0 / 0.988 (mean) | 8.8 |
-| DS + Qwen3.8 review, seed 1 | compile gate | 18 / 28 / 0.989 | 14.1 | 19.7 / 27.0 / 0.988 (mean) | 8.8 |
-| DS + Qwen3.8 review, seed 1 | compile gate + rules2 | 20 / 23 / 0.953 | 9.8 | 19.7 / 27.0 / 0.988 (mean) | 8.8 |
-| DS + Qwen3.8 review, seed 1 | review only on FF fail | 21 / 27 / 0.981 | 9.6 | 19.7 / 27.0 / 0.988 (mean) | 8.8 |
-| Qwen3.8 + DeepSeek review, seed 1 | smoke | 17 / 24 / 0.962 | 5.4 | 12.3 / 20.3 / 0.902 (mean) | 5.6 |
-| DeepSeek alone, seed 1 | smoke | 21 / 25 / 0.973 | 12.7 | 19.0 / 24.7 / 0.938 (mean) | 5.5 |
+| writer setup | FF | result | min/task | no FF | min/task, no FF | fixes passed | readout |
+|---|---|---|---|---|---|---|---|
+| Qwen3.8 alone, 3 seeds | compile gate | 11.0 / 17.3 / 0.864, net +2.7 * | 1.7 | 9.0 / 14.7 / 0.821 | 1.6 | 7 of 12 caught | real gain, never loses a task |
+| Qwen3.8 alone, 3 seeds | smoke | 11.3 / 17.7 / 0.891, net +3.0 * | 2.6 | 9.0 / 14.7 / 0.821 | 1.6 | 11 of 56 caught | +0.3 over the gate at 1.6x its time |
+| Qwen3.8 alone, 3 seeds | compile gate + rules2 | 13.3 / 17.7 / 0.886, net +3.0 | 1.5 | 9.0 / 14.7 / 0.821 | 1.6 | 5 of 12 caught | best pass@1, seeds disagree |
+| DS + Qwen3.8 review, seed 1 | smoke | 20 / 28 / 0.997 | 12.3 | 19.7 / 27.0 / 0.988 (mean) | 8.8 | 2 | inside seed noise; seeds 2-3 running |
+| DS + Qwen3.8 review, seed 1 | compile gate | 18 / 28 / 0.989 | 14.1 | 19.7 / 27.0 / 0.988 (mean) | 8.8 | 0 (fired 0 of 40) | no-op on DeepSeek |
+| DS + Qwen3.8 review, seed 1 | compile gate + rules2 | 20 / 23 / 0.953 | 9.8 | 19.7 / 27.0 / 0.988 (mean) | 8.8 | 0 (fired 0 of 38) | worse; rules stay Qwen-only |
+| DS + Qwen3.8 review, seed 1 | review only on FF fail | 21 / 27 / 0.981 | 9.6 | 19.7 / 27.0 / 0.988 (mean) | 8.8 | — | cheaper, loses the review's value |
+| DS>DS pair, 2 seeds | smoke | 20.5 / 27.0 / 0.983 | 17.4 | 19.7 / 25.7 / 0.971 (mean) | 9.0 | 1 (s1), 2 (s2) | gains have no FF change behind them: noise |
+| DS>DS pair, seed 1 | smoke-judged | 19 / 26 / 0.977 | 16.5 | 19.7 / 25.7 / 0.971 (mean) | 9.0 | 3 | half the failed checks of smoke s1 (10 vs 20) |
+| Qwen3.8 + DeepSeek review, seed 1 | smoke | 17 / 24 / 0.962 | 5.4 | 12.3 / 20.3 / 0.902 (mean) | 5.6 | — | helps the small writer, 1 solve from FF |
+| DeepSeek alone, seed 1 | smoke | 21 / 25 / 0.973 | 12.7 | 19.0 / 24.7 / 0.938 (mean) | 5.5 | — | 2.3x the time |
 
 The compile-gate run on DS + Qwen3.8 review fired on 0 of 40 attempts, so its extra time most likely comes from
 sharing KT with the other lanes, not from the gate.
 
 The 12 joined tasks, pass@2 pooled over joined + joined2 ("from FF" = FF-changed attempts that then passed):
 
-| setup | no FF s1 | FF s1 | from FF | no FF s2 | min/task, no FF s1 | min/task, FF s1 |
-|---|---|---|---|---|---|---|
-| DS + Qwen3.8 review | 7 | **11** | 2 | running | 41.0 | 46.5 |
-| DS + Qwen3.8 review, compile gate only | 7 | 7 | 0 | running | 41.0 | 35.9 |
-| DS + DeepSeek review | 5 | 10 | 2 | 9 | 32.3 | 44.9 |
-| nav DS + driver DS (pair) | 8 | 9 | 1 | 5 | 44.8 | 55.8 |
-| DeepSeek alone | 4 | 5 | — | 4 | 19.6 | 36.4 |
+| setup | no FF s1 | FF s1 | from FF | no FF s2 | FF s2 | min/task, no FF s1 | min/task, FF s1 |
+|---|---|---|---|---|---|---|---|
+| DS + Qwen3.8 review | 7 | **11** | 2 | running | not run | 41.0 | 46.5 |
+| DS + Qwen3.8 review, compile gate only | 7 | 7 | 0 | running | 3 of 6 on joined (0 from FF), joined2 queued | 41.0 | 35.9 |
+| DS + DeepSeek review | 5 | 10 | 2 | 9 | not run | 32.3 | 44.9 |
+| nav DS + driver DS (pair) | 8 | 9 | 1 | 5 | not run | 44.8 | 55.8 |
+| DeepSeek alone | 4 | 5 | — | 4 | not run | 19.6 | 36.4 |
 
 ## What FF is
 
@@ -326,7 +333,13 @@ What may change in the recommendations:
    py_expr_eval and py_shell_split fail for Qwen3.8 in every seed and mode. Only tests catch these (tests first gave
    Qwen3.8 +4-5 first-attempt solves in the matrix).
 7. **Seed noise is large.** Qwen3.8 off moved 13 → 16 → 13 pass@2 and 13 → 9 → 5 pass@1 between seeds; single-seed
-   comparisons of 1-3 tasks are not evidence.
+   comparisons of 1-3 tasks are not evidence. On the 12 joined tasks one setup moves by up to 4 between seeds
+   (DS + DeepSeek review 5 vs 9, no FF).
+8. **A fixed compile error is not yet a pass on DeepSeek.** The gate fired on 2 of 30 joined-task attempts of DS +
+   Qwen3.8 review (sh_net, kt_cache_render); both were fixed and both still failed the tests on that attempt, then
+   passed on attempt 2. DeepSeek's failures are logic, not syntax.
+9. **Judging the writer's expectation pays.** A judge on smoke mismatches (pair, seed 1) said "expectation wrong" on 7
+   of 16 and was right on 5; failed checks fell from 20 to 10, false alarms from 4 to 1, pass@2 26 vs 26.
 
 ## Recommendations
 
@@ -336,11 +349,12 @@ What may change in the recommendations:
   before replying" unless the agent has the tool.
 - Default coder: DeepSeek + Qwen3.8 review plus the compile gate. Skip the smoke run.
 
-## Still running (Nov 29, 06:50)
+## Still running (Nov 30, 13:40)
 
-- tmp_ff_next.sh a: DS + Qwen3.8 review + compile gate only (29 running, joined, joined2), + rules2
-  (29); seed 2 on the 12 joined tasks for DS + Qwen3.8 review (compile and off).
-- tmp_ff_next.sh b: seed 2 on the 12 joined tasks: DS>DS pair joined (running), then DeepSeek alone, DS +
-  DeepSeek review and the pair on joined2.
-- tmp_ff_smoke.sh: the smoke follow-up above; pair worker from ~Nov 29 17:00, rq8 worker from ~Nov 30 20:00,
-  done around Dec 1.
+- tmp_ff_next.sh a: seed 2 of DS + Qwen3.8 review on the 12 joined tasks: compile on joined done (3 of 6), no FF on
+  joined running, then compile and no FF on joined2. ETA Nov 30 evening; then the 2-seed joined ranking.
+- tmp_ff_smoke.sh pair: compile s1 (18 of 29 done, 16 passed), then smoke s3 and compile s2. ETA Dec 1 midday.
+- tmp_ff_smoke.sh rq8 (starts after lane a): smoke s2, smoke-judged s1, compile s2, smoke s3 on DS + Qwen3.8
+  review. ETA Dec 1 evening to Dec 2 morning.
+- The open questions above are checked against these runs when they finish; until then the recommendations are
+  interim.
