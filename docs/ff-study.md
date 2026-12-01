@@ -54,7 +54,7 @@ passed" = FF-changed attempts that then passed the hidden tests:
 | Qwen3.8 alone, 3 seeds | compile gate | 11.0 / 17.3 / 0.864, net +2.7 * | 1.7 | 9.0 / 14.7 / 0.821 | 1.6 | 7 of 12 caught | real gain, never loses a task |
 | Qwen3.8 alone, 3 seeds | smoke | 11.3 / 17.7 / 0.891, net +3.0 * | 2.6 | 9.0 / 14.7 / 0.821 | 1.6 | 11 of 56 caught | +0.3 over the gate at 1.6x its time |
 | Qwen3.8 alone, 3 seeds | compile gate + rules2 | 13.3 / 17.7 / 0.886, net +3.0 | 1.5 | 9.0 / 14.7 / 0.821 | 1.6 | 5 of 12 caught | best pass@1, seeds disagree |
-| DS + Qwen3.8 review, 2 seeds | smoke | 20.0 / 27.5 / 0.983 | 12.3 | 19.7 / 27.0 / 0.988 (mean) | 8.8 | 2 (s1), 0 (s2) | no gain at 1.4x the time; seed 3 running |
+| DS + Qwen3.8 review, 3 seeds | smoke | 19.3 / 26.3 / 0.970 | 12.8 | 19.7 / 27.0 / 0.988 (mean) | 8.8 | 2 (s1), 0 (s2), 3 (s3) | below no FF at 1.45x the time: smoke off |
 | DS + Qwen3.8 review, 2 seeds | compile gate | 18.5 / 27.0 / 0.984 | 11.1 | 19.7 / 27.0 / 0.988 (mean) | 8.8 | 0 (fired 0 of 40, 0 of 39) | no-op on DeepSeek |
 | DS + Qwen3.8 review, seed 1 | compile gate + rules2 | 20 / 23 / 0.953 | 9.8 | 19.7 / 27.0 / 0.988 (mean) | 8.8 | 0 (fired 0 of 38) | worse; rules stay Qwen-only |
 | DS + Qwen3.8 review, seed 1 | review only on FF fail | 21 / 27 / 0.981 | 9.6 | 19.7 / 27.0 / 0.988 (mean) | 8.8 | — | cheaper, loses the review's value |
@@ -316,6 +316,7 @@ anyway, so most smoke catches are false alarms that cost a full rewrite. A judge
 | DS + Qwen3.8 review | off (3-seed mean) | 19.7 / 27.0 / 0.988 | ~256 min | — | — | — |
 | DS + Qwen3.8 review | smoke s1 | 20 / 28 / 0.997 | 357 min | 20 | 2 | 4 |
 | DS + Qwen3.8 review | smoke s2 | 20 / 27 / 0.969 | 356 min | 21 | 0 | 3 |
+| DS + Qwen3.8 review | smoke s3 | 18 / 24 / 0.946 | 404 min | 43 | 3 | 5 |
 | DS + Qwen3.8 review | compile s1 | 18 / 28 / 0.989 | 410 min | 0 (fired 0 of 40) | 0 | 0 |
 | DS + Qwen3.8 review | compile s2 | 19 / 26 / 0.980 | 233 min | 0 (fired 0 of 39) | 0 | 0 |
 | DS>DS pair | smoke-judged s1 | 19 / 26 / 0.977 | 478 min | 10 | 3 | 1 |
@@ -376,6 +377,17 @@ anyway, so most smoke catches are false alarms that cost a full rewrite. A judge
   0.984 vs no FF 19.7 / 27.0 / 0.988 and smoke 20.0 / 27.5 / 0.983; the gate fired 0 of 79 attempts on this setup.
   Readout: on DS + Qwen3.8 review the gate is a free no-op (233 min here, inside the no-FF 215-295 min when KT is not
   shared); keep it on for the writers it helps (Qwen3.8) and for the rare DeepSeek syntax slip.
+- DS + Qwen3.8 review smoke s3: 18 / 24 / 0.946 in 404 min (13.9 min/task), the worst run of the setup (no FF pass@2
+  29, 26, 26). FF changed 17 attempts (43 failed checks) and 3 then passed: kt_fix_money and py_e_duration attempt 1
+  (each first-try in 1 of 3 no-FF seeds) and py_cron_next attempt 2 (first-try in all 3 no-FF seeds, so no gain). 5
+  false alarms (py_async_limit, py_ini_interp, sh_e_ext_count, sh_e_lowercase, sh_e_replace). Failures: py_shell_split
+  (first-try in all 3 no-FF seeds; the smoke fix on attempt 1 still failed, attempt 2 ended in an IndentationError after
+  72 min), sh_rotate (passed in all 3 no-FF seeds; attempt 2 a reply without a code block, as in s2 it failed both
+  attempts), py_semver_range, py_expr_eval and sh_retry (each failed in at least one no-FF seed). Smoke over 3 seeds:
+  19.3 / 26.3 / 0.970 vs no FF 19.7 / 27.0 / 0.988, at 372 vs ~256 min per run (1.45x); FF fixes then passed 2, 0, 3
+  (5 in 87 task runs, 1-2 of them on tasks the no-FF seeds miss on attempt 1). Readout: smoke off confirmed for the
+  default coder; it does not pay for its rewrites, and on sh_rotate and py_shell_split the rewrites lose tasks no-FF
+  solves.
 
 ## Open questions and expectations (written Nov 29, before the results)
 
@@ -439,7 +451,7 @@ What may change in the recommendations:
   before replying" unless the agent has the tool.
 - Default coder: DeepSeek + Qwen3.8 review plus the compile gate. Skip the smoke run.
 
-## Still running (Dec 1, 08:25)
+## Still running (Dec 1, 11:55)
 
 - Order (re-sorted Nov 30 13:55 by what a run can change in the llm_coder config): the default coder's FF level first
   (DS + Qwen3.8 review smoke s2, compile s2, smoke s3), then judged smoke (smoke-judged s1), then the gate placement
@@ -448,8 +460,8 @@ What may change in the recommendations:
   fired 1), smoke s3 done (20 / 27 / 0.979). The pair worker then took the next unclaimed DS + Qwen3.8 review run
   (compile s2, since 04:08), so the two workers now share the rq8 queue.
 - tmp_ff_smoke.sh rq8: smoke s2 done (20 / 27 / 0.969), compile s2 done (19 / 26 / 0.980, gate fired 0), smoke s3
-  running since 04:52, smoke-judged s1 running since 08:03 (pair worker), then compile-br s1 on DS + Qwen3.8 review.
-  ETA Dec 1 evening.
+  done (18 / 24 / 0.946), compile-br s1 on DS + Qwen3.8 review running since 11:38 (ETA ~16:00-16:30); smoke-judged
+  s1 running since 08:03 on the pair worker (22 of 29 at 11:19, ETA ~13:00).
 - compile-br (`--feedback-before-review`, burnish 4575355): the compile gate also runs on the draft before the review,
   so the reviewer only sees a file that compiles (the gate still runs after the revision).
 - The open questions above are checked against these runs when they finish; until then the recommendations are
