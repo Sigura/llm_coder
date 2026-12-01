@@ -110,6 +110,10 @@ require_vars() {
 load_global() {
     GLOBAL_ENV=${LLM_GLOBAL_ENV:-$STACK_DIR/config/global.env}
     source_env_file "$GLOBAL_ENV"
+    # In devbox the CUDA toolkit comes from the conda env (no /usr/local/cuda); a systemd host keeps global.env's.
+    if [[ -n ${CONDA_PREFIX:-} && -x $CONDA_PREFIX/bin/nvcc ]]; then
+        CUDA_HOME=$CONDA_PREFIX
+    fi
     require_vars LLM_ROOT LLM_USER EXPECTED_GPUS LLAMA_CPP_REPO CUDA_ARCHS \
         BENCH_PORT VRAM_MARGIN_MIB SERVER_READY_TIMEOUT REQUEST_TIMEOUT GIT_USER_NAME GIT_USER_EMAIL
     HF_HOME=$LLM_ROOT/hf-cache
