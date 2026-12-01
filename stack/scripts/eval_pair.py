@@ -87,6 +87,10 @@ TDD_FIX = (
     "Your file fails the navigator's tests:\n```\n{output}\n```\nFix the code. If a failing test contradicts the task, "
     "name it and say why in one line, and keep the behaviour the task requires. Reply with the complete `{file}`."
 )
+TESTS_DROPPED = (
+    "The navigator's tests do not run (the test file itself breaks), so they are dropped: ignore them. Reply with the "
+    "complete `{file}` written for the task alone."
+)
 BATCH_SYSTEM = (
     "You are an expert software engineer. You get several tasks at once. For every file you are asked for, reply "
     "with a line `### <task id>` followed by the complete contents of that task's file in a single fenced code block. "
@@ -242,8 +246,11 @@ def solve(task, nav: Model, drv: Model, rce, args) -> dict:
             return {"id": task["id"], "lang": task["lang"], "plan": plan, "nav_tests": tests,
                     "nav_tests_on_ref": tests_on_ref, "tests_capped": tests_capped,
                     "seconds": round(pending["seconds"], 1), "navigator_tokens": pending["nav_tokens"]}
-    drv_msgs = [{"role": "system", "content": rce.SYSTEM}, {"role": "user", "content": drv_task}]
+    system = rce.SYSTEM + (f"\n\n{Path(args.driver_system_extra).read_text().strip()}" if args.driver_system_extra else "")
+    drv_msgs = [{"role": "system", "content": system}, {"role": "user", "content": drv_task}]
     attempts = []
+    tests_dropped = None
+    tests_checked = args.nav_tests_keep != "run"
     for _ in range(args.attempts):
         stats = {"seconds": pending["seconds"], "nav_tokens": pending["nav_tokens"], "drv_tokens": 0}
         reply, capped, usage, secs = drv.chat(drv_msgs)
@@ -270,6 +277,19 @@ def solve(task, nav: Model, drv: Model, rce, args) -> dict:
                 # without --keep-unrevised a revision without a code block fails the attempt (the original protocol)
                 code = revised if revised is not None or not args.keep_unrevised else code
         nav_checks = []
+        if not tests_checked and tests is not None and code is not None and rce.compile_gate(task, code)[0]:
+            # the first draft that compiles decides: tests that print no "k/n passed" line on it do not run at all
+            tests_checked = True
+            ran = run_nav_tests(rce, task, code, tests)[1]
+            if not re.search(r"^\d+/\d+ passed$", ran, re.M):
+                tests, tests_dropped = None, ran[-500:]
+                drv_msgs += [{"role": "assistant", "content": reply},
+                             {"role": "user", "content": TESTS_DROPPED.format(file=task["file"])}]
+                reply, capped, usage, secs = drv.chat(drv_msgs)
+                stats["seconds"] += secs
+                stats["drv_tokens"] += usage.get("completion_tokens") or 0
+                kept = rce.extract_code(reply)
+                code = kept if kept is not None else code
         if tests is not None and code is not None:
             for r in range(args.tdd_rounds + 1):
                 ok, nav_out = run_nav_tests(rce, task, code, tests)
@@ -312,6 +332,7 @@ def solve(task, nav: Model, drv: Model, rce, args) -> dict:
                          "driver_tokens": stats["drv_tokens"], "navigator_tokens": stats["nav_tokens"],
                          "reply": reply, "review": verdict, **({"plan": plan} if not attempts else {}),
                          **({"nav_checks": nav_checks} if tests is not None else {}),
+                         **({"nav_tests_dropped": tests_dropped} if tests_dropped is not None else {}),
                          **({"feedback": checks} if checks else {})})
         if passed:
             break
@@ -324,7 +345,8 @@ def solve(task, nav: Model, drv: Model, rce, args) -> dict:
                                                  f"Reply with the corrected complete `{task['file']}`."}]
     out = {"id": task["id"], "lang": task["lang"], "attempts": attempts}
     if args.tests_first:
-        out.update(nav_tests=tests, nav_tests_on_ref=tests_on_ref)
+        out.update(nav_tests=tests if tests_dropped is None else None, nav_tests_on_ref=tests_on_ref,
+                   **({"nav_tests_dropped": tests_dropped} if tests_dropped is not None else {}))
     return out
 
 
@@ -465,6 +487,12 @@ def main():
     p.add_argument("--tdd-rounds", type=int, default=2, help="driver fix turns against the navigator's tests")
     p.add_argument("--tests-only", action="store_true", help="navigator plan + tests turns only, no driver")
     p.add_argument("--tests-max-tokens", type=int, default=6000, help="navigator tokens for the test file")
+    p.add_argument("--nav-tests-keep", choices=("always", "run"), default="always",
+                   help="run: drop the navigator's tests (and tell the driver) when they print no k/n result on the "
+                        "first draft that passes the compile gate")
+    p.add_argument("--driver-system-extra", help="file whose text is appended to the driver's system prompt (rules)")
+    p.add_argument("--meta", action="append", default=[], metavar="KEY=VALUE",
+                   help="recorded in the result file's meta, e.g. engine=kt build=fp8 (repeatable)")
     p.add_argument("--feedback", choices=("off", "compile", "smoke", "smoke-judged"), default="off",
                    help="burnish's checks before the real tests (after review and --tests-first), failures go back "
                         "to the driver; smoke-judged: the driver first decides whether a smoke mismatch is the code's fault")
@@ -479,8 +507,12 @@ def main():
         args.tests_first = True
     elif not args.driver_url:
         p.error("--driver-url is required unless --tests-only")
+    if args.nav_tests_keep != "always" and not args.tests_first:
+        p.error("--nav-tests-keep needs --tests-first")
+    if any("=" not in m for m in args.meta):
+        p.error("--meta takes KEY=VALUE")
     if args.batch > 1 and (args.tests_first or args.architect or args.answer_review or args.review != "always"
-                           or args.feedback != "off"):
+                           or args.feedback != "off" or args.driver_system_extra):
         p.error("--batch supports only the original protocol, optionally with --keep-unrevised and --nav-think")
 
     root = Path(args.burnish)
@@ -497,10 +529,15 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
     # after each task, so a host hang loses one task, not the seed; a rerun with the same label resumes from it
     partial = out_dir / f"{args.label}.partial.json"
-    results = json.loads(partial.read_text())["results"] if partial.exists() else []
+    saved = json.loads(partial.read_text()) if partial.exists() else {"results": []}
+    results = saved["results"]
+    meta = saved.get("meta") or {"started": f"{datetime.now():%Y-%m-%d %H:%M:%S}", **dict(m.split("=", 1) for m in args.meta),
+                                 "nav_server": rce.server_info(nav.url, nav.key),
+                                 **({"driver_server": rce.server_info(drv.url, drv.key)} if drv else {})}
     done = {r["id"] for r in results}
     if done:
         print(f"resuming {partial}: {len(done)} tasks done", flush=True)
+        meta.setdefault("resumed", []).append(f"{datetime.now():%Y-%m-%d %H:%M:%S} after {len(done)} tasks")
     for b in range(0, len(tasks), args.batch):
         group = [t for t in tasks[b:b + args.batch] if t["id"] not in done]
         if not group:
@@ -508,7 +545,7 @@ def main():
         rs = solve_batch(group, nav, drv, rce, args) if args.batch > 1 else [solve(group[0], nav, drv, rce, args)]
         results += rs
         tmp = partial.with_suffix(".tmp")
-        tmp.write_text(json.dumps({"results": results}, indent=1))
+        tmp.write_text(json.dumps({"meta": meta, "results": results}, indent=1))
         os.replace(tmp, partial)
         for r in rs:
             if args.tests_only:
@@ -527,7 +564,7 @@ def main():
                              "seconds": round(sum(r["seconds"] for r in rs), 1),
                              "navigator_tokens": sum(r["navigator_tokens"] for r in rs)}
         out = out_dir / f"{datetime.now():%Y%m%d-%H%M%S}-{args.label}.json"
-        out.write_text(json.dumps({"args": {k: v for k, v in vars(args).items() if not k.endswith("key_file")},
+        out.write_text(json.dumps({"meta": meta, "args": {k: v for k, v in vars(args).items() if not k.endswith("key_file")},
                                    "summary": summary, "results": results}, indent=1))
         partial.unlink()
         print(json.dumps(summary["all"]), out, flush=True)
@@ -538,7 +575,7 @@ def main():
         s["navigator_tokens"] = sum(a["navigator_tokens"] for r in rs for a in r["attempts"])
         s["driver_tokens"] = sum(a["driver_tokens"] for r in rs for a in r["attempts"])
     out = out_dir / f"{datetime.now():%Y%m%d-%H%M%S}-{args.label}.json"
-    out.write_text(json.dumps({"args": {k: v for k, v in vars(args).items() if not k.endswith("key_file")},
+    out.write_text(json.dumps({"meta": meta, "args": {k: v for k, v in vars(args).items() if not k.endswith("key_file")},
                                "summary": summary, "results": results}, indent=1))
     partial.unlink()
     rce.print_summary(summary, out)
