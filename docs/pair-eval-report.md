@@ -406,9 +406,11 @@ cases, [P] = papers.
 ### Fast feedback (FF)
 
 Moved to [ff-study.md](ff-study.md): the plan, the offline replay, Qwen3.8 off / compile / smoke / rules over 3 seeds,
-FF on the DeepSeek setups, findings and recommendations. In short: the compile gate is a clean win (+2.7 of 29 for
-Qwen3.8, never loses a task, +4% time); the smoke run is not worth its time; DeepSeek + Qwen3.8 review stays the
-default.
+FF on the DeepSeek setups, findings and recommendations (final, Dec 1). In short: the compile gate is a clean win
+for Qwen3.8 (+2.7 of 29, never loses a task, +4% time) and a free no-op on DeepSeek (fired on 0 of 79 attempts after
+the review); keep it after the revision, not on the draft. The smoke run is off for every setup: on DeepSeek + Qwen3.8
+review 3 seeds give 0.970 vs 0.988 without it at 1.45x the time, and a judge on its mismatches cuts the rewrites but
+clears real bugs. DeepSeek + Qwen3.8 review stays the default.
 
 Already covered by the matrix and not re-run: review as a hint, not a gate (the reviewer's flags do not separate failing
 from passing drafts, 33/39 vs 32/39); tests first for a mid-size writer (V4).

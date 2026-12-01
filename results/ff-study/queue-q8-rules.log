@@ -1,0 +1,54 @@
+== 14:54:59 step 1: check prerequisites
+== 14:54:59 step 2: wait for 1944451 to exit
+== 16:49:00 step 3: qwen3.8-27b-ff-compile-rules-s1
+kt_fix_money                 +      28.3 s
+kt_lru                       --     21.4 s
+kt_render                    -+    117.7 s
+kt_tokens                    -+     83.7 s
+py_apply_patch               --    127.7 s
+py_async_limit               --     66.4 s
+py_cron_next                 -+    143.1 s
+py_e_config_merge            -+     54.8 s
+py_e_duration                --     76.5 s
+py_e_fix_paginate            +      17.4 s
+py_e_flatten                 --    104.0 s
+py_e_logstats                --     27.9 s
+py_expr_eval                 --      6.1 s
+py_fix_lru                   +      20.8 s
+py_fix_merge_intervals       --     41.9 s
+py_grid_route                --    203.4 s
+py_ini_interp                --    115.1 s
+py_semver_range              --      6.2 s
+py_shell_split               --    266.5 s
+py_typed_load                --      9.3 s
+sh_access_log                --    158.8 s
+sh_csv_col                   --     82.2 s
+sh_e_ext_count               --     40.3 s
+sh_e_lowercase               +      22.3 s
+sh_e_replace                 --     76.7 s
+sh_env_export                --     85.2 s
+sh_retry                     --    509.3 s
+sh_rotate                    --    210.1 s
+sh_wordfreq                  --     63.1 s
+all      pass@1 4/29  pass@2 8/29  tests@1 14.024/29  tests@2 17.664/29  2786.2 s  82733 tokens  0 attempts capped
+kotlin   pass@1 1/4  pass@2 3/4  tests@1 2.319/4  tests@2 3.444/4  251.1 s  7434 tokens  0 attempts capped
+python   pass@1 2/16  pass@2 4/16  tests@1 6.638/16  tests@2 9.081/16  1287.1 s  38312 tokens  0 attempts capped
+bash     pass@1 1/9  pass@2 1/9  tests@1 5.067/9  tests@2 5.139/9  1248.0 s  36987 tokens  0 attempts capped
+wrote /home/sigura/burnish/eval/coding/results/20261127-173737-qwen3.8-27b-ff-compile-rules-s1.json
+== 17:37:37 step 3: qwen3.8-27b-ff-compile-rules-s2
+kt_fix_money                 +      45.2 s
+kt_lru                       -+     26.2 s
+kt_render                    +      74.9 s
+kt_tokens                    -+     81.3 s
+py_apply_patch               --    101.8 s
+py_async_limit               --    139.1 s
+py_cron_next                 +      47.7 s
+py_e_config_merge            --     48.5 s
+py_e_duration                -+     42.6 s
+py_e_fix_paginate            +       8.0 s
+py_e_flatten                 --    179.0 s
+py_e_logstats                +      28.7 s
+py_expr_eval                 --    137.8 s
+py_fix_lru                   +      12.3 s
+py_fix_merge_intervals       --     54.0 s
+== 17:57:31 stopped: rule 3 (check before replying) made Qwen3.8 emit tool calls instead of code; rerun as rules2

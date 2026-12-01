@@ -1,0 +1,595 @@
+== 22:03:20 step 1: check prerequisites (lane smoke)
+== 22:03:21 step 2: wait for any of 3124985 3124986 to exit
+== 11:39:19 step 1: check prerequisites (lane smoke, pair worker)
+== 11:39:19 step 2: wait for any of 3124985 3124986 to exit
+== 17:04:22 step 3: DS>DS pair ff-smoke-judged seed 1
+== step 1: check prerequisites
+== 17:04:24 pair-deepseek-kt-nav-deepseek-kt-ff-smoke-judged-s1
+kt_fix_money                 +     305.5 s
+kt_lru                       +     375.5 s
+kt_render                    +     453.5 s
+kt_tokens                    +     667.4 s
+py_apply_patch               +     823.4 s
+py_async_limit               +     630.6 s
+py_cron_next                 +     825.0 s
+py_e_config_merge            +     303.3 s
+py_e_duration                -+    622.3 s
+py_e_fix_paginate            +     198.6 s
+py_e_flatten                 -+   1087.6 s
+py_e_logstats                +     431.8 s
+py_expr_eval                 --   1829.3 s
+py_fix_lru                   -+    607.6 s
+py_fix_merge_intervals       --    886.4 s
+py_grid_route                +    1155.9 s
+py_ini_interp                --   1412.4 s
+  http://127.0.0.1:8080: Remote end closed connection without response; retry 1/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 2/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 3/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 4/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 5/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 6/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 7/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 8/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 9/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 10/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 11/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 12/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 13/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 14/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 15/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 16/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 17/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 18/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 19/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 20/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 21/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 22/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 23/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 24/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 25/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 26/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 27/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 28/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 29/30 in 30 s
+Traceback (most recent call last):
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 1335, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+              encode_chunked=req.has_header('Transfer-encoding'))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1398, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1444, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1393, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1153, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1097, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1063, in connect
+    self.sock = self._create_connection(
+                ~~~~~~~~~~~~~~~~~~~~~~~^
+        (self.host,self.port), self.timeout, self.source_address)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/socket.py", line 883, in create_connection
+    raise exceptions[0]
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/socket.py", line 868, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/sigura/llm_coder/stack/scripts/eval_pair.py", line 548, in <module>
+    main()
+    ~~~~^^
+  File "/home/sigura/llm_coder/stack/scripts/eval_pair.py", line 508, in main
+    rs = solve_batch(group, nav, drv, rce, args) if args.batch > 1 else [solve(group[0], nav, drv, rce, args)]
+                                                                         ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/llm_coder/stack/scripts/eval_pair.py", line 266, in solve
+    reply, capped, usage, secs = drv.chat(drv_msgs)
+                                 ~~~~~~~~^^^^^^^^^^
+  File "/home/sigura/llm_coder/stack/scripts/eval_pair.py", line 139, in chat
+    return self._read_stream(req, start)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/home/sigura/llm_coder/stack/scripts/eval_pair.py", line 151, in _read_stream
+    with urllib.request.urlopen(req, timeout=STREAM_IDLE_SEC) as resp:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 489, in open
+    response = self._open(req, data)
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 506, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 466, in _call_chain
+    result = func(*args)
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 1364, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 1338, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error [Errno 111] Connection refused>
+2026-11-29T21:10:57+0300 [ERROR] tmp_pair_matrix: command failed (exit 1) at tmp_pair_matrix.sh:59: python3 eval_pair.py "${args[@]}" --seed "$seed" --label "$label" --out-dir "$OUT" "${extra[@]}"
+2026-11-29T21:10:57+0300 [ERROR] tmp_ff_smoke: command failed (exit 1) at tmp_ff_smoke.sh:49: SEEDS=$2 OUT=$OUT TAG=ff-$1 EXTRA="--burnish $BURNISH --feedback $1" ./tmp_pair_matrix.sh ds:ds
+== 21:33:15 restart after KT crash
+== 21:33:15 step 1: check prerequisites (lane smoke, pair worker)
+== 21:33:15 step 2: wait for any of 3124986 to exit
+== 21:33:15 step 3: DS>DS pair ff-smoke-judged seed 1
+== step 1: check prerequisites
+== 21:39:20 pair-deepseek-kt-nav-deepseek-kt-ff-smoke-judged-s1
+resuming /home/sigura/llm_coder/llm/results/ff-study/pair-deepseek-kt-nav-deepseek-kt-ff-smoke-judged-s1.partial.json: 17 tasks done
+  http://127.0.0.1:8080: Remote end closed connection without response; retry 1/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 2/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 3/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 4/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 5/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 6/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 7/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 8/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 9/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 10/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 11/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 12/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 13/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 14/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 15/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 16/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 17/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 18/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 19/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 20/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 21/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 22/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 23/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 24/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 25/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 26/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 27/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 28/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 29/30 in 30 s
+Traceback (most recent call last):
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 1335, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+              encode_chunked=req.has_header('Transfer-encoding'))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1398, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1444, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1393, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1153, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1097, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1063, in connect
+    self.sock = self._create_connection(
+                ~~~~~~~~~~~~~~~~~~~~~~~^
+        (self.host,self.port), self.timeout, self.source_address)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/socket.py", line 883, in create_connection
+    raise exceptions[0]
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/socket.py", line 868, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/sigura/llm_coder/stack/scripts/eval_pair.py", line 548, in <module>
+    main()
+    ~~~~^^
+  File "/home/sigura/llm_coder/stack/scripts/eval_pair.py", line 508, in main
+    rs = solve_batch(group, nav, drv, rce, args) if args.batch > 1 else [solve(group[0], nav, drv, rce, args)]
+                                                                         ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/llm_coder/stack/scripts/eval_pair.py", line 249, in solve
+    reply, capped, usage, secs = drv.chat(drv_msgs)
+                                 ~~~~~~~~^^^^^^^^^^
+  File "/home/sigura/llm_coder/stack/scripts/eval_pair.py", line 139, in chat
+    return self._read_stream(req, start)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/home/sigura/llm_coder/stack/scripts/eval_pair.py", line 151, in _read_stream
+    with urllib.request.urlopen(req, timeout=STREAM_IDLE_SEC) as resp:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 489, in open
+    response = self._open(req, data)
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 506, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 466, in _call_chain
+    result = func(*args)
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 1364, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 1338, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error [Errno 111] Connection refused>
+2026-11-29T21:56:13+0300 [ERROR] tmp_pair_matrix: command failed (exit 1) at tmp_pair_matrix.sh:59: python3 eval_pair.py "${args[@]}" --seed "$seed" --label "$label" --out-dir "$OUT" "${extra[@]}"
+2026-11-29T21:56:13+0300 [ERROR] tmp_ff_smoke: command failed (exit 1) at tmp_ff_smoke.sh:49: SEEDS=$2 OUT=$OUT TAG=ff-$1 EXTRA="--burnish $BURNISH --feedback $1" ./tmp_pair_matrix.sh ds:ds
+== 22:02:56 restart after KT crash
+== 22:02:56 step 1: check prerequisites (lane smoke, pair worker)
+== 22:02:56 step 2: wait for any of 3124986 to exit
+== 22:02:56 step 3: DS>DS pair ff-smoke-judged seed 1
+== step 1: check prerequisites
+== 22:08:49 pair-deepseek-kt-nav-deepseek-kt-ff-smoke-judged-s1
+resuming /home/sigura/llm_coder/llm/results/ff-study/pair-deepseek-kt-nav-deepseek-kt-ff-smoke-judged-s1.partial.json: 17 tasks done
+py_semver_range              -+   2455.0 s
+py_shell_split               -+   2520.8 s
+py_typed_load                +     715.5 s
+sh_access_log                -+   2162.4 s
+sh_csv_col                   +    2669.3 s
+sh_e_ext_count               +     368.8 s
+sh_e_lowercase               +     582.0 s
+sh_e_replace                 +    1520.3 s
+sh_env_export                +     737.4 s
+sh_retry                     +     764.5 s
+sh_rotate                    +     839.4 s
+sh_wordfreq                  -+    728.0 s
+all      pass@1 19/29  pass@2 26/29  tests@1 26.098/29  tests@2 28.322/29  28679.5 s  169686 tokens  0 attempts capped
+kotlin   pass@1 4/4  pass@2 4/4  tests@1 4.0/4  tests@2 4.0/4  1801.9 s  8467 tokens  0 attempts capped
+python   pass@1 8/16  pass@2 13/16  tests@1 14.069/16  tests@2 15.322/16  16505.5 s  92397 tokens  0 attempts capped
+bash     pass@1 7/9  pass@2 9/9  tests@1 8.029/9  tests@2 9.0/9  10372.1 s  68822 tokens  0 attempts capped
+wrote /home/sigura/llm_coder/llm/results/ff-study/20261130-023641-pair-deepseek-kt-nav-deepseek-kt-ff-smoke-judged-s1.json
+== 02:36:41 done
+== 02:36:41 step 3: DS>DS pair ff-smoke seed 2
+== step 1: check prerequisites
+== 02:36:43 pair-deepseek-kt-nav-deepseek-kt-ff-smoke-s2
+kt_fix_money                 +     352.4 s
+kt_lru                       +     264.6 s
+kt_render                    +     242.9 s
+kt_tokens                    +     705.4 s
+py_apply_patch               +     496.0 s
+py_async_limit               +     471.5 s
+py_cron_next                 +     714.1 s
+py_e_config_merge            +     304.4 s
+py_e_duration                -+    460.1 s
+py_e_fix_paginate            +     163.4 s
+py_e_flatten                 -+   1114.6 s
+py_e_logstats                +     260.2 s
+py_expr_eval                 +    2433.4 s
+py_fix_lru                   +     312.8 s
+py_fix_merge_intervals       +     505.5 s
+py_grid_route                +    2891.6 s
+py_ini_interp                -+   1508.8 s
+py_semver_range              -+   2505.4 s
+py_shell_split               +    1221.9 s
+py_typed_load                +    1187.8 s
+sh_access_log                +     870.8 s
+sh_csv_col                   -+   1254.4 s
+  http://127.0.0.1:8080: stream ended without a finish_reason; retry 1/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 2/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 3/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 4/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 5/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 6/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 7/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 8/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 9/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 10/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 11/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 12/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 13/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 14/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 15/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 16/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 17/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 18/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 19/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 20/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 21/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 22/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 23/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 24/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 25/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 26/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 27/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 28/30 in 30 s
+  http://127.0.0.1:8080: <urlopen error [Errno 111] Connection refused>; retry 29/30 in 30 s
+Traceback (most recent call last):
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 1335, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+              encode_chunked=req.has_header('Transfer-encoding'))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1398, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1444, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1393, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1153, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1097, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1063, in connect
+    self.sock = self._create_connection(
+                ~~~~~~~~~~~~~~~~~~~~~~~^
+        (self.host,self.port), self.timeout, self.source_address)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/socket.py", line 883, in create_connection
+    raise exceptions[0]
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/socket.py", line 868, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/sigura/llm_coder/stack/scripts/eval_pair.py", line 548, in <module>
+    main()
+    ~~~~^^
+  File "/home/sigura/llm_coder/stack/scripts/eval_pair.py", line 508, in main
+    rs = solve_batch(group, nav, drv, rce, args) if args.batch > 1 else [solve(group[0], nav, drv, rce, args)]
+                                                                         ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/llm_coder/stack/scripts/eval_pair.py", line 291, in solve
+    ok, stage, out = fast_feedback(rce, task, code, drv, args, plan_state, stats)
+                     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/llm_coder/stack/scripts/eval_pair.py", line 200, in fast_feedback
+    reply, _, usage, secs = drv.chat([{"role": "system", "content": rce.SMOKE_SYSTEM},
+                            ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                      {"role": "user", "content": rce.smoke_ask(task, code)}])
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/llm_coder/stack/scripts/eval_pair.py", line 139, in chat
+    return self._read_stream(req, start)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/home/sigura/llm_coder/stack/scripts/eval_pair.py", line 151, in _read_stream
+    with urllib.request.urlopen(req, timeout=STREAM_IDLE_SEC) as resp:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 489, in open
+    response = self._open(req, data)
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 506, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 466, in _call_chain
+    result = func(*args)
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 1364, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 1338, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error [Errno 111] Connection refused>
+2026-11-30T08:35:02+0300 [ERROR] tmp_pair_matrix: command failed (exit 1) at tmp_pair_matrix.sh:59: python3 eval_pair.py "${args[@]}" --seed "$seed" --label "$label" --out-dir "$OUT" "${extra[@]}"
+2026-11-30T08:35:02+0300 [ERROR] tmp_ff_smoke: command failed (exit 1) at tmp_ff_smoke.sh:49: SEEDS=$2 OUT=$OUT TAG=ff-$1 EXTRA="--burnish $BURNISH --feedback $1" ./tmp_pair_matrix.sh ds:ds
+== 08:59:40 restart after KT crash
+== 08:59:40 step 1: check prerequisites (lane smoke, pair worker)
+== 08:59:40 step 2: wait for any of 3124986 to exit
+== pair-deepseek-kt-nav-deepseek-kt-ff-smoke-judged-s1 already done
+== 08:59:40 step 3: DS>DS pair ff-smoke seed 2
+== step 1: check prerequisites
+== 09:00:34 pair-deepseek-kt-nav-deepseek-kt-ff-smoke-s2
+resuming /home/sigura/llm_coder/llm/results/ff-study/pair-deepseek-kt-nav-deepseek-kt-ff-smoke-s2.partial.json: 22 tasks done
+sh_e_ext_count               -+    832.6 s
+sh_e_lowercase               +     463.0 s
+sh_e_replace                 +     832.3 s
+sh_env_export                -+    921.8 s
+sh_retry                     +     787.1 s
+sh_rotate                    --   2148.0 s
+sh_wordfreq                  +     266.0 s
+all      pass@1 21/29  pass@2 28/29  tests@1 27.11/29  tests@2 28.6/29  26492.8 s  181078 tokens  0 attempts capped
+kotlin   pass@1 4/4  pass@2 4/4  tests@1 4.0/4  tests@2 4.0/4  1565.3 s  9209 tokens  0 attempts capped
+python   pass@1 12/16  pass@2 16/16  tests@1 14.9/16  tests@2 16.0/16  16551.5 s  109100 tokens  0 attempts capped
+bash     pass@1 5/9  pass@2 8/9  tests@1 8.21/9  tests@2 8.6/9  8376.0 s  62769 tokens  0 attempts capped
+wrote /home/sigura/llm_coder/llm/results/ff-study/20261130-104617-pair-deepseek-kt-nav-deepseek-kt-ff-smoke-s2.json
+== 10:46:17 done
+== 10:46:17 step 3: DS>DS pair ff-compile seed 1
+== step 1: check prerequisites
+== 10:46:20 pair-deepseek-kt-nav-deepseek-kt-ff-compile-s1
+kt_fix_money                 +     283.8 s
+kt_lru                       +     146.0 s
+kt_render                    +     306.8 s
+kt_tokens                    +     441.4 s
+py_apply_patch               +     534.5 s
+py_async_limit               --    608.6 s
+py_cron_next                 +     393.0 s
+py_e_config_merge            +     148.9 s
+py_e_duration                +     257.9 s
+py_e_fix_paginate            -+    137.4 s
+py_e_flatten                 +     457.3 s
+py_e_logstats                --    396.6 s
+py_expr_eval                 -+   1377.0 s
+py_fix_lru                   +     209.9 s
+py_fix_merge_intervals       +     268.7 s
+py_grid_route                +     427.0 s
+py_ini_interp                +     513.3 s
+py_semver_range              -+   2154.7 s
+py_shell_split               +     927.2 s
+== 13:55:15 restart: queue sorted by config value, + rq8 compile-br s1
+== 13:55:15 step 1: check prerequisites (lane smoke, pair worker)
+== 13:55:15 step 2: wait for any of 89143 to exit
+py_typed_load                --   1925.4 s
+sh_access_log                --    886.0 s
+sh_csv_col                   --   1018.7 s
+sh_e_ext_count               -+    507.8 s
+sh_e_lowercase               --    713.1 s
+sh_e_replace                 -+   1531.0 s
+sh_env_export                --   1017.7 s
+sh_retry                     -+    880.4 s
+sh_rotate                    --    790.9 s
+sh_wordfreq                  +     302.1 s
+all      pass@1 15/29  pass@2 21/29  tests@1 24.924/29  tests@2 26.829/29  19563.1 s  155040 tokens  0 attempts capped
+kotlin   pass@1 4/4  pass@2 4/4  tests@1 4.0/4  tests@2 4.0/4  1178.0 s  8551 tokens  0 attempts capped
+python   pass@1 10/16  pass@2 13/16  tests@1 15.1/16  tests@2 15.655/16  10737.4 s  87347 tokens  0 attempts capped
+bash     pass@1 1/9  pass@2 4/9  tests@1 5.824/9  tests@2 7.174/9  7647.7 s  59142 tokens  0 attempts capped
+wrote /home/sigura/llm_coder/llm/results/ff-study/20261130-161909-pair-deepseek-kt-nav-deepseek-kt-ff-compile-s1.json
+== 16:19:09 done
+== pair-deepseek-kt-nav-deepseek-kt-ff-smoke-judged-s1 already done
+== pair-deepseek-kt-nav-deepseek-kt-ff-smoke-s2 already done
+== pair-deepseek-kt-nav-deepseek-kt-ff-compile-s1 already done
+== 16:19:16 step 3: DS>DS pair ff-compile seed 2
+== step 1: check prerequisites
+== 16:20:09 pair-deepseek-kt-nav-deepseek-kt-ff-compile-s2
+kt_fix_money                 +     547.0 s
+kt_lru                       +     149.4 s
+kt_render                    +     294.6 s
+kt_tokens                    +     273.5 s
+py_apply_patch               +     480.5 s
+py_async_limit               +     264.6 s
+py_cron_next                 +     393.6 s
+py_e_config_merge            +     231.0 s
+py_e_duration                -+    446.0 s
+py_e_fix_paginate            +      92.1 s
+py_e_flatten                 +    1261.9 s
+py_e_logstats                --    309.3 s
+py_expr_eval                 +     889.2 s
+py_fix_lru                   +     215.8 s
+py_fix_merge_intervals       -+   1055.8 s
+py_grid_route                +    1536.4 s
+py_ini_interp                --   1135.2 s
+py_semver_range              --   2126.0 s
+py_shell_split               +     484.1 s
+py_typed_load                +     508.1 s
+sh_access_log                +     686.3 s
+sh_csv_col                   -+    817.9 s
+sh_e_ext_count               --    515.9 s
+sh_e_lowercase               +     232.7 s
+sh_e_replace                 +     474.1 s
+sh_env_export                +     608.3 s
+sh_retry                     +     438.5 s
+sh_rotate                    +     555.7 s
+sh_wordfreq                  +     329.0 s
+all      pass@1 22/29  pass@2 25/29  tests@1 27.108/29  tests@2 28.008/29  17352.5 s  141227 tokens  0 attempts capped
+kotlin   pass@1 4/4  pass@2 4/4  tests@1 4.0/4  tests@2 4.0/4  1264.5 s  8760 tokens  0 attempts capped
+python   pass@1 11/16  pass@2 13/16  tests@1 14.458/16  tests@2 15.258/16  11429.6 s  95941 tokens  0 attempts capped
+bash     pass@1 7/9  pass@2 8/9  tests@1 8.65/9  tests@2 8.75/9  4658.4 s  36526 tokens  0 attempts capped
+wrote /home/sigura/llm_coder/llm/results/ff-study/20261130-211307-pair-deepseek-kt-nav-deepseek-kt-ff-compile-s2.json
+== 21:13:07 done
+== 21:13:07 step 3: DS>DS pair ff-smoke seed 3
+== step 1: check prerequisites
+== 21:13:09 pair-deepseek-kt-nav-deepseek-kt-ff-smoke-s3
+kt_fix_money                 +     408.8 s
+kt_lru                       +     142.0 s
+kt_render                    +     356.0 s
+kt_tokens                    +     407.5 s
+py_apply_patch               -+    999.4 s
+py_async_limit               +     448.9 s
+py_cron_next                 +     469.9 s
+py_e_config_merge            +     193.2 s
+py_e_duration                --    434.4 s
+py_e_fix_paginate            -+    248.8 s
+py_e_flatten                 +     567.4 s
+py_e_logstats                +     313.2 s
+py_expr_eval                 -+   1639.5 s
+py_fix_lru                   +     268.9 s
+py_fix_merge_intervals       +     765.0 s
+py_grid_route                +    2865.0 s
+py_ini_interp                +     564.2 s
+py_semver_range              --   2745.0 s
+py_shell_split               +     701.0 s
+py_typed_load                -+   1336.8 s
+sh_access_log                +     812.8 s
+sh_csv_col                   -+   1587.0 s
+sh_e_ext_count               +     372.7 s
+sh_e_lowercase               -+   1198.7 s
+sh_e_replace                 +    1025.3 s
+sh_env_export                -+   1197.9 s
+sh_retry                     +     934.4 s
+sh_rotate                    +    1424.7 s
+sh_wordfreq                  +     345.1 s
+all      pass@1 20/29  pass@2 27/29  tests@1 26.98/29  tests@2 28.4/29  24773.5 s  180896 tokens  0 attempts capped
+kotlin   pass@1 4/4  pass@2 4/4  tests@1 4.0/4  tests@2 4.0/4  1314.3 s  8650 tokens  0 attempts capped
+python   pass@1 10/16  pass@2 14/16  tests@1 14.863/16  tests@2 15.4/16  14560.6 s  105618 tokens  0 attempts capped
+bash     pass@1 6/9  pass@2 9/9  tests@1 8.117/9  tests@2 9.0/9  8898.6 s  66628 tokens  0 attempts capped
+wrote /home/sigura/llm_coder/llm/results/ff-study/20261201-040821-pair-deepseek-kt-nav-deepseek-kt-ff-smoke-s3.json
+== 04:08:21 done
+== deepseek-v4.1-flash-review-qwen3.8-27b-ff-smoke-s2 claimed by the other worker
+== 04:08:21 step 3: deepseek-v4.1-flash-review-qwen3.8-27b-ff-compile-s2
+kt_fix_money                 +     175.9 s
+kt_lru                       +      82.8 s
+kt_render                    +     221.2 s
+kt_tokens                    +     282.7 s
+py_apply_patch               +     322.1 s
+py_async_limit               +     183.1 s
+py_cron_next                 -+    816.8 s
+py_e_config_merge            +      77.7 s
+py_e_duration                --    266.4 s
+py_e_fix_paginate            +      23.0 s
+py_e_flatten                 +     390.6 s
+py_e_logstats                +     148.3 s
+py_expr_eval                 --    880.6 s
+py_fix_lru                   +     126.4 s
+py_fix_merge_intervals       -+    823.4 s
+py_grid_route                -+    702.8 s
+py_ini_interp                +     361.3 s
+py_semver_range              +    1125.6 s
+py_shell_split               -+   1079.4 s
+py_typed_load                --    673.8 s
+sh_access_log                +     369.5 s
+sh_csv_col                   +    1240.8 s
+sh_e_ext_count               -+    353.0 s
+sh_e_lowercase               +     137.6 s
+sh_e_replace                 -+    928.4 s
+sh_env_export                +     716.9 s
+sh_retry                     +     270.6 s
+sh_rotate                    -+    908.0 s
+sh_wordfreq                  +     279.4 s
+all      pass@1 19/29  pass@2 26/29  tests@1 25.938/29  tests@2 28.412/29  13968.1 s  55475 tokens  0 attempts capped
+kotlin   pass@1 4/4  pass@2 4/4  tests@1 4.0/4  tests@2 4.0/4  762.6 s  2979 tokens  0 attempts capped
+python   pass@1 9/16  pass@2 13/16  tests@1 13.721/16  tests@2 15.412/16  8001.3 s  29550 tokens  0 attempts capped
+bash     pass@1 6/9  pass@2 9/9  tests@1 8.217/9  tests@2 9.0/9  5204.2 s  22946 tokens  0 attempts capped
+wrote /home/sigura/llm_coder/llm/burnish-ff/eval/coding/results/20261201-080240-deepseek-v4.1-flash-review-qwen3.8-27b-ff-compile-s2.json
+== deepseek-v4.1-flash-review-qwen3.8-27b-ff-smoke-s3 claimed by the other worker
+== 08:02:41 step 3: deepseek-v4.1-flash-review-qwen3.8-27b-ff-smoke-judged-s1
+kt_fix_money                 +     433.3 s
+kt_lru                       +     136.9 s
+kt_render                    +     287.2 s
+kt_tokens                    +     375.5 s
+py_apply_patch               -+    713.9 s
+py_async_limit               +     230.0 s
+py_cron_next                 +     353.1 s
+py_e_config_merge            +     153.0 s
+py_e_duration                -+    480.0 s
+py_e_fix_paginate            +      91.9 s
+py_e_flatten                 +     226.5 s
+py_e_logstats                +     308.0 s
+py_expr_eval                 +     563.2 s
+py_fix_lru                   +     180.9 s
+py_fix_merge_intervals       +    1014.0 s
+py_grid_route                +     540.4 s
+py_ini_interp                +     521.6 s
+py_semver_range              +     960.4 s
+py_shell_split               +     957.7 s
+py_typed_load                +     480.2 s
+sh_access_log                +    1508.3 s
+sh_csv_col                   +     503.0 s
+sh_e_ext_count               --    919.3 s
+sh_e_lowercase               +     684.7 s
+sh_e_replace                 --    996.3 s
+sh_env_export                --    917.8 s
+sh_retry                     -+    752.1 s
+sh_rotate                    -+   2224.8 s
+sh_wordfreq                  +     341.9 s
+all      pass@1 22/29  pass@2 26/29  tests@1 25.83/29  tests@2 28.457/29  17855.9 s  87348 tokens  0 attempts capped
+kotlin   pass@1 4/4  pass@2 4/4  tests@1 4.0/4  tests@2 4.0/4  1232.9 s  4787 tokens  0 attempts capped
+python   pass@1 14/16  pass@2 16/16  tests@1 15.418/16  tests@2 16.0/16  7774.8 s  33243 tokens  0 attempts capped
+bash     pass@1 4/9  pass@2 6/9  tests@1 6.412/9  tests@2 8.457/9  8848.2 s  49318 tokens  0 attempts capped
+wrote /home/sigura/llm_coder/llm/burnish-ff/eval/coding/results/20261201-130159-deepseek-v4.1-flash-review-qwen3.8-27b-ff-smoke-judged-s1.json
+== deepseek-v4.1-flash-review-qwen3.8-27b-ff-compile-br-s1 claimed by the other worker
+== 13:01:59 done (lane smoke, pair worker)

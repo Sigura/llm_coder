@@ -1,0 +1,4 @@
+== 08:51:08 step 1: wait for KT on :8080
+== 08:59:40 step 2: clear claims of the lost runs
+== 08:59:40 step 3: start lanes
+next-a 31042 smoke-pair 31043 smoke-rq8 31044

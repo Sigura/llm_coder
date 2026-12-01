@@ -1,0 +1,166 @@
+== 09:03:21 step 1: check prerequisites (queue review)
+== 09:03:21 step 2: wait for 1944451 1989591 to exit
+== 14:55:02 relaunched to also wait for rules queue 2186383
+== 14:55:02 step 1: check prerequisites (queue review)
+== 14:55:02 step 2: wait for 1944451 1989591 2186383 to exit
+== 01:53:07 step 3: deepseek-v4.1-flash-review-qwen3.8-27b-ff-smoke-s1
+kt_fix_money                 +     227.5 s
+kt_lru                       +     178.6 s
+kt_render                    +     333.8 s
+kt_tokens                    -+    888.4 s
+py_apply_patch               -+    948.3 s
+py_async_limit               +     254.5 s
+py_cron_next                 +     519.6 s
+py_e_config_merge            +     210.3 s
+py_e_duration                -+    468.7 s
+py_e_fix_paginate            +      84.4 s
+py_e_flatten                 -+    708.9 s
+py_e_logstats                +     341.0 s
+py_expr_eval                 -+   1718.9 s
+py_fix_lru                   +     410.9 s
+py_fix_merge_intervals       +     199.5 s
+py_grid_route                +     697.6 s
+py_ini_interp                +     814.6 s
+py_semver_range              +    1302.6 s
+py_shell_split               -+   2018.4 s
+py_typed_load                -+    987.1 s
+sh_access_log                +     671.1 s
+sh_csv_col                   --   1340.7 s
+sh_e_ext_count               +     188.9 s
+sh_e_lowercase               +     717.8 s
+sh_e_replace                 +     599.4 s
+sh_env_export                +    1163.4 s
+sh_retry                     +     999.0 s
+sh_rotate                    -+   2095.0 s
+sh_wordfreq                  +     345.6 s
+all      pass@1 20/29  pass@2 28/29  tests@1 27.295/29  tests@2 28.9/29  21434.5 s  75854 tokens  0 attempts capped
+kotlin   pass@1 3/4  pass@2 4/4  tests@1 3.875/4  tests@2 4.0/4  1628.3 s  4745 tokens  0 attempts capped
+python   pass@1 10/16  pass@2 16/16  tests@1 14.92/16  tests@2 16.0/16  11685.3 s  39243 tokens  0 attempts capped
+bash     pass@1 7/9  pass@2 8/9  tests@1 8.5/9  tests@2 8.9/9  8120.9 s  31866 tokens  0 attempts capped
+wrote /home/sigura/burnish/eval/coding/results/20261128-075237-deepseek-v4.1-flash-review-qwen3.8-27b-ff-smoke-s1.json
+== 07:52:37 step 3: deepseek-v4.1-flash-review-qwen3.8-27b-ff-smoke-joined-s1
+kt_cache_render              +    1002.7 s
+py_patcher                   -+   3289.9 s
+py_release                   -+   4183.7 s
+py_scheduler                 -+   2027.2 s
+sh_log_report                -+   8044.3 s
+sh_ops                       +    1843.0 s
+all      pass@1 2/6  pass@2 6/6  tests@1 5.603/6  tests@2 6.0/6  20390.8 s  82064 tokens  0 attempts capped
+kotlin   pass@1 1/1  pass@2 1/1  tests@1 1.0/1  tests@2 1.0/1  1002.7 s  3179 tokens  0 attempts capped
+python   pass@1 0/3  pass@2 3/3  tests@1 2.823/3  tests@2 3.0/3  9500.8 s  31940 tokens  0 attempts capped
+bash     pass@1 1/2  pass@2 2/2  tests@1 1.78/2  tests@2 2.0/2  9887.3 s  46945 tokens  0 attempts capped
+wrote /home/sigura/burnish/eval/coding/results/20261128-133304-deepseek-v4.1-flash-review-qwen3.8-27b-ff-smoke-joined-s1.json
+== 13:33:05 step 3: deepseek-v4.1-flash-review-qwen3.8-27b-ff-smoke-joined2-s1
+kt_booking                   -+   2132.5 s
+py_build                     --   1855.7 s
+py_splitter                  -+   1739.2 s
+py_table                     -+   2338.1 s
+sh_files                     +    3139.4 s
+sh_net                       +    1882.3 s
+all      pass@1 2/6  pass@2 5/6  tests@1 5.122/6  tests@2 5.944/6  13087.2 s  48889 tokens  0 attempts capped
+kotlin   pass@1 0/1  pass@2 1/1  tests@1 0.737/1  tests@2 1.0/1  2132.5 s  6103 tokens  0 attempts capped
+python   pass@1 0/3  pass@2 2/3  tests@1 2.385/3  tests@2 2.944/3  5933.0 s  21665 tokens  0 attempts capped
+bash     pass@1 2/2  pass@2 2/2  tests@1 2.0/2  tests@2 2.0/2  5021.7 s  21121 tokens  0 attempts capped
+wrote /home/sigura/burnish/eval/coding/results/20261128-171222-deepseek-v4.1-flash-review-qwen3.8-27b-ff-smoke-joined2-s1.json
+== 17:12:22 step 3: deepseek-v4.1-flash-review-qwen3.8-27b-ff-smoke-onfail-s1
+kt_fix_money                 -+    407.1 s
+kt_lru                       +      92.8 s
+kt_render                    +     143.7 s
+kt_tokens                    -+    355.6 s
+py_apply_patch               +     451.3 s
+py_async_limit               +     175.4 s
+py_cron_next                 +     243.4 s
+py_e_config_merge            +     109.2 s
+py_e_duration                -+    332.4 s
+py_e_fix_paginate            +      76.5 s
+py_e_flatten                 -+    486.5 s
+py_e_logstats                +     147.4 s
+py_expr_eval                 -+   1589.6 s
+py_fix_lru                   +     119.3 s
+py_fix_merge_intervals       +     169.8 s
+py_grid_route                +    1519.6 s
+py_ini_interp                +     279.4 s
+py_semver_range              +    1270.2 s
+py_shell_split               +     944.0 s
+py_typed_load                +     247.6 s
+sh_access_log                +     695.9 s
+sh_csv_col                   -+   1090.6 s
+sh_e_ext_count               +     101.2 s
+sh_e_lowercase               +     379.6 s
+sh_e_replace                 +    1213.1 s
+sh_env_export                +     252.7 s
+sh_retry                     +     872.9 s
+sh_rotate                    --   1876.1 s
+== 21:49:54 step 1: check prerequisites (queue review)
+== 21:49:54 step 2: wait for 2985025 to exit
+sh_wordfreq                  --   1085.9 s
+all      pass@1 21/29  pass@2 27/29  tests@1 26.554/29  tests@2 28.457/29  16728.8 s  99882 tokens  0 attempts capped
+kotlin   pass@1 2/4  pass@2 4/4  tests@1 3.732/4  tests@2 4.0/4  999.2 s  6019 tokens  0 attempts capped
+python   pass@1 13/16  pass@2 16/16  tests@1 15.322/16  tests@2 16.0/16  8161.6 s  47262 tokens  0 attempts capped
+bash     pass@1 6/9  pass@2 7/9  tests@1 7.5/9  tests@2 8.457/9  7568.0 s  46601 tokens  0 attempts capped
+wrote /home/sigura/burnish/eval/coding/results/20261128-215516-deepseek-v4.1-flash-review-qwen3.8-27b-ff-smoke-onfail-s1.json
+== move eval/coding/results/20261128-215516-deepseek-v4.1-flash-review-qwen3.8-27b-ff-smoke-onfail-s1.json to /home/sigura/llm_coder/llm/burnish-ff/eval/coding/results
+== deepseek-v4.1-flash-review-qwen3.8-27b-ff-smoke-s1 already done
+== deepseek-v4.1-flash-review-qwen3.8-27b-ff-smoke-joined-s1 already done
+== deepseek-v4.1-flash-review-qwen3.8-27b-ff-smoke-joined2-s1 already done
+== deepseek-v4.1-flash-review-qwen3.8-27b-ff-smoke-onfail-s1 already done
+== 21:55:54 step 3: deepseek-v4.1-flash-review-qwen3.8-27b-ff-smoke-onfail-joined-s1
+kt_cache_render              -+   1439.3 s
+py_patcher                   -+   2541.3 s
+py_release                   --   3087.9 s
+py_scheduler                 --   1435.8 s
+sh_log_report                --   2365.1 s
+sh_ops                       --   1472.0 s
+all      pass@1 0/6  pass@2 2/6  tests@1 5.102/6  tests@2 5.718/6  12341.4 s  78811 tokens  0 attempts capped
+kotlin   pass@1 0/1  pass@2 1/1  tests@1 0.931/1  tests@2 1.0/1  1439.3 s  9192 tokens  0 attempts capped
+python   pass@1 0/3  pass@2 1/3  tests@1 2.788/3  tests@2 2.858/3  7065.0 s  44318 tokens  0 attempts capped
+bash     pass@1 0/2  pass@2 0/2  tests@1 1.383/2  tests@2 1.86/2  3837.1 s  25301 tokens  0 attempts capped
+wrote /home/sigura/llm_coder/llm/burnish-ff/eval/coding/results/20261129-012254-deepseek-v4.1-flash-review-qwen3.8-27b-ff-smoke-onfail-joined-s1.json
+== 01:22:54 step 3: deepseek-v4.1-flash-review-qwen3.8-27b-ff-smoke-onfail-joined2-s1
+kt_booking                   --    756.6 s
+py_build                     --   3152.9 s
+py_splitter                  --   1055.2 s
+py_table                     -+    877.9 s
+sh_files                     -+   1531.9 s
+sh_net                       -+   1587.8 s
+all      pass@1 0/6  pass@2 3/6  tests@1 5.386/6  tests@2 5.677/6  8962.3 s  54591 tokens  0 attempts capped
+kotlin   pass@1 0/1  pass@2 0/1  tests@1 0.895/1  tests@2 0.947/1  756.6 s  5010 tokens  0 attempts capped
+python   pass@1 0/3  pass@2 1/3  tests@1 2.577/3  tests@2 2.73/3  5086.0 s  30376 tokens  0 attempts capped
+bash     pass@1 0/2  pass@2 2/2  tests@1 1.914/2  tests@2 2.0/2  3119.7 s  19205 tokens  0 attempts capped
+wrote /home/sigura/llm_coder/llm/burnish-ff/eval/coding/results/20261129-035343-deepseek-v4.1-flash-review-qwen3.8-27b-ff-smoke-onfail-joined2-s1.json
+== 03:53:43 step 3: qwen3.8-27b-review-deepseek-v4.1-flash-ff-smoke-s1
+kt_fix_money                 +     173.2 s
+kt_lru                       -+    133.4 s
+kt_render                    +     190.3 s
+kt_tokens                    +     170.0 s
+py_apply_patch               --    677.5 s
+py_async_limit               -+    394.6 s
+py_cron_next                 +     223.0 s
+py_e_config_merge            +      97.9 s
+py_e_duration                +     206.4 s
+py_e_fix_paginate            +      50.0 s
+py_e_flatten                 --    479.3 s
+py_e_logstats                +      73.7 s
+py_expr_eval                 +     461.3 s
+py_fix_lru                   -+    341.9 s
+py_fix_merge_intervals       -+    260.3 s
+py_grid_route                +     185.0 s
+py_ini_interp                -+    621.2 s
+py_semver_range              +     486.8 s
+py_shell_split               --    614.1 s
+py_typed_load                +     360.5 s
+sh_access_log                +     288.3 s
+sh_csv_col                   -+    675.5 s
+sh_e_ext_count               +     190.8 s
+sh_e_lowercase               +     183.4 s
+sh_e_replace                 -+    514.1 s
+sh_env_export                --    632.4 s
+sh_retry                     +     254.1 s
+sh_rotate                    +     266.2 s
+sh_wordfreq                  --    282.7 s
+all      pass@1 17/29  pass@2 24/29  tests@1 24.762/29  tests@2 27.906/29  9487.9 s  97578 tokens  0 attempts capped
+kotlin   pass@1 3/4  pass@2 4/4  tests@1 3.889/4  tests@2 4.0/4  666.9 s  6653 tokens  0 attempts capped
+python   pass@1 9/16  pass@2 13/16  tests@1 12.617/16  tests@2 15.417/16  5533.5 s  58674 tokens  0 attempts capped
+bash     pass@1 5/9  pass@2 7/9  tests@1 8.256/9  tests@2 8.489/9  3287.5 s  32251 tokens  0 attempts capped
+wrote /home/sigura/llm_coder/llm/burnish-ff/eval/coding/results/20261129-063523-qwen3.8-27b-review-deepseek-v4.1-flash-ff-smoke-s1.json
+== 06:35:23 done (queue review)
