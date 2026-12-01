@@ -1,8 +1,8 @@
-# Fast feedback (FF) study: results and findings (Nov 26-30)
+# Fast feedback (FF) study: results and findings (Nov 26 - Dec 1)
 
 Files: [pair-eval-winners.md](pair-eval-winners.md) (winners), [pair-eval-report.md](pair-eval-report.md) (matrix,
-joined tasks, practices), this file (FF). State 2026-11-30 13:40, interim: seed 2 of DS + Qwen3.8 review and the smoke follow-up are still
-running (see the end); the numbers below may still move within seed noise.
+joined tasks, practices), this file (FF). Final, 2026-12-01 15:00: all planned runs are done;
+the outcomes are checked against the expectations written before them ("Open questions and expectations").
 
 ## Summary
 
@@ -10,23 +10,30 @@ running (see the end); the numbers below may still move within seed noise.
   kotlinc; on failure the writer gets the error and up to 2 fix turns before the tests. Qwen3.8 alone: +2.7 tasks of
   29 on every seed (net [95% CI] +2.7 [+1.0, +4.3]), never loses a task, +4% time. No false alarms: every reference
   solution passes it.
-- **The smoke run is not worth its time.** A run of one example the writer plans itself adds +0.3 tasks over the gate
-  on Qwen3.8 at 1.6x the gate's time, and on DeepSeek setups +0 to +1 task at 1.4-2.2x the time. The writer's own
-  expected output is unreliable: most smoke catches end in a "fix" toward a wrong expectation or are false alarms.
+- **The smoke run is not worth its time (smoke off confirmed).** A run of one example the writer plans itself adds
+  +0.3 tasks over the gate on Qwen3.8 at 1.6x the gate's time. On the default coder (DS + Qwen3.8 review) 3 seeds give
+  19.3 / 26.3 / 0.970 vs no FF 19.7 / 27.0 / 0.988 at 1.45x the time, and its rewrites lose tasks every no-FF seed
+  solves (py_shell_split, sh_rotate). On the DS>DS pair +1.3 tasks at 1.8x the time, about 0.3 of it from FF. The
+  writer's own expected output is unreliable: most smoke catches end in a "fix" toward a wrong expectation or are
+  false alarms.
 - **Prevent the two big error classes in the prompt, check in the harness.** An apostrophe inside a single-quoted awk
   program causes 43% of Qwen's bash syntax errors; Kotlin fails on `\f`, missing imports and nullability. Two rules in
   the system prompt give the best first-attempt score (13.3 vs 11.0 of 29) at the gate's cost, but the seeds disagree.
 - **Never tell a tool-less model to check its work.** "Before replying, check the file as bash -n / py_compile /
   kotlinc would" made Qwen3.8 answer with made-up tool calls instead of the file (pass@2 18 → 8).
-- **FF does not change the winner.** DeepSeek + Qwen3.8 review stays the default; with smoke FF it reached quality
-  0.997 on the 29 tasks (28 solved, no-FF mean 27.0), at 1.4x the time; with the plain gate the time cost should be
-  near zero (DeepSeek's gate-catchable share is 6%).
+- **FF does not change the winner.** DeepSeek + Qwen3.8 review stays the default, with the compile gate on: it fired
+  on 0 of 79 attempts after the review (2 seeds, 18.5 / 27.0 / 0.984 vs no FF 0.988, inside seed noise) and costs
+  nothing when it does not fire. Gating the draft before the review as well (compile-br) fired on 1 of 41 drafts and
+  decided 1 task: keep the gate after the revision only. Smoke's seed-1 0.997 was seed noise (seeds 2-3: 0.969,
+  0.946).
 - **Single-seed joined-task results are noise-bound.** DS + DeepSeek review solved 5 of 12 joined tasks without FF and
   10 with FF, although FF changed only 2 attempts; a second no-FF seed then solved 9. The same setup moves by up to 4 of
   12 between seeds, so on the joined tasks only FF-changed attempts that then passed count as FF's effect.
-- **If an extra check runs, judge it first.** On the DS>DS pair, a judge call on each smoke mismatch ("is the code or
-  the expectation wrong?") halved the checks that trigger a rewrite (10 vs 20) at no loss in score (26 vs 26), and was
-  right on 5 of 7 "expectation wrong" verdicts.
+- **A judge does not make smoke safe.** A judge call on each smoke mismatch ("is the code or the expectation wrong?")
+  cuts the rewrites (failed checks 10 vs 20 on the pair, 14 vs 20-43 on the default) and the time (1.17x no FF vs
+  1.45x for smoke on the default), but its "expectation wrong" verdicts were right on 5 of 7 (pair) and 4 of 10
+  (default); on the default it waved through three failing attempts on tasks every no-FF seed solves. Judged smoke
+  22 / 26 / 0.981 stays below no FF 0.988, so it is dropped with smoke.
 
 ### At a glance
 
@@ -56,6 +63,7 @@ passed" = FF-changed attempts that then passed the hidden tests:
 | Qwen3.8 alone, 3 seeds | compile gate + rules2 | 13.3 / 17.7 / 0.886, net +3.0 | 1.5 | 9.0 / 14.7 / 0.821 | 1.6 | 5 of 12 caught | best pass@1, seeds disagree |
 | DS + Qwen3.8 review, 3 seeds | smoke | 19.3 / 26.3 / 0.970 | 12.8 | 19.7 / 27.0 / 0.988 (mean) | 8.8 | 2 (s1), 0 (s2), 3 (s3) | below no FF at 1.45x the time: smoke off |
 | DS + Qwen3.8 review, seed 1 | smoke-judged | 22 / 26 / 0.981 | 10.3 | 19.7 / 27.0 / 0.988 (mean) | 8.8 | 5 | cheaper than smoke (14 failed checks vs 20-43), still below no FF; judge right on 4 of 10 |
+| DS + Qwen3.8 review, seed 1 | compile gate on the draft too (compile-br) | 17 / 23 / 0.949 | 6.2 | 19.7 / 27.0 / 0.988 (mean) | 8.8 | 1 (draft gate fired 1 of 41) | decided 1 task; the 6 losses had no gate fire: noise |
 | DS + Qwen3.8 review, 2 seeds | compile gate | 18.5 / 27.0 / 0.984 | 11.1 | 19.7 / 27.0 / 0.988 (mean) | 8.8 | 0 (fired 0 of 40, 0 of 39) | no-op on DeepSeek |
 | DS + Qwen3.8 review, seed 1 | compile gate + rules2 | 20 / 23 / 0.953 | 9.8 | 19.7 / 27.0 / 0.988 (mean) | 8.8 | 0 (fired 0 of 38) | worse; rules stay Qwen-only |
 | DS + Qwen3.8 review, seed 1 | review only on FF fail | 21 / 27 / 0.981 | 9.6 | 19.7 / 27.0 / 0.988 (mean) | 8.8 | — | cheaper, loses the review's value |
@@ -297,7 +305,7 @@ attempts; min per solved = total time of both seeds / pooled pass@2. Sorted by p
   is level on the joined tasks, and its reviewer runs on Qwen3.8's GPU instead of a second KT call. The pair is no
   longer ahead on joined tasks (seed 1: 8 vs 7; 2 seeds: 13 vs 11, or 6.5 vs 6.25 per run counting the compile runs).
 
-## Smoke follow-up (running)
+## Smoke follow-up
 
 Smoke's seed-1 0.997 on DS + Qwen3.8 review is 0.009 over the no-FF mean, inside the 0.02-0.04 seed spread. To
 settle it, on the 29 tasks (stack/scripts/tmp_ff_smoke.sh, two workers): smoke-judged seed 1, smoke seeds 2-3 and
@@ -321,6 +329,7 @@ anyway, so most smoke catches are false alarms that cost a full rewrite. A judge
 | DS + Qwen3.8 review | compile s1 | 18 / 28 / 0.989 | 410 min | 0 (fired 0 of 40) | 0 | 0 |
 | DS + Qwen3.8 review | compile s2 | 19 / 26 / 0.980 | 233 min | 0 (fired 0 of 39) | 0 | 0 |
 | DS>DS pair | smoke-judged s1 | 19 / 26 / 0.977 | 478 min | 10 | 3 | 1 |
+| DS + Qwen3.8 review | compile-br s1 | 17 / 23 / 0.949 | 181 min | 2 (draft 1 of 41, post-review 1) | 1 | 0 |
 | DS + Qwen3.8 review | smoke-judged s1 | 22 / 26 / 0.981 | 298 min | 14 | 5 | 1 |
 | DS>DS pair | compile s1 | 15 / 21 / 0.925 | 326 min | 0 (fired 0 of 43) | 0 | 0 |
 | DS>DS pair | compile s2 | 22 / 25 / 0.966 | 289 min | 1 | 1 | 0 |
@@ -400,6 +409,15 @@ anyway, so most smoke catches are false alarms that cost a full rewrite. A judge
   Readout: judging cuts the rewrites and the time (1.16x no FF vs 1.45x for smoke) and the pass@1 22 is the best of
   the setup, but pass@2 and quality stay below no FF; on this setup the judge is a coin flip (4 of 10 vs 5 of 7 on
   the pair), so it does not rescue smoke for the default coder.
+- DS + Qwen3.8 review compile-br s1 (`--feedback-before-review`): 17 / 23 / 0.949 in 181 min (6.2 min/task, the only
+  run on KT at the time) vs compile s1-2 18 / 28 / 0.989 and 19 / 26 / 0.980, no FF 19.7 / 27.0 / 0.988. The draft
+  gate fired on 1 of 41 drafts: sh_e_replace (shellcheck error), fixed before the review, then passed first try
+  (first-try in 1 of 3 no-FF seeds and 1 of 2 compile seeds). The post-review gate fired once: sh_csv_col attempt 1,
+  fixed, still failed the tests; attempt 2 a reply without a code block. The other 5 losses (py_apply_patch,
+  py_e_duration, py_e_flatten, py_expr_eval, py_semver_range) are Python logic failures where neither gate fired, so
+  the run followed the plain compile flow there; 3 of them pass in every no-FF seed, so the low pass@2 is seed noise
+  (tokens per attempt 1707 vs 2172 and 1422 in compile s1-2, no capped replies). Readout: gating the draft is cheap
+  and harmless but decides about 1 task in 29; the gate stays after the revision only.
 
 ## Open questions and expectations (written Nov 29, before the results)
 
@@ -417,7 +435,17 @@ quality moves 0.02-0.04 between seeds on the 29 tasks, and a 6-task joined set m
 Already settled: review only on FF fail drops the review's value (Step 3); Qwen3.8 + DeepSeek review gains 1 solve
 from FF, the rest is noise.
 
-What may change in the recommendations:
+Outcomes (Dec 1):
+
+| question | outcome | expectation met? |
+|---|---|---|
+| Smoke on the default | smoke s1-3: 0.997, 0.969, 0.946 (mean 19.3 / 26.3 / 0.970) vs no FF 0.988; compile s1-2: 0.989, 0.980 (mean 0.984) at 1.26x the no-FF time over both seeds, 0.91x on the seed that did not share KT | yes, and smoke did worse than expected (seeds 2-3 below 0.985): "compile on, smoke off" is firm |
+| Judged smoke | "expectation wrong" on 44% (pair) and 53% (default) of mismatches; score: pair 0.977 vs smoke 0.980, default 0.981 vs smoke 0.970; time: default 298 min between compile and smoke, pair 478 min level with smoke | partly: verdict share and score as expected, but the judge cleared real bugs (6 of 10 cleared attempts failed on the default, 3 tasks lost): judged smoke is dropped too |
+| Joined ranking, 2 seeds | DS + Qwen3.8 review + gate 14 of 24, DS + DeepSeek review 14, pair 13, DS + Qwen3.8 review no FF 11, DeepSeek alone 8 | yes: the three second-look setups tie, DeepSeek alone last; the default holds |
+| Draft gate before review (compile-br) | draft gate fired 1 of 41, decided 1 task; pass@2 23 vs compile 28 and 26, losses unrelated to the gate | yes, about +0: the gate stays after the revision only |
+| Writer rules on DeepSeek | rules2 20 / 23 / 0.953 vs no FF 19.7 / 27.0 / 0.988, gate fired 0 of 38 | yes, about +0 on pass@1 and worse on pass@2: rules stay Qwen-only |
+
+What may change in the recommendations (written Nov 29; the outcomes above settle each):
 - Likely: "compile gate always on, smoke off" for every setup, not only Qwen3.8.
 - Possible: smoke-judged replaces smoke as the extra-check option, or the smoke advice becomes "not worth it, even
   judged".
@@ -452,8 +480,17 @@ What may change in the recommendations:
 8. **A fixed compile error is not yet a pass on DeepSeek.** The gate fired on 2 of 30 joined-task attempts of DS +
    Qwen3.8 review (sh_net, kt_cache_render); both were fixed and both still failed the tests on that attempt, then
    passed on attempt 2. DeepSeek's failures are logic, not syntax.
-9. **Judging the writer's expectation pays.** A judge on smoke mismatches (pair, seed 1) said "expectation wrong" on 7
-   of 16 and was right on 5; failed checks fell from 20 to 10, false alarms from 4 to 1, pass@2 26 vs 26.
+9. **Judging the writer's expectation cuts rewrites but not mistakes.** A judge on smoke mismatches said "expectation
+   wrong" on 7 of 16 (pair) and 10 of 19 (default) and was right on 5 and 4 of them; failed checks fell from 20 to 10
+   (pair) and from 20-43 to 14 (default), but on the default it cleared failing attempts of sh_e_ext_count,
+   sh_e_replace and sh_env_export, which every no-FF seed solves. A model judging its own predicted output is about
+   as reliable as the prediction.
+10. **Smoke off confirmed.** On the default coder smoke over 3 seeds is 19.3 / 26.3 / 0.970 vs no FF 19.7 / 27.0 /
+    0.988 at 1.45x the time; FF fixes that then passed: 2, 0, 3, of which only 1-2 are on tasks the no-FF seeds miss
+    first try. On the pair it buys about 0.3 of a task at 1.8x the time. The gain on Qwen3.8 is +0.3 over the gate.
+11. **Where the gate runs does not matter on DeepSeek.** After the revision it fired 0 of 79 attempts (2 seeds); on
+    the draft before the review 1 of 41 (compile-br), deciding 1 task. Placement only matters for writers that break
+    syntax often (Qwen3.8), where the gate after each edit already catches it.
 
 ## Recommendations
 
@@ -461,20 +498,8 @@ What may change in the recommendations:
   only failures and exits non-zero; run it after every edit (hook or gate), feed failures back, at most two fix rounds.
 - Writer prompt / CLAUDE.md: the awk-apostrophe rule and the Kotlin rule (escapes, imports, nullability); no "check
   before replying" unless the agent has the tool.
-- Default coder: DeepSeek + Qwen3.8 review plus the compile gate. Skip the smoke run.
-
-## Still running (Dec 1, 13:25)
-
-- Order (re-sorted Nov 30 13:55 by what a run can change in the llm_coder config): the default coder's FF level first
-  (DS + Qwen3.8 review smoke s2, compile s2, smoke s3), then judged smoke (smoke-judged s1), then the gate placement
-  (compile-br s1); the pair runs (compile s2, then smoke s3) only confirm the rule on a non-default setup.
-- tmp_ff_smoke.sh pair: compile s1 done (15 / 21 / 0.925, gate fired 0 of 43), compile s2 done (22 / 25 / 0.966, gate
-  fired 1), smoke s3 done (20 / 27 / 0.979). The pair worker then took the next unclaimed DS + Qwen3.8 review run
-  (compile s2, since 04:08), so the two workers now share the rq8 queue.
-- tmp_ff_smoke.sh rq8: smoke s2 done (20 / 27 / 0.969), compile s2 done (19 / 26 / 0.980, gate fired 0), smoke s3
-  done (18 / 24 / 0.946), smoke-judged s1 done (22 / 26 / 0.981, pair worker, now exited), compile-br s1 on DS +
-  Qwen3.8 review running since 11:38 (15 of 29 at 13:19, ETA ~16:30).
-- compile-br (`--feedback-before-review`, burnish 4575355): the compile gate also runs on the draft before the review,
-  so the reviewer only sees a file that compiles (the gate still runs after the revision).
-- The open questions above are checked against these runs when they finish; until then the recommendations are
-  interim.
+- Default coder: DeepSeek + Qwen3.8 review plus the compile gate after the revision. Smoke off for every setup,
+  judged or not; no draft gate before the review.
+- Checks: compare against tests or literal examples written in the task, never against an output the model predicts;
+  a judge call on the model's own prediction does not fix that (right on 9 of 17).
+- Writer rules (rules2): for Qwen writers only.

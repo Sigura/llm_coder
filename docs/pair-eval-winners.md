@@ -138,9 +138,12 @@ with integration tests (18-71 hidden tests). Details: [pair-eval-report.md](pair
   the 4-of-12 seed swing); only DeepSeek alone is clearly last (4 and 4). So the joined tasks do not change the default.
   Still open: 3 joined tasks are solved by no setup (one test short in most cases). The fast-feedback study is the
   next lever, mainly for Qwen writers, Kotlin and bash.
-- Fast feedback (interim, Nov 30, [ff-study.md](ff-study.md)): the compile gate is the one FF practice with a
-  confirmed gain (Qwen3.8 alone +2.7 of 29 at +4% time, never loses a task); on DeepSeek setups it rarely fires and
-  smoke runs gain nothing beyond seed noise at 1.4-2.2x the time. FF does not change the winners above.
+- Fast feedback (final, Dec 1, [ff-study.md](ff-study.md)): the compile gate is the one FF practice with a
+  confirmed gain (Qwen3.8 alone +2.7 of 29 at +4% time, never loses a task); on DS+rQ8 it fired on 0 of 79 attempts
+  after the review and 1 of 41 drafts before it, so it stays on as a free check after the revision. Smoke is off for
+  every setup: on DS+rQ8 3 seeds give 19.3 / 26.3 / 0.970 vs 0.988 without it at 1.45x the time, on the DS>DS pair
+  about 0.3 of a task from FF at 1.8x; judged smoke (22 / 26 / 0.981) cuts the rewrites but its judge cleared real
+  bugs. FF does not change the winners above.
 
 ## Headline (sort: quality, then pass@1; generated)
 
