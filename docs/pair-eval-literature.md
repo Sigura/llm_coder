@@ -14,6 +14,9 @@ Our findings these are checked against (details in the files above):
 - Tests first gives the best pass@1 but not a better pass@2, at 2x the cost; the driver solves most tasks even with
   wrong navigator tests.
 - Gains come from the test feedback of attempt 2 more than from critique.
+- Fast feedback ([ff-study.md](ff-study.md)): a compile gate helps a writer that breaks syntax (Qwen3.8 +2.7 of 29)
+  and is a no-op on DeepSeek; a smoke run against the writer's own predicted output does not pay (DS + Qwen3.8 review
+  0.970 vs 0.988 without it), and a judge of that prediction was right on 9 of 17 "expectation wrong" verdicts.
 - Eval method: pass@2 saturates at 25-29 of 29, seed noise (2-4 tasks) exceeds the gaps, hence quality (hidden-test
   share), pass@1, cost and paired per-task comparison (Nov 26); joined tasks and --batch N to separate setups.
 
@@ -80,7 +83,9 @@ as a stand-in for full seeds; check a few replay verdicts against end-to-end run
 
 ## What it means for us
 
-- Keep test feedback as the core; a prompted checker adds little on its own. If a checker is wanted cheaper or
+- Keep test feedback as the core; a prompted checker adds little on its own. Checks compare against tests or the
+  task's literal examples, never against an output the model predicts (agrees with Huang et al. and Kamoi et al.:
+  self-correction needs reliable external feedback). If a checker is wanted cheaper or
   better: vote over 3 short verdicts, think only on failing or uncertain drafts, or a trained judge (not tested).
 - Tests first: gate the navigator's tests on "does it run on the reference / a stub" before the driver sees them, and
   keep harness instructions explicit (done for the prompt, Nov 26).

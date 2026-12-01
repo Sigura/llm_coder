@@ -95,6 +95,7 @@ llm/engines/alt/kt-wrapper/.venv/bin/python stack/scripts/kt_placement_from_dump
 - Study reports (raw results stay in `LLM_ROOT/results`):
   pair programming vs solo and review: [winners](docs/pair-eval-winners.md), [report](docs/pair-eval-report.md),
   [findings per run](docs/pair-eval-findings.md),
+  [fast feedback: compile gate, smoke runs, writer rules](docs/ff-study.md),
   [DeepSeek token-generation study](docs/deepseek-tg-study-2026-11-13.md),
   [two-model setup](docs/two-model-2026-11-13.md),
   [speed comparison of models and engines](docs/speed-comparison-2026-11-21.md).

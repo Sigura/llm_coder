@@ -102,8 +102,9 @@ hands a failure back to the writer, up to `--feedback-rounds` (2) fix turns, bef
 
 Code: burnish eval/coding/run_coding_eval.py (branch feat/coding-eval-review: 4138da0, ddc4a7d, ad09d39, b2581de; smoke-judged d88dccf),
 stack/scripts/eval_pair.py `--feedback` (the driver plans the smoke example and gets the failures). Records: each
-attempt's `feedback` list (stage, ok, output). Launchers: stack/scripts/tmp_ff_replay.py, tmp_ff_q8.sh,
-tmp_ff_q8_rules2.sh, tmp_ff_ds.sh, tmp_ff_combo.sh, tmp_ff_next.sh, tmp_ff_smoke.sh. Results: burnish results/*-ff-*.json
+attempt's `feedback` list (stage, ok, output). Launchers: one-off queue scripts (tmp_ff_replay.py, tmp_ff_q8.sh,
+tmp_ff_q8_rules2.sh, tmp_ff_ds.sh, tmp_ff_combo.sh, tmp_ff_next.sh, tmp_ff_smoke.sh), deleted after the study; each
+run's flags are in its result file. Results: burnish results/*-ff-*.json
 (since Nov 28 21:50 in the worktree LLM_ROOT/burnish-ff on feat/coding-eval-review), LLM_ROOT/results/ff-study/.
 
 ## Step 1: offline replay (ceiling)
@@ -308,7 +309,7 @@ attempts; min per solved = total time of both seeds / pooled pass@2. Sorted by p
 ## Smoke follow-up
 
 Smoke's seed-1 0.997 on DS + Qwen3.8 review is 0.009 over the no-FF mean, inside the 0.02-0.04 seed spread. To
-settle it, on the 29 tasks (stack/scripts/tmp_ff_smoke.sh, two workers): smoke-judged seed 1, smoke seeds 2-3 and
+settle it, on the 29 tasks (tmp_ff_smoke.sh, two workers): smoke-judged seed 1, smoke seeds 2-3 and
 compile seed 2 for DS + Qwen3.8 review (compile seed 1 is in tmp_ff_next.sh), and smoke-judged seed 1, smoke seeds
 2-3 and compile seeds 1-2 for the DS>DS pair. Compile seed 3 was dropped to save ~11 h, so compile has 2 seeds per
 setup and smoke 3. The pair worker starts when lane b exits and runs the pair first (KT only, no competition with lane
