@@ -105,7 +105,8 @@ stack/scripts/eval_pair.py `--feedback` (the driver plans the smoke example and 
 attempt's `feedback` list (stage, ok, output). Launchers: one-off queue scripts (tmp_ff_replay.py, tmp_ff_q8.sh,
 tmp_ff_q8_rules2.sh, tmp_ff_ds.sh, tmp_ff_combo.sh, tmp_ff_next.sh, tmp_ff_smoke.sh), deleted after the study; each
 run's flags are in its result file. Results: burnish results/*-ff-*.json
-(since Nov 28 21:50 in the worktree LLM_ROOT/burnish-ff on feat/coding-eval-review), LLM_ROOT/results/ff-study/.
+(since Nov 28 21:50 in the worktree LLM_ROOT/burnish-ff on feat/coding-eval-review; committed in burnish 4cbba83),
+LLM_ROOT/results/ff-study/ (pair FF results and the queue logs; copy in [results/ff-study/](../results/ff-study/)).
 
 ## Step 1: offline replay (ceiling)
 

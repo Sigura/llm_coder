@@ -1,0 +1,317 @@
+== 07:50:09 step 1: check prerequisites
+== 07:50:09 step 2: qwen3.8-27b-ff-off-s1
+kt_fix_money                 +      22.5 s
+kt_lru                       -+     20.6 s
+kt_render                    -+     86.9 s
+kt_tokens                    +      37.5 s
+py_apply_patch               --    206.6 s
+py_async_limit               --     41.0 s
+py_cron_next                 +      45.6 s
+py_e_config_merge            +      22.8 s
+py_e_duration                +      29.2 s
+py_e_fix_paginate            +       7.5 s
+py_e_flatten                 --    116.4 s
+py_e_logstats                +      27.2 s
+py_expr_eval                 --    201.2 s
+py_fix_lru                   +      21.4 s
+py_fix_merge_intervals       --     90.6 s
+py_grid_route                --    128.5 s
+py_ini_interp                +      68.9 s
+py_semver_range              --    279.4 s
+py_shell_split               --    156.4 s
+py_typed_load                +      94.4 s
+sh_access_log                --    152.9 s
+sh_csv_col                   --    207.7 s
+sh_e_ext_count               +      15.6 s
+sh_e_lowercase               +      28.3 s
+sh_e_replace                 --    129.8 s
+sh_env_export                --    134.7 s
+sh_retry                     --     65.8 s
+sh_rotate                    +      48.8 s
+sh_wordfreq                  --     36.9 s
+all      pass@1 13/29  pass@2 15/29  tests@1 19.306/29  tests@2 23.276/29  2525.1 s  79758 tokens  0 attempts capped
+kotlin   pass@1 2/4  pass@2 4/4  tests@1 2.889/4  tests@2 4.0/4  167.5 s  5265 tokens  0 attempts capped
+python   pass@1 8/16  pass@2 8/16  tests@1 11.422/16  tests@2 12.498/16  1537.1 s  48567 tokens  0 attempts capped
+bash     pass@1 3/9  pass@2 3/9  tests@1 4.995/9  tests@2 6.778/9  820.5 s  25926 tokens  0 attempts capped
+wrote /home/sigura/burnish/eval/coding/results/20261127-083604-qwen3.8-27b-ff-off-s1.json
+== 08:36:04 step 2: qwen3.8-27b-ff-compile-s1
+kt_fix_money                 +      22.8 s
+kt_lru                       -+     20.2 s
+kt_render                    +      83.5 s
+kt_tokens                    +      37.8 s
+py_apply_patch               --    241.2 s
+py_async_limit               --     41.6 s
+py_cron_next                 +      45.8 s
+py_e_config_merge            +      22.8 s
+py_e_duration                +      29.2 s
+py_e_fix_paginate            +       7.2 s
+py_e_flatten                 --    111.4 s
+py_e_logstats                +      27.2 s
+py_expr_eval                 --    211.2 s
+py_fix_lru                   +      21.4 s
+py_fix_merge_intervals       -+    106.8 s
+py_grid_route                -+    141.1 s
+py_ini_interp                +      68.7 s
+py_semver_range              --    273.6 s
+py_shell_split               --    163.8 s
+py_typed_load                +      98.9 s
+sh_access_log                +     150.0 s
+sh_csv_col                   --    215.7 s
+sh_e_ext_count               +      16.5 s
+sh_e_lowercase               +      30.6 s
+sh_e_replace                 --    138.7 s
+sh_env_export                --    203.2 s
+sh_retry                     --     69.1 s
+sh_rotate                    +      52.5 s
+sh_wordfreq                  --     64.6 s
+all      pass@1 15/29  pass@2 18/29  tests@1 21.417/29  tests@2 24.995/29  2717.1 s  83999 tokens  0 attempts capped
+kotlin   pass@1 3/4  pass@2 4/4  tests@1 3.889/4  tests@2 4.0/4  164.3 s  5156 tokens  0 attempts capped
+python   pass@1 8/16  pass@2 10/16  tests@1 11.422/16  tests@2 13.829/16  1611.9 s  50610 tokens  0 attempts capped
+bash     pass@1 4/9  pass@2 4/9  tests@1 6.106/9  tests@2 7.166/9  940.9 s  28233 tokens  0 attempts capped
+wrote /home/sigura/burnish/eval/coding/results/20261127-092442-qwen3.8-27b-ff-compile-s1.json
+== 09:24:43 step 2: qwen3.8-27b-ff-smoke-s1
+kt_fix_money                 +      25.0 s
+kt_lru                       -+     22.2 s
+kt_render                    +      86.9 s
+kt_tokens                    +      38.4 s
+py_apply_patch               --    493.3 s
+py_async_limit               --     87.9 s
+py_cron_next                 +      52.8 s
+py_e_config_merge            +      30.0 s
+py_e_duration                +     117.9 s
+py_e_fix_paginate            +      11.9 s
+py_e_flatten                 --    200.6 s
+py_e_logstats                +      38.8 s
+py_expr_eval                 --    408.4 s
+py_fix_lru                   +      99.2 s
+py_fix_merge_intervals       -+    136.4 s
+py_grid_route                -+    299.5 s
+py_ini_interp                +      79.2 s
+py_semver_range              -+    306.5 s
+py_shell_split               --    244.9 s
+py_typed_load                +     106.3 s
+sh_access_log                +     161.8 s
+sh_csv_col                   --    446.2 s
+sh_e_ext_count               --    141.4 s
+sh_e_lowercase               -+    136.8 s
+sh_e_replace                 -+    200.4 s
+sh_env_export                --    242.1 s
+sh_retry                     +     143.0 s
+sh_rotate                    +     155.7 s
+sh_wordfreq                  --    134.3 s
+all      pass@1 14/29  pass@2 20/29  tests@1 21.566/29  tests@2 26.112/29  4647.8 s  134927 tokens  0 attempts capped
+kotlin   pass@1 3/4  pass@2 4/4  tests@1 3.889/4  tests@2 4.0/4  172.5 s  5156 tokens  0 attempts capped
+python   pass@1 8/16  pass@2 11/16  tests@1 10.557/16  tests@2 13.973/16  2713.6 s  78861 tokens  0 attempts capped
+bash     pass@1 3/9  pass@2 5/9  tests@1 7.12/9  tests@2 8.139/9  1761.7 s  50910 tokens  0 attempts capped
+wrote /home/sigura/burnish/eval/coding/results/20261127-104559-qwen3.8-27b-ff-smoke-s1.json
+== 10:45:59 step 2: qwen3.8-27b-ff-off-s2
+kt_fix_money                 +      22.9 s
+kt_lru                       --     30.3 s
+kt_render                    -+     73.2 s
+kt_tokens                    --    102.5 s
+py_apply_patch               --    109.2 s
+py_async_limit               +      42.2 s
+py_cron_next                 +      58.3 s
+py_e_config_merge            +      22.2 s
+py_e_duration                --     46.5 s
+py_e_fix_paginate            +       6.9 s
+py_e_flatten                 --     98.3 s
+py_e_logstats                -+     55.3 s
+py_expr_eval                 --    193.4 s
+py_fix_lru                   +      13.3 s
+py_fix_merge_intervals       --     58.6 s
+py_grid_route                +      54.3 s
+py_ini_interp                --    147.7 s
+py_semver_range              -+    372.1 s
+py_shell_split               --    197.3 s
+py_typed_load                -+    146.7 s
+sh_access_log                --    133.8 s
+sh_csv_col                   --    121.2 s
+sh_e_ext_count               -+     45.9 s
+sh_e_lowercase               +      32.6 s
+sh_e_replace                 -+    118.2 s
+sh_env_export                --    122.5 s
+sh_retry                     --     73.2 s
+sh_rotate                    +      47.0 s
+sh_wordfreq                  -+     47.7 s
+all      pass@1 9/29  pass@2 16/29  tests@1 19.3/29  tests@2 26.183/29  2593.3 s  77020 tokens  0 attempts capped
+kotlin   pass@1 1/4  pass@2 2/4  tests@1 2.639/4  tests@2 3.764/4  228.9 s  6838 tokens  0 attempts capped
+python   pass@1 6/16  pass@2 9/16  tests@1 11.073/16  tests@2 14.355/16  1622.3 s  48115 tokens  0 attempts capped
+bash     pass@1 2/9  pass@2 5/9  tests@1 5.588/9  tests@2 8.064/9  742.1 s  22067 tokens  0 attempts capped
+wrote /home/sigura/burnish/eval/coding/results/20261127-113048-qwen3.8-27b-ff-off-s2.json
+== 11:30:48 step 2: qwen3.8-27b-ff-compile-s2
+kt_fix_money                 +      21.0 s
+kt_lru                       -+     48.2 s
+kt_render                    +      72.8 s
+kt_tokens                    --    103.1 s
+py_apply_patch               --    104.1 s
+py_async_limit               +      44.0 s
+py_cron_next                 +      58.4 s
+py_e_config_merge            +      22.6 s
+py_e_duration                --     46.1 s
+py_e_fix_paginate            +       6.9 s
+py_e_flatten                 -+    126.3 s
+py_e_logstats                --     44.2 s
+py_expr_eval                 --    191.1 s
+py_fix_lru                   +      12.9 s
+py_fix_merge_intervals       --     66.9 s
+py_grid_route                +      52.0 s
+py_ini_interp                -+    147.0 s
+py_semver_range              -+    389.3 s
+py_shell_split               --    202.2 s
+py_typed_load                -+    149.4 s
+sh_access_log                --    140.3 s
+sh_csv_col                   --    124.3 s
+sh_e_ext_count               -+     46.7 s
+sh_e_lowercase               +      32.9 s
+sh_e_replace                 -+    116.6 s
+sh_env_export                --    122.3 s
+sh_retry                     --     73.6 s
+sh_rotate                    +      45.3 s
+sh_wordfreq                  -+     87.3 s
+all      pass@1 10/29  pass@2 18/29  tests@1 20.8/29  tests@2 26.637/29  2697.8 s  79645 tokens  0 attempts capped
+kotlin   pass@1 2/4  pass@2 3/4  tests@1 3.639/4  tests@2 3.875/4  245.1 s  7335 tokens  0 attempts capped
+python   pass@1 6/16  pass@2 10/16  tests@1 11.073/16  tests@2 14.698/16  1663.4 s  49042 tokens  0 attempts capped
+bash     pass@1 2/9  pass@2 5/9  tests@1 6.088/9  tests@2 8.064/9  789.3 s  23268 tokens  0 attempts capped
+wrote /home/sigura/burnish/eval/coding/results/20261127-121841-qwen3.8-27b-ff-compile-s2.json
+== 12:18:41 step 2: qwen3.8-27b-ff-smoke-s2
+kt_fix_money                 +      23.4 s
+kt_lru                       -+     45.4 s
+kt_render                    +      73.4 s
+kt_tokens                    --    105.0 s
+py_apply_patch               --    199.1 s
+py_async_limit               +      48.9 s
+py_cron_next                 +      66.4 s
+py_e_config_merge            +      27.8 s
+py_e_duration                --     53.8 s
+py_e_fix_paginate            +       9.4 s
+py_e_flatten                 --    105.1 s
+py_e_logstats                --     90.9 s
+py_expr_eval                 --    374.5 s
+py_fix_lru                   +      19.5 s
+py_fix_merge_intervals       --     79.4 s
+py_grid_route                +      58.7 s
+py_ini_interp                -+    154.7 s
+py_semver_range              -+    397.7 s
+py_shell_split               --    203.8 s
+py_typed_load                -+    313.5 s
+sh_access_log                --    301.2 s
+sh_csv_col                   --    220.9 s
+sh_e_ext_count               +      64.0 s
+sh_e_lowercase               +      35.6 s
+sh_e_replace                 -+    126.6 s
+sh_env_export                --    239.8 s
+sh_retry                     +     110.7 s
+sh_rotate                    +     267.6 s
+sh_wordfreq                  -+    151.0 s
+all      pass@1 12/29  pass@2 18/29  tests@1 22.664/29  tests@2 26.571/29  3967.8 s  114202 tokens  0 attempts capped
+kotlin   pass@1 2/4  pass@2 3/4  tests@1 3.639/4  tests@2 3.875/4  247.2 s  7335 tokens  0 attempts capped
+python   pass@1 6/16  pass@2 9/16  tests@1 11.709/16  tests@2 14.236/16  2203.2 s  62707 tokens  0 attempts capped
+bash     pass@1 4/9  pass@2 6/9  tests@1 7.316/9  tests@2 8.46/9  1517.4 s  44160 tokens  0 attempts capped
+wrote /home/sigura/burnish/eval/coding/results/20261127-132753-qwen3.8-27b-ff-smoke-s2.json
+== 13:27:53 step 2: qwen3.8-27b-ff-off-s3
+kt_fix_money                 --     48.2 s
+kt_lru                       -+     38.1 s
+kt_render                    -+     84.3 s
+kt_tokens                    -+     78.9 s
+py_apply_patch               --    102.9 s
+py_async_limit               --     60.2 s
+py_cron_next                 --    144.3 s
+py_e_config_merge            +      30.9 s
+py_e_duration                -+     50.5 s
+py_e_fix_paginate            +       8.4 s
+py_e_flatten                 --     86.9 s
+py_e_logstats                --     68.5 s
+py_expr_eval                 --    409.2 s
+py_fix_lru                   +      12.6 s
+py_fix_merge_intervals       -+     52.7 s
+py_grid_route                --    147.3 s
+py_ini_interp                -+    148.4 s
+py_semver_range              --    360.3 s
+py_shell_split               --    431.2 s
+py_typed_load                --    113.3 s
+sh_access_log                --    142.8 s
+sh_csv_col                   -+    121.0 s
+sh_e_ext_count               +      29.4 s
+sh_e_lowercase               --     56.4 s
+sh_e_replace                 -+    121.4 s
+sh_env_export                +      74.1 s
+sh_retry                     --     62.9 s
+sh_rotate                    --    101.2 s
+sh_wordfreq                  --     50.9 s
+all      pass@1 5/29  pass@2 13/29  tests@1 15.848/29  tests@2 21.988/29  3237.2 s  95695 tokens  0 attempts capped
+kotlin   pass@1 0/4  pass@2 3/4  tests@1 0.875/4  tests@2 3.0/4  249.5 s  7340 tokens  0 attempts capped
+python   pass@1 3/16  pass@2 6/16  tests@1 9.865/16  tests@2 12.208/16  2227.6 s  66014 tokens  0 attempts capped
+bash     pass@1 2/9  pass@2 4/9  tests@1 5.108/9  tests@2 6.78/9  760.1 s  22341 tokens  0 attempts capped
+wrote /home/sigura/burnish/eval/coding/results/20261127-142440-qwen3.8-27b-ff-off-s3.json
+== 14:24:40 step 2: qwen3.8-27b-ff-compile-s3
+kt_fix_money                 --     74.5 s
+kt_lru                       +      35.1 s
+kt_render                    +      85.4 s
+kt_tokens                    -+     79.7 s
+py_apply_patch               --    113.4 s
+py_async_limit               -+     66.6 s
+py_cron_next                 --    144.4 s
+py_e_config_merge            +      30.4 s
+py_e_duration                -+     54.5 s
+py_e_fix_paginate            +       7.5 s
+py_e_flatten                 --    109.6 s
+py_e_logstats                -+     79.0 s
+py_expr_eval                 --    385.0 s
+py_fix_lru                   +      13.1 s
+py_fix_merge_intervals       -+     52.0 s
+py_grid_route                --    141.9 s
+py_ini_interp                -+    136.0 s
+py_semver_range              --    371.9 s
+py_shell_split               --    422.7 s
+py_typed_load                --    117.5 s
+sh_access_log                --    138.4 s
+sh_csv_col                   -+    114.8 s
+sh_e_ext_count               +      27.0 s
+sh_e_lowercase               --     55.6 s
+sh_e_replace                 +     126.1 s
+sh_env_export                +      72.2 s
+sh_retry                     --     60.4 s
+sh_rotate                    --     99.1 s
+sh_wordfreq                  -+     70.6 s
+all      pass@1 8/29  pass@2 16/29  tests@1 19.42/29  tests@2 23.577/29  3284.4 s  97876 tokens  0 attempts capped
+kotlin   pass@1 2/4  pass@2 3/4  tests@1 2.875/4  tests@2 3.857/4  274.7 s  8170 tokens  0 attempts capped
+python   pass@1 3/16  pass@2 8/16  tests@1 9.865/16  tests@2 12.869/16  2245.5 s  66675 tokens  0 attempts capped
+bash     pass@1 3/9  pass@2 5/9  tests@1 6.68/9  tests@2 6.851/9  764.2 s  23031 tokens  0 attempts capped
+wrote /home/sigura/burnish/eval/coding/results/20261127-152225-qwen3.8-27b-ff-compile-s3.json
+== 15:22:26 step 2: qwen3.8-27b-ff-smoke-s3
+kt_fix_money                 --     76.0 s
+kt_lru                       +      33.4 s
+kt_render                    +      85.9 s
+kt_tokens                    -+     77.3 s
+py_apply_patch               --    282.5 s
+py_async_limit               -+     67.0 s
+py_cron_next                 --    157.5 s
+py_e_config_merge            +     101.7 s
+py_e_duration                -+     62.4 s
+py_e_fix_paginate            +      12.4 s
+py_e_flatten                 --    113.2 s
+py_e_logstats                -+     75.7 s
+py_expr_eval                 --    429.1 s
+py_fix_lru                   +      17.9 s
+py_fix_merge_intervals       -+     73.5 s
+py_grid_route                --    334.9 s
+py_ini_interp                -+    151.6 s
+py_semver_range              --    369.0 s
+py_shell_split               --    534.9 s
+py_typed_load                --    130.5 s
+sh_access_log                --    472.2 s
+sh_csv_col                   -+    124.9 s
+sh_e_ext_count               --    184.0 s
+sh_e_lowercase               --    198.5 s
+sh_e_replace                 +     128.7 s
+sh_env_export                +      78.6 s
+sh_retry                     +      98.7 s
+sh_rotate                    --    337.6 s
+sh_wordfreq                  --    159.2 s
+all      pass@1 8/29  pass@2 15/29  tests@1 19.573/29  tests@2 24.862/29  4968.8 s  142820 tokens  0 attempts capped
+kotlin   pass@1 2/4  pass@2 3/4  tests@1 2.875/4  tests@2 3.857/4  272.6 s  8170 tokens  0 attempts capped
+python   pass@1 3/16  pass@2 8/16  tests@1 9.99/16  tests@2 13.212/16  2913.8 s  83299 tokens  0 attempts capped
+bash     pass@1 3/9  pass@2 4/9  tests@1 6.708/9  tests@2 7.793/9  1782.4 s  51351 tokens  0 attempts capped
+wrote /home/sigura/burnish/eval/coding/results/20261127-164833-qwen3.8-27b-ff-smoke-s3.json
+== 16:48:33 done

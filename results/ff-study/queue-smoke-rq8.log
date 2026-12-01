@@ -1,0 +1,322 @@
+== 11:39:19 step 1: check prerequisites (lane smoke, rq8 worker)
+== 11:39:19 step 2: wait for all of 3124985 3124986 to exit
+== 20:13:33 restarted rq8 worker: smoke s2 first (user)
+== 20:13:33 step 1: check prerequisites (lane smoke, rq8 worker)
+== 20:13:34 step 2: wait for all of 3124985 3124986 to exit
+== 20:56:34 step 3: deepseek-v4.1-flash-review-qwen3.8-27b-ff-smoke-s2
+Traceback (most recent call last):
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 1335, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+              encode_chunked=req.has_header('Transfer-encoding'))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1398, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1444, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1393, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1153, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1097, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1063, in connect
+    self.sock = self._create_connection(
+                ~~~~~~~~~~~~~~~~~~~~~~~^
+        (self.host,self.port), self.timeout, self.source_address)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/socket.py", line 883, in create_connection
+    raise exceptions[0]
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/socket.py", line 868, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/sigura/llm_coder/llm/burnish-ff/eval/coding/run_coding_eval.py", line 469, in <module>
+    main()
+    ~~~~^^
+  File "/home/sigura/llm_coder/llm/burnish-ff/eval/coding/run_coding_eval.py", line 450, in main
+    r = solve(task, args)
+  File "/home/sigura/llm_coder/llm/burnish-ff/eval/coding/run_coding_eval.py", line 259, in solve
+    data = chat(args.url, messages, args)
+  File "/home/sigura/llm_coder/llm/burnish-ff/eval/coding/run_coding_eval.py", line 99, in chat
+    with urllib.request.urlopen(req, timeout=3600) as resp:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 489, in open
+    response = self._open(req, data)
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 506, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 466, in _call_chain
+    result = func(*args)
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 1364, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 1338, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error [Errno 111] Connection refused>
+2026-11-29T20:56:35+0300 [ERROR] tmp_ff_smoke: command failed (exit 1) at tmp_ff_smoke.sh:39: python3 "$EVAL" --url http://127.0.0.1:8080 --model deepseek-v4.1-flash --label "$label" --langs python,bash,kotlin --attempts 2 --seed "$2" --temperature 1.0 --top-p 1.0 --max-tokens 32768 --key-file "$dskey" --no-think --feedback "$1" --review-url http://127.0.0.1:8086 --review-model qwen3.8-27b --review-key-file "$q8key"
+== 21:33:15 restart after KT crash
+== 21:33:15 step 1: check prerequisites (lane smoke, rq8 worker)
+== 21:33:15 step 2: wait for all of 3837783 to exit
+== 21:42:15 step 3: deepseek-v4.1-flash-review-qwen3.8-27b-ff-smoke-s2
+Traceback (most recent call last):
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 1335, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+              encode_chunked=req.has_header('Transfer-encoding'))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1398, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1444, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1393, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1153, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1097, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1063, in connect
+    self.sock = self._create_connection(
+                ~~~~~~~~~~~~~~~~~~~~~~~^
+        (self.host,self.port), self.timeout, self.source_address)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/socket.py", line 883, in create_connection
+    raise exceptions[0]
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/socket.py", line 868, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/sigura/llm_coder/llm/burnish-ff/eval/coding/run_coding_eval.py", line 469, in <module>
+    main()
+    ~~~~^^
+  File "/home/sigura/llm_coder/llm/burnish-ff/eval/coding/run_coding_eval.py", line 450, in main
+    r = solve(task, args)
+  File "/home/sigura/llm_coder/llm/burnish-ff/eval/coding/run_coding_eval.py", line 259, in solve
+    data = chat(args.url, messages, args)
+  File "/home/sigura/llm_coder/llm/burnish-ff/eval/coding/run_coding_eval.py", line 99, in chat
+    with urllib.request.urlopen(req, timeout=3600) as resp:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 489, in open
+    response = self._open(req, data)
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 506, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 466, in _call_chain
+    result = func(*args)
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 1364, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 1338, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error [Errno 111] Connection refused>
+2026-11-29T21:42:16+0300 [ERROR] tmp_ff_smoke: command failed (exit 1) at tmp_ff_smoke.sh:39: python3 "$EVAL" --url http://127.0.0.1:8080 --model deepseek-v4.1-flash --label "$label" --langs python,bash,kotlin --attempts 2 --seed "$2" --temperature 1.0 --top-p 1.0 --max-tokens 32768 --key-file "$dskey" --no-think --feedback "$1" --review-url http://127.0.0.1:8086 --review-model qwen3.8-27b --review-key-file "$q8key"
+== 22:02:56 restart after KT crash
+== 22:02:56 step 1: check prerequisites (lane smoke, rq8 worker)
+== 22:02:56 step 2: wait for all of 3861466 to exit
+== 08:21:00 step 3: deepseek-v4.1-flash-review-qwen3.8-27b-ff-smoke-s2
+Traceback (most recent call last):
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 1335, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+              encode_chunked=req.has_header('Transfer-encoding'))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1398, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1444, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1393, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1153, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1097, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1063, in connect
+    self.sock = self._create_connection(
+                ~~~~~~~~~~~~~~~~~~~~~~~^
+        (self.host,self.port), self.timeout, self.source_address)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/socket.py", line 883, in create_connection
+    raise exceptions[0]
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/socket.py", line 868, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [Errno 111] Connection refused
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/sigura/llm_coder/llm/burnish-ff/eval/coding/run_coding_eval.py", line 469, in <module>
+    main()
+    ~~~~^^
+  File "/home/sigura/llm_coder/llm/burnish-ff/eval/coding/run_coding_eval.py", line 450, in main
+    r = solve(task, args)
+  File "/home/sigura/llm_coder/llm/burnish-ff/eval/coding/run_coding_eval.py", line 259, in solve
+    data = chat(args.url, messages, args)
+  File "/home/sigura/llm_coder/llm/burnish-ff/eval/coding/run_coding_eval.py", line 99, in chat
+    with urllib.request.urlopen(req, timeout=3600) as resp:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 489, in open
+    response = self._open(req, data)
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 506, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 466, in _call_chain
+    result = func(*args)
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 1364, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 1338, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error [Errno 111] Connection refused>
+2026-11-30T08:21:00+0300 [ERROR] tmp_ff_smoke: command failed (exit 1) at tmp_ff_smoke.sh:39: python3 "$EVAL" --url http://127.0.0.1:8080 --model deepseek-v4.1-flash --label "$label" --langs python,bash,kotlin --attempts 2 --seed "$2" --temperature 1.0 --top-p 1.0 --max-tokens 32768 --key-file "$dskey" --no-think --feedback "$1" --review-url http://127.0.0.1:8086 --review-model qwen3.8-27b --review-key-file "$q8key"
+== 08:59:40 restart after KT crash
+== 08:59:40 step 1: check prerequisites (lane smoke, rq8 worker)
+== 08:59:40 step 2: wait for all of 31042 to exit
+== 13:55:15 restart: queue sorted by config value, + rq8 compile-br s1
+== 13:55:15 step 1: check prerequisites (lane smoke, rq8 worker)
+== 13:55:16 step 2: wait for all of 31042 to exit
+== 22:55:19 step 3: deepseek-v4.1-flash-review-qwen3.8-27b-ff-smoke-s2
+kt_fix_money                 +     193.3 s
+kt_lru                       +     142.1 s
+kt_render                    +     273.0 s
+kt_tokens                    +     510.7 s
+py_apply_patch               -+   1346.8 s
+py_async_limit               +     759.1 s
+py_cron_next                 +     365.4 s
+py_e_config_merge            +     231.5 s
+py_e_duration                -+    444.6 s
+py_e_fix_paginate            +      56.3 s
+py_e_flatten                 --    781.0 s
+py_e_logstats                +     287.8 s
+py_expr_eval                 -+   1644.2 s
+py_fix_lru                   +     182.2 s
+py_fix_merge_intervals       +     238.0 s
+py_grid_route                -+   1258.4 s
+py_ini_interp                +     691.3 s
+py_semver_range              -+   2159.0 s
+py_shell_split               +     609.4 s
+py_typed_load                +     563.9 s
+sh_access_log                -+   2266.4 s
+sh_csv_col                   -+    887.6 s
+sh_e_ext_count               +     797.7 s
+sh_e_lowercase               +     594.5 s
+sh_e_replace                 +     771.7 s
+sh_env_export                +    1024.8 s
+sh_retry                     +     257.3 s
+sh_rotate                    --   1724.8 s
+sh_wordfreq                  +     276.8 s
+all      pass@1 20/29  pass@2 27/29  tests@1 25.945/29  tests@2 28.1/29  21339.6 s  92744 tokens  0 attempts capped
+kotlin   pass@1 4/4  pass@2 4/4  tests@1 4.0/4  tests@2 4.0/4  1119.1 s  3334 tokens  0 attempts capped
+python   pass@1 10/16  pass@2 15/16  tests@1 13.745/16  tests@2 15.5/16  11618.9 s  43806 tokens  0 attempts capped
+bash     pass@1 6/9  pass@2 8/9  tests@1 8.2/9  tests@2 8.6/9  8601.6 s  45604 tokens  0 attempts capped
+wrote /home/sigura/llm_coder/llm/burnish-ff/eval/coding/results/20261201-045238-deepseek-v4.1-flash-review-qwen3.8-27b-ff-smoke-s2.json
+== deepseek-v4.1-flash-review-qwen3.8-27b-ff-compile-s2 claimed by the other worker
+== 04:52:38 step 3: deepseek-v4.1-flash-review-qwen3.8-27b-ff-smoke-s3
+kt_fix_money                 +     296.6 s
+kt_lru                       +     183.6 s
+kt_render                    +     241.4 s
+kt_tokens                    +     322.3 s
+py_apply_patch               +     615.3 s
+py_async_limit               -+    813.3 s
+py_cron_next                 -+   1707.5 s
+py_e_config_merge            +     159.1 s
+py_e_duration                +     304.9 s
+py_e_fix_paginate            +      89.6 s
+py_e_flatten                 -+    945.2 s
+py_e_logstats                +     256.3 s
+py_expr_eval                 --   1349.9 s
+py_fix_lru                   +     206.6 s
+py_fix_merge_intervals       +     185.4 s
+py_grid_route                -+    915.0 s
+py_ini_interp                +     833.7 s
+py_semver_range              --   2081.0 s
+py_shell_split               --   4344.7 s
+py_typed_load                -+   1475.5 s
+sh_access_log                +     495.1 s
+sh_csv_col                   -+   1374.1 s
+sh_e_ext_count               +     477.3 s
+sh_e_lowercase               +     416.1 s
+sh_e_replace                 +     833.3 s
+sh_env_export                +     490.0 s
+sh_retry                     --   1547.4 s
+sh_rotate                    --   1104.3 s
+sh_wordfreq                  +     188.7 s
+all      pass@1 18/29  pass@2 24/29  tests@1 25.426/29  tests@2 27.424/29  24253.2 s  135490 tokens  0 attempts capped
+kotlin   pass@1 4/4  pass@2 4/4  tests@1 4.0/4  tests@2 4.0/4  1043.9 s  3953 tokens  0 attempts capped
+python   pass@1 8/16  pass@2 13/16  tests@1 13.648/16  tests@2 15.546/16  16283.0 s  92556 tokens  0 attempts capped
+bash     pass@1 6/9  pass@2 7/9  tests@1 7.778/9  tests@2 7.878/9  6926.3 s  38981 tokens  0 attempts capped
+wrote /home/sigura/llm_coder/llm/burnish-ff/eval/coding/results/20261201-113841-deepseek-v4.1-flash-review-qwen3.8-27b-ff-smoke-s3.json
+== deepseek-v4.1-flash-review-qwen3.8-27b-ff-smoke-judged-s1 claimed by the other worker
+== 11:38:41 step 3: deepseek-v4.1-flash-review-qwen3.8-27b-ff-compile-br-s1
+kt_fix_money                 +     277.0 s
+kt_lru                       +     199.2 s
+kt_render                    +     278.7 s
+kt_tokens                    +     320.4 s
+py_apply_patch               --    830.5 s
+py_async_limit               +     199.7 s
+py_cron_next                 +     460.2 s
+py_e_config_merge            +     124.5 s
+py_e_duration                --    294.0 s
+py_e_fix_paginate            +      51.5 s
+py_e_flatten                 --   1502.8 s
+py_e_logstats                +     143.3 s
+py_expr_eval                 --    757.8 s
+py_fix_lru                   +     126.8 s
+py_fix_merge_intervals       +     313.1 s
+py_grid_route                +     297.6 s
+py_ini_interp                -+    331.6 s
+py_semver_range              --    818.5 s
+py_shell_split               +     264.8 s
+py_typed_load                +     205.4 s
+sh_access_log                -+    542.8 s
+sh_csv_col                   --    380.9 s
+sh_e_ext_count               -+    116.0 s
+sh_e_lowercase               +     112.5 s
+sh_e_replace                 +     245.8 s
+sh_env_export                -+    431.4 s
+sh_retry                     +     187.2 s
+sh_rotate                    -+    777.5 s
+sh_wordfreq                  -+    262.2 s
+all      pass@1 17/29  pass@2 23/29  tests@1 25.186/29  tests@2 27.529/29  10853.7 s  69973 tokens  0 attempts capped
+kotlin   pass@1 4/4  pass@2 4/4  tests@1 4.0/4  tests@2 4.0/4  1075.3 s  3368 tokens  0 attempts capped
+python   pass@1 10/16  pass@2 11/16  tests@1 13.862/16  tests@2 14.829/16  6722.1 s  38608 tokens  0 attempts capped
+bash     pass@1 3/9  pass@2 8/9  tests@1 7.324/9  tests@2 8.7/9  3056.3 s  27997 tokens  0 attempts capped
+wrote /home/sigura/llm_coder/llm/burnish-ff/eval/coding/results/20261201-144141-deepseek-v4.1-flash-review-qwen3.8-27b-ff-compile-br-s1.json
+== pair-deepseek-kt-nav-deepseek-kt-ff-smoke-judged-s1 already done
+== pair-deepseek-kt-nav-deepseek-kt-ff-smoke-s2 already done
+== pair-deepseek-kt-nav-deepseek-kt-ff-compile-s1 already done
+== pair-deepseek-kt-nav-deepseek-kt-ff-compile-s2 already done
+== pair-deepseek-kt-nav-deepseek-kt-ff-smoke-s3 already done
+== 14:41:41 done (lane smoke, rq8 worker)

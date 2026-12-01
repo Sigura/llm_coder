@@ -1,0 +1,98 @@
+== 08:38:18 step 1: check prerequisites (lane b)
+== 08:38:18 step 2: wait for 1991283 to exit
+== 19:17:25 step 3: deepseek-v4.1-flash-joined-s2
+kt_cache_render              --   1118.3 s
+py_patcher                   -+   1751.4 s
+py_release                   -+   2093.5 s
+py_scheduler                 +     439.0 s
+sh_log_report                --   2257.0 s
+sh_ops                       --   1315.5 s
+all      pass@1 1/6  pass@2 3/6  tests@1 4.862/6  tests@2 5.685/6  8974.7 s  55472 tokens  0 attempts capped
+kotlin   pass@1 0/1  pass@2 0/1  tests@1 0.931/1  tests@2 0.931/1  1118.3 s  6496 tokens  0 attempts capped
+python   pass@1 1/3  pass@2 3/3  tests@1 2.86/3  tests@2 3.0/3  4283.9 s  25569 tokens  0 attempts capped
+bash     pass@1 0/2  pass@2 0/2  tests@1 1.071/2  tests@2 1.754/2  3572.5 s  23407 tokens  0 attempts capped
+wrote /home/sigura/burnish/eval/coding/results/20261128-214748-deepseek-v4.1-flash-joined-s2.json
+== 21:47:48 step 3: deepseek-v4.1-flash-review-deepseek-v4.1-flash-joined-s2
+usage: run_coding_eval.py [-h] [--url URL] [--model MODEL] [--label LABEL]
+                          [--tasks TASKS] [--exclude EXCLUDE]
+                          [--task-dir TASK_DIR] [--langs LANGS]
+                          [--attempts ATTEMPTS] [--seed SEED]
+                          [--temperature TEMPERATURE] [--top-p TOP_P]
+                          [--top-k TOP_K] [--min-p MIN_P]
+                          [--presence-penalty PRESENCE_PENALTY]
+                          [--repeat-penalty REPEAT_PENALTY]
+                          [--max-tokens MAX_TOKENS] [--review-url REVIEW_URL]
+                          [--review-model REVIEW_MODEL] [--no-think] [--ref]
+                          [--rescore RESULT_JSON]
+run_coding_eval.py: error: unrecognized arguments: --key-file /home/sigura/llm_coder/llm/secrets/deepseek-v4.1-flash-1017.key --review-key-file /home/sigura/llm_coder/llm/secrets/deepseek-v4.1-flash-1017.key
+2026-11-28T21:47:48+0300 [ERROR] tmp_ff_next: command failed (exit 2) at tmp_ff_next.sh:30: python3 "$EVAL" --url http://127.0.0.1:8080 --model deepseek-v4.1-flash --label "$label" --task-dir "$dir" --langs python,bash,kotlin --attempts 2 --seed "$seed" --temperature 1.0 --top-p 1.0 --max-tokens 32768 --key-file "$dskey" --no-think "$@"
+== 21:49:54 step 1: check prerequisites (lane b)
+== 21:49:54 step 2: wait for  to exit
+== deepseek-v4.1-flash-joined-s2 already done
+== 21:49:54 step 3: deepseek-v4.1-flash-review-deepseek-v4.1-flash-joined-s2
+kt_cache_render              +     571.8 s
+py_patcher                   -+   3547.6 s
+py_release                   -+   5564.2 s
+py_scheduler                 +     953.1 s
+sh_log_report                --   4832.6 s
+sh_ops                       --   3576.8 s
+all      pass@1 2/6  pass@2 4/6  tests@1 5.296/6  tests@2 5.422/6  19046.1 s  76974 tokens  0 attempts capped
+kotlin   pass@1 1/1  pass@2 1/1  tests@1 1.0/1  tests@2 1.0/1  571.8 s  3462 tokens  0 attempts capped
+python   pass@1 1/3  pass@2 3/3  tests@1 2.93/3  tests@2 3.0/3  10064.9 s  34406 tokens  0 attempts capped
+bash     pass@1 0/2  pass@2 0/2  tests@1 1.366/2  tests@2 1.422/2  8409.4 s  39106 tokens  0 attempts capped
+wrote /home/sigura/llm_coder/llm/burnish-ff/eval/coding/results/20261129-030747-deepseek-v4.1-flash-review-deepseek-v4.1-flash-joined-s2.json
+== 03:07:47 step 3: DS>DS pair joined seed 2
+== step 1: check prerequisites
+== 03:07:50 pair-deepseek-kt-nav-deepseek-kt-s2
+kt_cache_render              +    1014.4 s
+py_patcher                   --   3207.3 s
+py_release                   -+   3419.9 s
+py_scheduler                 +     801.9 s
+sh_log_report                --   2595.1 s
+sh_ops                       --   2916.3 s
+all      pass@1 2/6  pass@2 3/6  tests@1 4.962/6  tests@2 5.586/6  13954.9 s  109341 tokens  0 attempts capped
+kotlin   pass@1 1/1  pass@2 1/1  tests@1 1.0/1  tests@2 1.0/1  1014.4 s  6230 tokens  0 attempts capped
+python   pass@1 1/3  pass@2 2/3  tests@1 2.685/3  tests@2 2.931/3  7429.1 s  60155 tokens  0 attempts capped
+bash     pass@1 0/2  pass@2 0/2  tests@1 1.277/2  tests@2 1.655/2  5511.4 s  42956 tokens  0 attempts capped
+wrote /home/sigura/llm_coder/llm/results/pair-eval-joined/20261129-070435-pair-deepseek-kt-nav-deepseek-kt-s2.json
+== 07:04:35 done
+== 07:04:35 step 3: deepseek-v4.1-flash-joined2-s2
+kt_booking                   --    762.9 s
+py_build                     -+    971.5 s
+py_splitter                  --    585.6 s
+py_table                     --    691.6 s
+sh_files                     --   1165.2 s
+sh_net                       --   1136.1 s
+all      pass@1 0/6  pass@2 1/6  tests@1 4.849/6  tests@2 5.516/6  5312.9 s  34947 tokens  0 attempts capped
+kotlin   pass@1 0/1  pass@2 0/1  tests@1 0.789/1  tests@2 0.947/1  762.9 s  5088 tokens  0 attempts capped
+python   pass@1 0/3  pass@2 1/3  tests@1 2.651/3  tests@2 2.707/3  2248.7 s  14926 tokens  0 attempts capped
+bash     pass@1 0/2  pass@2 0/2  tests@1 1.409/2  tests@2 1.862/2  2301.3 s  14933 tokens  0 attempts capped
+wrote /home/sigura/llm_coder/llm/burnish-ff/eval/coding/results/20261129-083408-deepseek-v4.1-flash-joined2-s2.json
+== 08:34:08 step 3: deepseek-v4.1-flash-review-deepseek-v4.1-flash-joined2-s2
+kt_booking                   -+   2584.5 s
+py_build                     -+   2728.2 s
+py_splitter                  +     854.4 s
+py_table                     -+   1590.8 s
+sh_files                     --   3435.7 s
+sh_net                       +    1303.7 s
+all      pass@1 2/6  pass@2 5/6  tests@1 4.157/6  tests@2 5.368/6  12497.3 s  34092 tokens  0 attempts capped
+kotlin   pass@1 0/1  pass@2 1/1  tests@1 0.0/1  tests@2 1.0/1  2584.5 s  6934 tokens  0 attempts capped
+python   pass@1 1/3  pass@2 3/3  tests@1 2.789/3  tests@2 3.0/3  5173.4 s  14293 tokens  0 attempts capped
+bash     pass@1 1/2  pass@2 1/2  tests@1 1.368/2  tests@2 1.368/2  4739.4 s  12865 tokens  0 attempts capped
+wrote /home/sigura/llm_coder/llm/burnish-ff/eval/coding/results/20261129-120403-deepseek-v4.1-flash-review-deepseek-v4.1-flash-joined2-s2.json
+== 12:04:03 step 3: DS>DS pair joined2 seed 2
+== step 1: check prerequisites
+== 12:04:05 pair-deepseek-kt-nav-deepseek-kt-s2
+kt_booking                   --   2292.2 s
+py_build                     -+   2315.6 s
+py_splitter                  -+   1820.5 s
+py_table                     --   4215.0 s
+sh_files                     --   3221.0 s
+sh_net                       --   3735.8 s
+all      pass@1 0/6  pass@2 2/6  tests@1 2.796/6  tests@2 4.844/6  17600.1 s  101939 tokens  0 attempts capped
+kotlin   pass@1 0/1  pass@2 0/1  tests@1 0.947/1  tests@2 0.947/1  2292.2 s  13934 tokens  0 attempts capped
+python   pass@1 0/3  pass@2 2/3  tests@1 1.849/3  tests@2 2.95/3  8351.1 s  48503 tokens  0 attempts capped
+bash     pass@1 0/2  pass@2 0/2  tests@1 0.0/2  tests@2 0.947/2  6956.8 s  39502 tokens  0 attempts capped
+wrote /home/sigura/llm_coder/llm/results/pair-eval-joined2/20261129-170402-pair-deepseek-kt-nav-deepseek-kt-s2.json
+== 17:04:02 done
+== 17:04:02 done (lane b)
