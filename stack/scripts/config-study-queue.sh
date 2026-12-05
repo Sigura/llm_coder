@@ -6,6 +6,7 @@
 #   config-study-queue.sh thinkretry replay of the solo runs' attempt 1, thinking on for attempt 2 (exp 7)
 #   config-study-queue.sh q8temp     Qwen3.8 alone + compile gate at temperature 0.3 and 1.0, s1-3 (exp 7)
 #   config-study-queue.sh q8tdd      Qwen3.8 pair tests first + compile gate + rules2, plain and tests-kept-if-run (exp 5)
+# DS_URL / Q8_URL override the servers (from a container: http://172.17.0.1:8080 and :8086).
 # A run whose result file exists is skipped; an interrupted one resumes from its partial file (rerun the same lane).
 # Every run's flags and the servers' model path / build are in its result file (args, meta).
 set -euo pipefail
@@ -16,8 +17,8 @@ B=$HOME/burnish/eval/coding
 RCE=$B/run_coding_eval.py
 PAIR=$REPO/stack/scripts/eval_pair.py
 OUT=$LLM_ROOT/results/config-study
-DS_URL=http://127.0.0.1:8080
-Q8_URL=http://127.0.0.1:8086
+DS_URL=${DS_URL:-http://127.0.0.1:8080}
+Q8_URL=${Q8_URL:-http://127.0.0.1:8086}
 DS_KEY=$LLM_ROOT/secrets/deepseek-v4.1-flash-1017.key
 Q8_KEY=$LLM_ROOT/secrets/qwen3.8-27b.key
 JOINED=("$REPO/stack/eval/tasks-joined" "$REPO/stack/eval/tasks-joined2")
