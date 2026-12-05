@@ -1,0 +1,331 @@
+# Config study: closing the gaps before naming the best configuration (Dec 1 -)
+
+Files: [pair-eval-winners.md](pair-eval-winners.md) (winners), [ff-study.md](ff-study.md) (fast feedback), this file.
+State 2026-12-01 19:00: stored-results analyses done; harness flags in place; no GPU run started yet. The confound
+run (`solo`) and experiment 1 (`placebo`) are ready to start; everything after them waits for the owner's go
+("Proposed queue").
+
+## Summary
+
+- **The confound is only on the 29 tasks.** DeepSeek alone on the 12 joined tasks already ran on KT FP8 without FF
+  (Nov 26 and Nov 28-29: 4 and 4 of 12), so the joined "a second look beats solo" result is engine-matched. On the 29
+  tasks, DeepSeek alone ran on llama.cpp UD-Q2_K_XL (Nov 15) and every setup with a second look on KT FP8. The FF solo
+  smoke run (21 / 25 / 0.973) ran on KT FP8: the KT FP8 server was up on :8080 from Nov 25 16:50 to Nov 29 20:56
+  (llm/logs/serve-ds-20261125-1650.log) and the run is from Nov 27 15:09. The confound run is 3 seeds on 29 tasks only.
+- **One run answers two questions.** The confound run uses 3 attempts: attempts 1-2 follow the 2-attempt protocol
+  (attempt 3 happens only after attempt 2 failed), so pass@2 compares with every earlier seed, and pass@3 against
+  DS + Qwen3.8 review at equal wall time answers experiment 2 (a third try vs a review).
+- **Replays make experiments 3 and 7 cheap and paired.** `--replay-first` reuses each confound seed's attempt 1 and
+  calls the model only for attempt 2. Variant V1 (review only after the real tests fail) and thinking on the retry are
+  then measured on the same first attempts as plain solo, so a difference is the retry practice, not seed noise.
+- **6 of the 29 tasks carry no information at the top:** every DeepSeek setup solves kt_lru, kt_tokens, py_cron_next,
+  py_e_config_merge, py_fix_lru and py_grid_route in every seed (25 setups, 74 runs). A canary of 8 tasks (sh_retry,
+  py_e_logstats, py_e_duration, sh_rotate, py_e_flatten, py_ini_interp, sh_access_log, sh_csv_col) ranks the stored
+  setups like the full 29 (Spearman 0.91 over all setups, 0.92 over the 13 DeepSeek setups; picked from the same data,
+  so optimistic). Add kt_fix_money when a build or prompt change touches Kotlin.
+- **Escalation looks good, but only with an oracle trigger.** Qwen3.8 + compile gate first, DS + Qwen3.8 review for
+  the tasks Qwen fails: 27.7 (26-29) of 29, quality 0.994, 6.6 min per solved task, against the default's 27.0 / 0.989 /
+  9.5. The trigger is the hidden tests' verdict, which a real session does not have; the realistic trigger is the
+  given tests of experiment 8, so this is an upper bound until experiment 8 runs.
+- **Finding 7 of ff-study.md was wrong:** Qwen3.8 off moved 15 → 16 → 13 pass@2 (the Step 2 table), not 13 → 16 → 13.
+  Fixed.
+
+### At a glance
+
+| # | question | state | expectation (written Dec 1, before the runs) | outcome |
+|---|---|---|---|---|
+| C | Does the second look still clear zero against DeepSeek alone on KT FP8? | ready (`solo`) | KT solo pass@2 24-26 (FP8 > Q2 by 0-1.5 tasks); DS + Qwen3.8 review net +2 to +3 with the lower end near 0 | — |
+| 1 | Reviewer's text or only the second look? | ready (`placebo`) | placebo between solo and review: about half the review's gain | — |
+| 2 | Review vs a third try at equal time | in `solo` | pass@3 of solo 25.5-27 at about 1.1x solo time; level with review within noise | — |
+| 3 | Review only after failed tests (V1) | needs go (`v1`) | +0.5 to +1.5 over plain solo retries on the same first attempts | — |
+| 4 | IQ3_S as the reviewer | needs go | within noise of Q6_K as reviewer | — |
+| 5 | Best setup without DeepSeek | needs go (`q8tdd`) | tests first + gate + rules2: pass@2 22-24, pass@1 18-20 | — |
+| 6 | Long context (20k / 40k padding) | needs go | DS KT FP8 loses 0-1 of 12; Qwen3.8 Q6_K 1-2; IQ3_S 2-3 | — |
+| 7 | Sampling: temperature, thinking on the retry | needs go (`q8temp`, `thinkretry`) | Qwen3.8 T 0.3 vs 0.7: same mean, smaller spread; thinking retry +0.5 to +1 | — |
+| 8 | Given vs hidden tests | needs code (task split) | solo gains most; the review's gain over solo halves | — |
+| 9 | OpenCode agent loop | needs diagnosis first (CPU) | build failures from the harness, not the model | — |
+
+## Stored-results analyses (no GPU)
+
+Code: [stack/scripts/config_study.py](../stack/scripts/config_study.py) (`runs`, `discrim`, `escalate`, `vs-solo REF`).
+Setups are keyed from each result file's args: writer and engine | practice | checks. A DeepSeek run before Nov 22
+is llama.cpp UD-Q2_K_XL (ds-l), from Nov 22 on KT FP8 (ds-kt). A joined seed is the joined and joined2 files of one
+label pooled into 12 tasks. All solve rates are pass@2 on the rescored files where they exist.
+
+### Per-task discrimination, 29 tasks
+
+25 setups with at least 2 seeds, 74 runs. Writer columns: mean of that writer's per-setup solve rates. Spread: standard
+deviation of the per-setup rates. DS-all: solved in every seed of every DeepSeek setup.
+
+| task | DeepSeek KT | DeepSeek llama.cpp Q2 (1 setup, 2 seeds) | Qwen3.6 MTP | Qwen3.8 | all | DeepSeek setups min-max | spread | DS-all |
+|---|---|---|---|---|---|---|---|---|
+| kt_fix_money | 1.00 | 0.50 | 0.67 | 0.73 | 0.85 | 0.50-1.00 | 0.24 | |
+| kt_lru | 1.00 | 1.00 | 0.67 | 0.71 | 0.86 | 1.00-1.00 | 0.26 | yes |
+| kt_render | 0.97 | 1.00 | 0.67 | 0.82 | 0.89 | 0.67-1.00 | 0.18 | |
+| kt_tokens | 1.00 | 1.00 | 0.67 | 0.85 | 0.92 | 1.00-1.00 | 0.14 | yes |
+| py_apply_patch | 0.94 | 0.50 | 0.00 | 0.21 | 0.57 | 0.50-1.00 | 0.45 | |
+| py_async_limit | 0.96 | 1.00 | 0.00 | 0.73 | 0.82 | 0.50-1.00 | 0.25 | |
+| py_cron_next | 1.00 | 1.00 | 1.00 | 0.79 | 0.91 | 1.00-1.00 | 0.18 | yes |
+| py_e_config_merge | 1.00 | 1.00 | 1.00 | 0.97 | 0.99 | 1.00-1.00 | 0.07 | yes |
+| py_e_duration | 0.82 | 0.00 | 0.00 | 0.64 | 0.67 | 0.00-1.00 | 0.29 | |
+| py_e_fix_paginate | 0.97 | 1.00 | 1.00 | 1.00 | 0.99 | 0.67-1.00 | 0.07 | |
+| py_e_flatten | 0.54 | 0.50 | 0.00 | 0.15 | 0.35 | 0.00-1.00 | 0.32 | |
+| py_e_logstats | 0.67 | 1.00 | 1.00 | 0.58 | 0.65 | 0.00-1.00 | 0.28 | |
+| py_expr_eval | 0.88 | 0.50 | 0.00 | 0.26 | 0.55 | 0.50-1.00 | 0.39 | |
+| py_fix_lru | 1.00 | 1.00 | 0.33 | 1.00 | 0.97 | 1.00-1.00 | 0.13 | yes |
+| py_fix_merge_intervals | 0.97 | 1.00 | 0.00 | 0.71 | 0.82 | 0.67-1.00 | 0.26 | |
+| py_grid_route | 1.00 | 1.00 | 1.00 | 0.68 | 0.86 | 1.00-1.00 | 0.22 | yes |
+| py_ini_interp | 0.76 | 0.50 | 0.33 | 0.68 | 0.70 | 0.33-1.00 | 0.29 | |
+| py_semver_range | 0.76 | 1.00 | 0.00 | 0.47 | 0.61 | 0.33-1.00 | 0.30 | |
+| py_shell_split | 0.89 | 1.00 | 0.00 | 0.15 | 0.53 | 0.33-1.00 | 0.43 | |
+| py_typed_load | 0.86 | 0.50 | 0.33 | 0.76 | 0.78 | 0.50-1.00 | 0.25 | |
+| sh_access_log | 0.76 | 1.00 | 0.33 | 0.47 | 0.63 | 0.33-1.00 | 0.30 | |
+| sh_csv_col | 0.79 | 0.50 | 0.33 | 0.26 | 0.53 | 0.33-1.00 | 0.32 | |
+| sh_e_ext_count | 0.85 | 1.00 | 1.00 | 0.91 | 0.89 | 0.33-1.00 | 0.21 | |
+| sh_e_lowercase | 0.93 | 1.00 | 0.33 | 0.82 | 0.86 | 0.50-1.00 | 0.20 | |
+| sh_e_replace | 0.97 | 1.00 | 0.67 | 0.82 | 0.89 | 0.67-1.00 | 0.18 | |
+| sh_env_export | 0.76 | 0.50 | 0.33 | 0.30 | 0.53 | 0.33-1.00 | 0.34 | |
+| sh_retry | 0.81 | 0.00 | 0.33 | 0.62 | 0.67 | 0.00-1.00 | 0.38 | |
+| sh_rotate | 0.71 | 1.00 | 1.00 | 0.64 | 0.70 | 0.33-1.00 | 0.27 | |
+| sh_wordfreq | 0.97 | 1.00 | 1.00 | 0.52 | 0.77 | 0.67-1.00 | 0.32 | |
+
+- The llama.cpp Q2 column is DeepSeek alone only (no second look), so it is not a quantization comparison; the
+  confound run gives the KT FP8 solo column to set against it. Tasks where it differs most from the KT setups:
+  py_e_duration and sh_retry (0.00 vs 0.82, 0.81), py_apply_patch, py_expr_eval, kt_fix_money (0.50 vs 0.88-1.00).
+- Canary (29 tasks): ranked by the spread of the per-setup rates over the 13 DeepSeek setups, then over all setups.
+  Top 6 / 8 / 10 give Spearman 0.80 / 0.92 / 0.93 against the full 29 over the DeepSeek setups (0.79 / 0.91 / 0.95
+  over all 25). Proposed: the top 8 (above) plus kt_fix_money = 9 tasks, about a third of a full run. Use it to catch a
+  broken build or prompt in an hour, never to rank setups; it was chosen on the data it is checked against.
+
+### Per-task discrimination, 12 joined tasks
+
+Only DeepSeek KT setups have 2 or more joined seeds (5 setups, 10 runs). No task is solved by every setup in every
+seed; sh_log_report is solved by none (0.00), sh_ops 0.10, sh_files 0.20. Most spread: sh_net (0.49), py_release and
+py_table (0.32). With 12 tasks and 2 seeds per setup there is no subset worth calling a canary: the whole set is the
+quick check.
+
+| task | DeepSeek KT, mean over setups | setups min-max |
+|---|---|---|
+| kt_booking | 0.60 | 0.50-1.00 |
+| kt_cache_render | 0.90 | 0.50-1.00 |
+| py_build | 0.70 | 0.50-1.00 |
+| py_patcher | 0.40 | 0.00-0.50 |
+| py_release | 0.50 | 0.00-1.00 |
+| py_scheduler | 0.80 | 0.50-1.00 |
+| py_splitter | 0.70 | 0.50-1.00 |
+| py_table | 0.50 | 0.00-1.00 |
+| sh_files | 0.20 | 0.00-0.50 |
+| sh_log_report | 0.00 | 0.00-0.00 |
+| sh_net | 0.60 | 0.00-1.00 |
+| sh_ops | 0.10 | 0.00-0.50 |
+
+### Escalation simulation
+
+Every pairing of a stored Qwen3.8 + compile gate seed (3) with a stored DS + Qwen3.8 review seed: a task Qwen solves
+costs Qwen's time; a task it fails costs Qwen's time plus the DeepSeek run's time on it and takes the DeepSeek run's
+outcome (fresh start, Qwen's attempts not shown). Quality: the better of the two runs on an escalated task.
+
+| escalation to | pairings | pass@2 (range) | quality | min per run | min per solved | tasks escalated | default alone: pass@2 / quality / min per run / min per solved |
+|---|---|---|---|---|---|---|---|
+| DS + Qwen3.8 review, no FF | 9 | 27.7 (26-29) | 0.994 | 182 | 6.6 | 11.7 | 27.0 / 0.989 / 256 / 9.5 |
+| DS + Qwen3.8 review, compile gate | 6 | 27.8 (27-29) | 0.994 | 201 | 7.2 | 11.7 | 27.0 / 0.984 / 321 / 11.9 |
+
+Caveats, in order of weight:
+1. The trigger is the hidden tests, an oracle. In a session the trigger is a test the user or the task supplies, a
+   failed build, or the writer giving up. With the compile gate as the only trigger escalation would almost never fire
+   (the gate caught 12 attempts in 3 seeds of 29 tasks, and 7 of those then passed after the fix). Experiment 8 (given tests) measures the
+   realistic trigger: how many of Qwen's wrong files fail the given tests.
+2. Seeds are paired as if independent; DeepSeek times come from runs that shared KT, so the time saving is rough.
+3. The escalated DeepSeek run starts fresh. Passing Qwen's failure along might help or anchor; not measured.
+
+Readout: worth a real run only after experiment 8, as "Qwen3.8 + gate, escalate when the given tests fail". If it
+holds, it is the cheapest row within noise of the best (11.7 of 29 tasks reach DeepSeek, the rest finish on one 4090).
+
+## The confound run (`solo`)
+
+DeepSeek alone on KT FP8, no FF, `--attempts 3`, 29 tasks, seeds 1-3; the same flags as the DeepSeek review runs
+(temperature 1.0, top-p 1.0, thinking off, max tokens 32768). Joined tasks: not needed (already on KT FP8, no FF, 2
+seeds). After it: `config_study.py vs-solo 'ds-kt|solo|off'` recomputes every "vs DeepSeek alone" column against
+it; pair_matrix.py gets the KT solo setup as a second reference row (the llama.cpp Q2 row stays, labelled as such).
+
+Expectation: KT FP8 solo pass@2 24-26 and quality 0.94-0.96 (the 2-bit build costs 0-1.5 tasks); the second look's
+net gain shrinks from +4.0 [+1.3, +7.0] to about +2 to +3.
+
+Decision rule:
+- The review's net interval against KT solo excludes 0: the headline stands, restated against the KT row.
+- It includes 0 but the point estimate is >= +1.5: "the second look helps by about N tasks, not significant in 3
+  seeds"; experiment 1 decides whether the reviewer GPU is needed.
+- Point estimate < +1: the second look is not shown to help on the 29 tasks; the joined-task result (engine-matched,
+  solo last at 4 and 4 of 12) carries the recommendation alone.
+- KT solo vs llama.cpp Q2 solo: reported as what the 2-bit build costs a writer, with its paired interval (2 Q2 seeds
+  with per-task data, 3 KT seeds).
+
+## Experiments: expectations and decision rules (written Dec 1, before the runs)
+
+Thresholds use the noise measured so far: quality moves 0.02-0.04 between seeds on the 29 tasks, pass@2 by up to 3;
+a 12-task joined seed moves by up to 4. A gain counts only when attempts it changed can be named (a review that
+named the defect, a third attempt that passed, a dropped test file).
+
+### 1. Placebo review (`placebo`)
+
+DeepSeek writes; instead of a reviewer, every reviewed attempt gets "A reviewer found problems. Re-check the file
+against the task and resubmit the complete file." inside the same revision message the real review uses
+(`--review-placebo`). 29 tasks s1-3, joined s1-2. Compared with DS + Qwen3.8 review (3 no-FF seeds, plus the 2
+compile seeds where the gate never fired) and the KT solo row.
+
+- Expectation: placebo between solo and review, about half the review's gain; on attempts where the real review said
+  OK (no revision) placebo forces a rewrite that sometimes breaks a passing file.
+- Placebo within 1 task (pass@2 mean) and 0.01 quality of real review, and above KT solo: the second look, not the
+  reviewer model, carries the gain; the recommended review becomes a self re-check (no reviewer GPU), pending a timing
+  run.
+- Placebo level with KT solo: the reviewer's content matters; keep the reviewer and run experiment 4.
+- Placebo below KT solo: forced rewrites hurt; report which passing first drafts it broke.
+- In between: "partly the second look"; no change to the default.
+
+### 2. A third try vs a review (in `solo`)
+
+From the confound run: pass@3 and the time of attempts 1-3, against DS + Qwen3.8 review's pass@2 and time.
+- Expectation: pass@3 25.5-27 at about 1.1x the solo time, level with the review within noise and cheaper.
+- Rule: pass@3 >= review's pass@2 - 1 at lower min per solved task: "retry on test failure" is the stronger baseline
+  and the review must beat it at equal time to stay; otherwise the review stays.
+
+### 3. Review only after failed tests, V1 (`v1`, replay)
+
+Attempt 1 replayed from each solo seed (same code, re-tested); on a failure the Qwen3.8 reviewer sees the code and the
+test output and its verdict goes into the retry message (`--review-when test-fail --replay-first`). Paired against the
+solo seed's own attempt 2 on the same first attempts.
+- Expectation: +0.5 to +1.5 tasks over the plain retry, at ~1 min of review per failing task.
+- Rule: >= +1 with named fixes, summed over 3 seeds: V1 becomes the cheap option (review only when tests exist and
+  fail); < +1: dropped, the retry message alone is enough.
+
+### 4. IQ3_S as the reviewer
+
+DS + Qwen3.8 GSQ-RCO IQ3_S review + compile gate, 3 seeds, 29 tasks (model file already in llm/models/burnish, 11.8
+GB). Needs a llama-server on a free GPU; at 18:15 the 4090s were taken (GPU 0 KT, GPU 2 Qwen3.8
+Q6_K, GPU 3 a 20 GB llama-server on port 34361 that this study did not start), so the proposal is the 3090 Ti (GPU 1):
+fine for quality, not for timing.
+- Expectation: within noise of the Q6_K reviewer (pass@2 26-28, quality 0.975-0.99).
+- Rule: within 1 task and 0.015 quality: the reviewer needs 12 GB, not 22 GB (one 4090 holds reviewer + more).
+
+### 5. Best setup without DeepSeek (`q8tdd`)
+
+Qwen3.8 navigating Qwen3.8, tests first + compile gate + rules2 (`--driver-system-extra`), and the same with
+`--nav-tests-keep run` (the navigator's tests are dropped, and the driver told so, when they print no k/n result on
+the first draft that passes the gate). 3 seeds each, 29 tasks. Baselines: tests first alone 21.7 / 17.0 / 0.940;
+Qwen3.8 + gate + rules2 17.7 / 13.3 / 0.886.
+- Expectation: 22-24 pass@2, pass@1 18-20; the tests-kept-if-run variant +0 to +1 (most broken test files are wrong,
+  not unrunnable: 6-7 of 29 pass the reference per seed).
+- Rule: the better of the two becomes the one-4090 row if it beats tests first alone by >= 1.5 pass@2 or 0.02
+  quality; otherwise tests first alone stays (simpler).
+
+### 6. Long context
+
+`--context-pad 20000 / 40000 --pad-dir llm/engines/alt/xolotl/src` (xolotl at 2cbded3: C++/CUDA source, unrelated to
+the tasks, same filler in every run). 12 joined tasks. Builds: DeepSeek KT FP8; Qwen3.8 UD-Q6_K and GSQ-RCO IQ3_S
+(both with q8_0 KV, as served); DeepSeek llama.cpp Q2 only if the owner wants it (it needs KT stopped: one DeepSeek
+server at a time, ~400 GB RAM each). Qwen3.8 has no joined baseline at all: padding 0 runs first for both Qwen builds.
+- Expectation: DeepSeek KT FP8 loses 0-1 of 12 at 40k; Qwen3.8 Q6_K 1-2; IQ3_S 2-3.
+- Rule: a build that loses >= 3 of 12 (2-seed mean) at 40k, or quality 0.05+, is not recommended for OpenCode
+  sessions (a turn starts at ~14.5k); for Qwen, a q8_0 KV loss triggers one f16-KV point before blaming the weights.
+
+### 7. Sampling (`q8temp`, `thinkretry`)
+
+Qwen3.8 alone + compile gate at temperature 0.3 and 1.0 (0.7 is the stored 3 seeds), 3 seeds each; then two points
+on the DeepSeek writer (proposed: 0.6, and 0.3 only if 0.6 moves the spread); thinking on the retry only
+(`--think-retry`, replay of the solo seeds' attempt 1, so paired).
+- Expectation: Qwen3.8 T 0.3 same mean as 0.7 and a smaller seed spread; T 1.0 lower. Thinking retry +0.5 to +1 for
+  DeepSeek at 2-3x the retry's time.
+- Rule: a temperature that keeps the mean and halves the pass@2 spread over 3 seeds becomes the default (it makes
+  every later comparison cheaper); thinking retry kept only with >= +1 and named fixes.
+
+### 8. Given and hidden tests (needs code)
+
+Each task's tests split into given (shown, and run by the harness before scoring, the failure going back to the
+writer as a check) and hidden (score). Plan: a `given` list per task in task.toml (test names for Python, check names
+for bash and Kotlin), with the reference passing both halves and every planted bug caught by the hidden half; a
+`--given-tests` flag that runs only the given half as an FF stage. Solo and review on the joined tasks, 2 seeds.
+- Expectation: solo gains most (it gets real failures before scoring); review's gain over solo halves; escalation's
+  trigger fires on 60-80% of Qwen's wrong files.
+- Rule: if the review's gain over solo falls below 1 of 12 with given tests, the recommendation for a repo with tests
+  becomes "run the tests, retry", with review optional.
+
+### 9. OpenCode (needs diagnosis first)
+
+eval_opencode.py stopped at 0 of 4 builds and was never diagnosed. First a CPU-only pass over its logs and one task by
+hand, recording why each build fails (tool call format, file path, timeout, harness). Only then the 12 joined tasks
+with and without the devbox plugin (gate + Qwen3.8 review), 1 seed each.
+
+### Alongside
+
+- More joined tasks: grow from 12 toward 40, built and checked like tasks-joined2 (reference passes; every planted
+  behaviour-changing bug is caught), with at least 4 more Kotlin tasks. Authoring is CPU work; each new task costs about
+  40 min per DeepSeek seed.
+- One dedicated timing run per finalist (nothing else on KT), and a fixed 10-turn OpenCode script per engine to time
+  prefill (the session bottleneck).
+
+## Proposed queue (needs the owner's go after `solo` and `placebo`)
+
+ETAs from the stored runs (DeepSeek on KT shared by two lanes runs ~1.3-1.5x slower per lane). GPU-hours are wall
+hours of the serving GPU.
+
+| order | lane / run | needs | runs | ETA | GPU |
+|---|---|---|---|---|---|
+| 1 | `solo` (confound + exp 2) | KT | 3 | ~9 h | KT |
+| 1 | `placebo` (exp 1) | KT | 3 + 2 joined | ~12 h + ~16 h | KT, parallel with `solo` |
+| 2 | `v1` (exp 3, replay) | KT + Qwen3.8 | 3 | ~2 h | KT + GPU 2 |
+| 2 | `thinkretry` (exp 7, replay) | KT | 3 | ~4 h | KT |
+| 2 | `q8temp` (exp 7) | Qwen3.8 | 6 | ~5 h | GPU 2 |
+| 3 | exp 4 IQ3_S reviewer | KT + IQ3_S server on GPU 1 | 3 | ~12 h | KT + GPU 1 |
+| 3 | `q8tdd` (exp 5) | Qwen3.8 | 6 | ~21 h | GPU 2 |
+| 4 | exp 6 Qwen3.8 Q6_K + IQ3_S, pad 0 / 20k / 40k, joined | Qwen3.8 | 12 | ~14 h | GPU 2 + GPU 1 |
+| 4 | exp 6 DeepSeek KT FP8, pad 20k / 40k, joined | KT | 4 | ~20 h | KT |
+| 5 | exp 7 DeepSeek writer at T 0.6 (DS + Qwen3.8 review + gate) | KT + Qwen3.8 | 3 | ~12 h | KT |
+| 5 | exp 8 given tests (after the task split) | KT + Qwen3.8 | 4 | ~24 h | KT |
+| 6 | timing runs, 3 finalists | KT alone | 3 | ~12 h | KT |
+| — | exp 6 DeepSeek llama.cpp Q2 | Q2 server, KT stopped | 3 | ~18 h + swap | KT host |
+| — | exp 9 OpenCode | after diagnosis | 2 | ~10-16 h | KT |
+
+KT-bound total after the first two lanes: ~106 h without the dashed rows, ~140 h with them; the Qwen-only lanes
+run beside KT. To stay near 5 days of GPU time, drop first: exp 6 on llama.cpp Q2 (a retired build, 18 h plus a server
+swap), then the second DeepSeek temperature point, then exp 9 until its diagnosis says the loop works.
+
+## Harness changes (opt-in, the default protocol is unchanged)
+
+burnish eval/coding/run_coding_eval.py:
+- `--review-placebo`: the fixed placebo text replaces the reviewer's verdict (no reviewer call).
+- `--review-when test-fail`: no review before the tests; after a failed attempt the reviewer sees code and test output.
+- `--replay-first RESULT_JSON`: attempt 1 is taken from a stored solo run (re-tested on the current tests).
+- `--context-pad TOKENS --pad-dir DIR`: unrelated text in front of the task; `prompt_tokens` recorded per attempt.
+- `--think-retry`: thinking on for the first writer call of attempts 2+ (both template keys).
+- `--meta KEY=VALUE`; every run records `meta` with the start time, the servers' model path / build / quantization /
+  KV dtype as the server reports them, and each resume.
+- Resume: results/<label>.partial.json after each task; a rerun with the same label and args resumes, other args are
+  refused.
+
+stack/scripts/eval_pair.py: `--driver-system-extra`, `--nav-tests-keep run`, `--meta` and the same `meta` record.
+stack/scripts/config-study-queue.sh: the lanes above; skips finished runs, resumes partial ones, starts telemetry.sh
+if it is not running. Results: burnish results/ (solo/review) and LLM_ROOT/results/config-study/ (pairs, queue
+logs); copied to [results/config-study/](../results/config-study/) when the study ends.
+
+Checked without a model: each flag against a local stub server (placebo text in the revision turn, ~2k-token padding,
+thinking keys only on attempt 2, replay re-tests attempt 1 and reviews only after the failure, a crashed run resumes
+and records it, other args refused, broken navigator tests dropped with the reason recorded). Not yet run against the
+real servers.
+
+## Claims this work changes
+
+| where | old | new |
+|---|---|---|
+| ff-study.md finding 7 | Qwen3.8 off moved 13 → 16 → 13 pass@2 | 15 → 16 → 13 (the Step 2 table was right) |
+| proposal / winners "vs DeepSeek alone" | the headline gain mixes practice with engine and quantization on both task sets | only on the 29 tasks; the joined solo runs were already KT FP8, no FF |
+
+More rows follow the runs (every "vs DeepSeek alone" cell, and the tier table).
+
+## Still running
+
+Nothing yet. To start the two approved lanes (from the repo root, in the container that reaches :8080 and :8086):
+
+    setsid nohup stack/scripts/config-study-queue.sh solo >/dev/null 2>&1 &
+    setsid nohup stack/scripts/config-study-queue.sh placebo >/dev/null 2>&1 &
+
+Logs: llm/results/config-study/queue-solo.log, queue-placebo.log.
