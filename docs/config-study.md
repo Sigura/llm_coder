@@ -160,6 +160,13 @@ Decision rule:
 - KT solo vs llama.cpp Q2 solo: reported as what the 2-bit build costs a writer, with its paired interval (2 Q2 seeds
   with per-task data, 3 KT seeds).
 
+Result (Dec 6, 05:03; seeds 1-3 pass@2 21, 23, 23, pass@1 19, 16, 15, quality 0.920, pass^3 17): below the
+expectation. Q2 vs KT solo net +0.7 [-3.0, +4.3], so the 2-bit build costs nothing measurable. First rule applies:
+DS + Qwen3.8 review net +4.7 [+2.0, +7.3] * (was +4.0 against Q2), DS + DeepSeek review +4.0 [+1.0, +7.3] *, and
+both DS pairs and the Qwen3.8 tests-first pair now exclude 0. The second look's gain grew instead of shrinking; the
+headline stands, restated against the KT row in [pair-eval-winners.md](pair-eval-winners.md). Full table:
+`llm/results/config-study/vs-solo-ds-kt.txt`.
+
 ## Experiments: expectations and decision rules (written Dec 1, before the runs)
 
 Thresholds use the noise measured so far: quality moves 0.02-0.04 between seeds on the 29 tasks, pass@2 by up to 3;
