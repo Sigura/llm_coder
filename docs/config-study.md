@@ -1,9 +1,9 @@
 # Config study: closing the gaps before naming the best configuration (Dec 1 -)
 
 Files: [pair-eval-winners.md](pair-eval-winners.md) (winners), [ff-study.md](ff-study.md) (fast feedback), this file.
-State 2026-12-01 19:00: stored-results analyses done; harness flags in place; no GPU run started yet. The confound
-run (`solo`) and experiment 1 (`placebo`) are ready to start; everything after them waits for the owner's go
-("Proposed queue").
+State 2026-12-06 09:15: `solo` done (confound C and experiment 2 answered); `placebo` seeds 1-2 of 3 done, seed 3
+and the 4 joined runs running (to ~Mon Dec 7 evening); `v1` seeds 1-2 of 3 done, seed 3 ending ~09:30. Everything
+else waits for the owner's go ("Proposed queue"). Handoff: "Still running / handoff" at the end.
 
 ## Summary
 
@@ -34,10 +34,10 @@ run (`solo`) and experiment 1 (`placebo`) are ready to start; everything after t
 
 | # | question | state | expectation (written Dec 1, before the runs) | outcome |
 |---|---|---|---|---|
-| C | Does the second look still clear zero against DeepSeek alone on KT FP8? | ready (`solo`) | KT solo pass@2 24-26 (FP8 > Q2 by 0-1.5 tasks); DS + Qwen3.8 review net +2 to +3 with the lower end near 0 | — |
-| 1 | Reviewer's text or only the second look? | ready (`placebo`) | placebo between solo and review: about half the review's gain | — |
-| 2 | Review vs a third try at equal time | in `solo` | pass@3 of solo 25.5-27 at about 1.1x solo time; level with review within noise | — |
-| 3 | Review only after failed tests (V1) | needs go (`v1`) | +0.5 to +1.5 over plain solo retries on the same first attempts | — |
+| C | Does the second look still clear zero against DeepSeek alone on KT FP8? | done | KT solo pass@2 24-26 (FP8 > Q2 by 0-1.5 tasks); DS + Qwen3.8 review net +2 to +3 with the lower end near 0 | **yes, and wider**: KT solo 22.3 / 0.920 (Q2 not worse: +0.7 [-3.0, +4.3]); review +4.7 [+2.0, +7.3] * |
+| 1 | Reviewer's text or only the second look? | 2 of 3 seeds | placebo between solo and review: about half the review's gain | interim: ~80% of the gain; +3.7 [+0.2, +7.3] * vs solo, -1.0 [-2.8, +0.7] vs review, quality -0.021 * |
+| 2 | Review vs a third try at equal time | done | pass@3 of solo 25.5-27 at about 1.1x solo time; level with review within noise | pass@3 25.7 vs review 27.0: -1.3 [-3.0, +0.3], 10.6 vs 9.5 min per solved task; review stays |
+| 3 | Review only after failed tests (V1) | 2 of 3 seeds | +0.5 to +1.5 over plain solo retries on the same first attempts | interim: +1, +2 (gains 3, 4; losses 2, 2); fixes not yet named |
 | 4 | IQ3_S as the reviewer | needs go | within noise of Q6_K as reviewer | — |
 | 5 | Best setup without DeepSeek | needs go (`q8tdd`) | tests first + gate + rules2: pass@2 22-24, pass@1 18-20 | — |
 | 6 | Long context (20k / 40k padding) | needs go | DS KT FP8 loses 0-1 of 12; Qwen3.8 Q6_K 1-2; IQ3_S 2-3 | — |
@@ -189,12 +189,24 @@ compile seeds where the gate never fired) and the KT solo row.
 - Placebo below KT solo: forced rewrites hurt; report which passing first drafts it broke.
 - In between: "partly the second look"; no change to the default.
 
+Interim result (seeds 1-2, Dec 6): pass@2 25 and 27 (mean 26.0), pass@1 20 and 20, quality 0.968 / 0.966. Against
+KT solo +3.7 [+0.2, +7.3] *; against DS + Qwen3.8 review -1.0 [-2.8, +0.7] tasks and quality -0.6 [-1.4, -0.1] *
+(0.967 vs 0.988). Within 1 task of the review but 0.02 quality below it, so the "in between" rule applies for now:
+mostly the second look itself (~80% of the review's +4.7), the reviewer's text adds ~1 task and ~0.02 quality. Not yet
+checked: passing first drafts that the forced rewrite broke. Time: 18.1 min per solved task, which isn't comparable
+because the lane shared KT with two others. Final call after seed 3 (the joined runs are a separate check).
+
 ### 2. A third try vs a review (in `solo`)
 
 From the confound run: pass@3 and the time of attempts 1-3, against DS + Qwen3.8 review's pass@2 and time.
 - Expectation: pass@3 25.5-27 at about 1.1x the solo time, level with the review within noise and cheaper.
 - Rule: pass@3 >= review's pass@2 - 1 at lower min per solved task: "retry on test failure" is the stronger baseline
   and the review must beat it at equal time to stay; otherwise the review stays.
+
+Result (Dec 6): solo pass@3 25 / 26 / 26 (25.7), against DS + Qwen3.8 review's pass@2 27.0: paired -1.3 [-3.0, +0.3]
+tasks. Time of attempts 1-3: 10.6 min per solved task vs the review's 9.5 (both on a shared KT, so noisy). 25.7 is
+below the 26.0 bar and costs no less: **the review stays**. pass@3 lands inside the expected 25.5-27, but the third
+try doesn't save time.
 
 ### 3. Review only after failed tests, V1 (`v1`, replay)
 
@@ -204,6 +216,13 @@ solo seed's own attempt 2 on the same first attempts.
 - Expectation: +0.5 to +1.5 tasks over the plain retry, at ~1 min of review per failing task.
 - Rule: >= +1 with named fixes, summed over 3 seeds: V1 becomes the cheap option (review only when tests exist and
   fail); < +1: dropped, the retry message alone is enough.
+
+Interim (seeds 1-2, Dec 6): pass@2 22 vs the solo seed's 21 (gained py_e_duration, py_e_logstats, sh_retry; lost
+py_fix_merge_intervals, sh_env_export) and 25 vs 23 (gained py_semver_range, sh_csv_col, sh_retry, sh_rotate; lost
+py_e_duration, py_e_flatten): +3 summed over 2 seeds. Attempt-2 time was 44 vs 39 min and 122 vs 101 min. The losses
+show how noisy the retry itself is at temperature 1.0: same first attempt, different second attempt. Before a verdict:
+seed 3, then name the fixes. Each gained task's `review_after_tests` (stored on attempt 1) has to name the defect that
+attempt 2 fixed.
 
 ### 4. IQ3_S as the reviewer
 
@@ -326,13 +345,38 @@ real servers.
 | ff-study.md finding 7 | Qwen3.8 off moved 13 → 16 → 13 pass@2 | 15 → 16 → 13 (the Step 2 table was right) |
 | proposal / winners "vs DeepSeek alone" | the headline gain mixes practice with engine and quantization on both task sets | only on the 29 tasks; the joined solo runs were already KT FP8, no FF |
 
-More rows follow the runs (every "vs DeepSeek alone" cell, and the tier table).
+| winners "vs DeepSeek alone" (all rows) | against llama.cpp Q2 solo, seeds 2-3 | against KT FP8 solo, seeds 1-3; DS + Qwen3.8 review +4.0 [+1.3, +7.0] → +4.7 [+2.0, +7.3]; 5 DeepSeek-writer setups now exclude 0 (commit 17edebe) |
+| proposal: KT FP8 solo beats the 2-bit build by 0-1.5 tasks | expected | not seen: Q2 vs KT solo +0.7 [-3.0, +4.3] |
+| "a second look" = the reviewer's findings | implied | interim (placebo 2 seeds): ~80% of the gain is the second pass itself |
 
-## Still running
+More rows follow the runs (the tier table).
 
-Nothing yet. To start the two approved lanes (from the repo root, in the container that reaches :8080 and :8086):
+## Still running / handoff
 
-    setsid nohup stack/scripts/config-study-queue.sh solo >/dev/null 2>&1 &
-    setsid nohup stack/scripts/config-study-queue.sh placebo >/dev/null 2>&1 &
+State 2026-12-06 09:15. Branch `claude/config-study`, PR #19 (body has "Results so far"). Worktree:
+`llm/worktrees/config-study`. The container has no push credentials: push with the devbox-gh bridge's `push` tool
+(detach the worktree first, since the bridge doesn't see a branch checked out in a worktree:
+`git checkout --detach; push; git checkout claude/config-study`). Edit the PR body with its `update_pr` tool.
 
-Logs: llm/results/config-study/queue-solo.log, queue-placebo.log.
+Running on the host, started by `config-study-overnight.sh v1` (Dec 5 15:25; it was started twice 25 s apart, but
+only one queue runs):
+- `placebo`: s3 (started ~07:10), then joined-s1, joined2-s1, joined-s2, joined2-s2. About 8 h per run on a shared KT,
+  so it ends around Mon Dec 7 evening. The owner may drop the joined runs.
+- `v1`: s3, ending around 09:30. After it the launcher runs no more lanes (only `v1` was given).
+
+Logs: `llm/results/config-study/overnight.log`, `queue-<lane>.log` (one line per task, a summary and `wrote <file>`
+per run). Results: `~/burnish/eval/coding/results/*-kt-{solo-a3,placebo,replay-v1}-s*.json`.
+
+Next steps:
+1. When `v1` s3 is done: `config_study.py runs | grep v1`, the paired gains and losses against the solo seed, name
+   the fixes from `review_after_tests`, apply the experiment 3 rule, then fill in At a glance row 3 and this file.
+2. When `placebo` s3 is done: `config_study.py vs-solo 'ds-kt|solo|off'` (rplacebo row) plus a paired comparison
+   with `ds-kt|rq8|off`. Apply the experiment 1 rule, and count the passing first drafts the placebo rewrite broke
+   (attempt 1 `review` = placebo text, `passed` false after a revision). Update At a glance row 1, the winners'
+   placebo bullet and the PR body.
+3. Joined placebo runs: compare with the joined DS + review and solo rows (`config_study.py runs`, set joined).
+4. Owner's go needed for the rest of the queue (`thinkretry`, `q8temp`, IQ3_S reviewer, `q8tdd`, long context,
+   sampling, given tests). Start with `config-study-queue.sh <lane>` on the host, or the overnight launcher with
+   lanes after solo.
+5. Telegram progress reports (every 30 min, devbox bot, `llm_coder` topic) come from a Copilot session script.
+   They stop when that session ends.

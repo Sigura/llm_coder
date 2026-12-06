@@ -144,6 +144,8 @@ with integration tests (18-71 hidden tests). Details: [pair-eval-report.md](pair
   gives +3.7 [+0.2, +7.3] * (25, 27; quality 0.967). Most of the review's gain over solo comes from the second
   pass itself, not from what the reviewer finds; the real review's edge over placebo is ~1 task (27.0 vs 26.0,
   quality 0.988 vs 0.967). Final call after placebo seed 3 and the joined runs.
+- A third try instead of a review (config study, experiment 2): KT solo pass@3 is 25.7 against the review's pass@2
+  27.0, paired -1.3 [-3.0, +0.3], at 10.6 vs 9.5 min per solved task. A third try isn't a cheaper substitute.
 - Why review stays the default: best on the 29-task set over 3 seeds (the only setup whose gain over solo is
   significant), level with the pair on joined tasks, and its reviewer runs on Qwen3.8's GPU instead of a second KT call.
 - Settled by the 2-seed pool (Nov 30): on joined tasks pair vs review does not separate (6.5 vs 5.5-7.0 of 12, inside
