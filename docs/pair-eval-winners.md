@@ -2,7 +2,7 @@
 
 Files: [pair-eval-winners.md](pair-eval-winners.md) (winners + headline, short), [pair-eval-report.md](pair-eval-report.md) (setup, generated tables, literature, gaps), [pair-eval-findings.md](pair-eval-findings.md) (per-run findings), [pair-eval-literature.md](pair-eval-literature.md) (literature against our findings), [ff-study.md](ff-study.md) (fast feedback: compile gate, smoke runs, writer rules).
 
-## Winners (hand-written, refreshed on each finished seed; state 2026-11-25 16:40)
+## Winners (hand-written, refreshed on each finished seed; state 2026-12-06 08:30)
 
 Sort key: quality, ties by pass@1. The old score (0.3 pass@1 + 0.7 pass@2) / 29 is kept in the last column; it was
 replaced (user, Nov 26) because pass@2 sits at 25–29 of 29 for every DeepSeek setup, so seed noise (2–4 tasks) was
@@ -15,13 +15,15 @@ larger than the gaps it ranked, and it ignored cost.
 - min per solved task = eval wall time of all complete seeds / tasks solved (pass@2). DeepSeek runs shared KT's two
   slots with another run most of the time, so their times are pessimistic and noisy.
 - vs DeepSeek alone = paired per task: each task's solve rate (share of seeds solved by pass@2) against DeepSeek
-  alone's (seeds 2 and 3, 23 each: the pieced-together seed 1 has no per-task data), summed separately over the tasks
-  it solves more often (+) and less often (−). +5.0 / −1.0 = five tasks' worth gained, one lost.
+  alone on KT FP8 (config study `solo`, Dec 5-6, seeds 1-3: 21, 23, 23, no FF, same sampling as the DeepSeek review
+  runs; `config_study.py vs-solo 'ds-kt|solo|off'`), summed separately over the tasks it solves more often (+) and
+  less often (−). +5.0 / −1.0 = five tasks' worth gained, one lost. Until Dec 6 the reference was DeepSeek alone on
+  llama.cpp Q2 (seeds 2 and 3); the KT row removes the engine/quant confound from every DeepSeek-writer gain.
 - net [95% CI], quality vs best: paired bootstrap over the 29 tasks (10,000 resamples, seeds averaged per task first),
-  in tasks: net = solved tasks gained minus lost against DeepSeek alone, quality vs best = hidden-test share summed
-  over tasks against the top setup. * = the interval excludes 0, i.e. a real difference at 95%. DeepSeek alone
-  has per-task data only for seeds 2 and 3 (23 each, the pieced-together 28 has none), so gains over it are on
-  the generous side.
+  in tasks: net = solved tasks gained minus lost against DeepSeek alone (KT), quality vs best = hidden-test share
+  summed over tasks against the top setup. * = the interval excludes 0, i.e. a real difference at 95%. The KT solo
+  runs make 3 attempts; only attempts 1-2 count (pass@2), so they compare with the 2-attempt runs. Its min per
+  solved task includes the third attempt.
 - Rescored (Nov 26): all numbers use the hidden tests with the 4 checks added after the audit (each stored solution
   re-run; a task that now fails at attempt 1 stays failed, as the run never made attempt 2). The pre-audit table is in
   git history (commit 6efa5f1).
@@ -32,27 +34,28 @@ larger than the gaps it ranked, and it ignored cost.
 
 | # | setup | practice | writer | quality | pass@2 | n | pass@1 | min per solved task | vs DeepSeek alone: tasks + / −; net [95% CI] | pass^3 | quality vs best, tasks [95% CI] | writer tg | init | hardware | old score |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | DeepSeek + Qwen3.8 review | solo + reviewer | DeepSeek KT | 0.988 | 27.0 (29, 26, 26) | 3 | 19.7 | 9.5 | +4.3 / −0.3; net +4.0 [+1.3, +7.0] * | 23 | best | 18–20 | 8.3 min | + 1× 4090 | 0.86 |
-| 2 | DeepSeek + DeepSeek review | solo + reviewer | DeepSeek KT | 0.973 | 26.3 (27, 27, 25) | 3 | 21.0 | 10.1 | +4.5 / −1.2; net +3.3 [-0.0, +6.8] | 23 | -0.4 [-1.2, +0.2] | 18–20 | 8.3 min | 1× 4090 + ~330 GB RAM | 0.85 |
-| 3 | nav DS + driver DS | pair | DeepSeek KT | 0.971 | 25.7 (26, 26, 25) | 3 | 19.7 | 10.1 | +4.7 / −2.0; net +2.7 [-1.2, +6.5] | 21 | -0.5 [-1.1, -0.0] * | 18–20 | 8.3 min | 1× 4090 + ~330 GB RAM | 0.82 |
-| 4 | nav Qwen3.8 + driver DS | pair | DeepSeek KT | 0.968 | 26.0 (25, 28, 25) | 3 | 19.7 | 9.8 | +4.7 / −1.7; net +3.0 [-0.3, +6.5] | 22 | -0.6 [-1.3, -0.0] * | 18–20 | 8.3 min | + 1× 4090 | 0.83 |
-| 5 | nav Qwen3.8 + driver DS (tdd) | pair, tests first | DeepSeek KT | 0.966 | 26.0 (24, 28, 26) | 3 | 21.3 | 18.6 | +4.5 / −1.5; net +3.0 [-0.3, +6.7] | 22 | -0.7 [-1.6, +0.1] | 18–20 | 8.3 min | + 1× 4090 | 0.85 |
-| 6 | nav DS + driver DS (tdd) | pair, tests first | DeepSeek KT | 0.965 | 24.0 (23, 24, 25) | 3 | 21.3 | 22.3 | +4.5 / −3.5; net +1.0 [-3.2, +5.2] | 18 | -0.7 [-1.3, -0.1] * | 18–20 | 8.3 min | 1× 4090 + RAM | 0.80 |
-| 7 | nav DS + driver DS (keep-unrevised) | pair, keep the pre-review file | DeepSeek KT | 0.965 | 25.3 (25, 26, 25) | 3 | 18.7 | 12.7 | +4.5 / −2.2; net +2.3 [-1.5, +6.2] | 22 | -0.7 [-1.5, -0.1] * | 18–20 | 8.3 min | 1× 4090 + ~330 GB RAM | 0.80 |
-| 8 | nav Qwen3.8 + driver Qwen3.8 (tdd) | pair, tests first | Qwen3.8 | 0.940 | 21.7 (21, 19, 25) | 3 | 17.0 | 9.8 | +3.3 / −4.7; net -1.3 [-5.5, +3.0] | 15 | -1.4 [-2.3, -0.6] * | 31–35 | 53 s | 1× 4090 | 0.70 |
-| 9 | DeepSeek alone | solo | DeepSeek | 0.938 | 24.7 (28, 23, 23) | 3 | 19.0 | 6.6 | ref | — | -1.5 [-3.4, -0.1] * | 14.1–14.5 (llama.cpp) | ~5 min + warm-up | 2 GPUs + RAM | 0.79 |
-| 10 | nav Qwen3.6 MTP + driver DS | pair | DeepSeek KT | 0.930 | 23.0 (26, 21, 22) | 3 | 18.0 | 9.3 | +2.5 / −2.5; net -0.0 [-2.7, +2.8] | 16 | -1.7 [-3.1, -0.6] * | 18–20 | 8.3 min | + 1× 4090 | 0.74 |
-| 11 | Qwen3.8 + DeepSeek review | solo + reviewer | Qwen3.8 | 0.902 | 20.3 (21, 21, 19) | 3 | 12.3 | 7.9 | +3.3 / −6.0; net -2.7 [-7.2, +1.8] | 14 | -2.5 [-4.0, -1.2] * | 31–35 | 53 s (+ DS) | 3 GPUs + RAM | 0.62 |
-| 12 | nav DS (KT) + driver Qwen3.8 | pair | Qwen3.8 | 0.897 | 21.0 (20, 22, 21) | 3 | 13.0 | 8.0 | +2.5 / −4.5; net -2.0 [-5.3, +1.7] | 12 | -2.7 [-3.9, -1.5] * | 31–35 | 8.3 min | 2× 4090 + RAM | 0.64 |
-| 13 | nav DS (KT) + driver Qwen3.8 (tdd) | pair, tests first | Qwen3.8 | 0.890 | 21.0 (19, 21, 23) | 3 | 17.7 | 13.3 | +2.8 / −4.8; net -2.0 [-6.5, +2.5] | 15 | -2.8 [-4.6, -1.3] * | 31–35 | 8.3 min | 2× 4090 + RAM | 0.69 |
-| 14 | nav Qwen3.8 + driver Qwen3.8 | pair | Qwen3.8 | 0.843 | 18.3 (16, 21, 18) | 3 | 11.7 | 5.7 | +2.8 / −7.5; net -4.7 [-9.0, +0.2] | 10 | -4.2 [-6.0, -2.6] * | 31–35 | 53 s | 1× 4090 | 0.56 |
-| 15 | Qwen3.8 + Qwen3.6 MTP review | solo + reviewer | Qwen3.8 | 0.831 | 16.7 (19, 19, 12) | 3 | 10.3 | 4.9 | +1.8 / −8.2; net -6.3 [-10.2, -2.3] * | 7 | -4.6 [-6.2, -3.0] * | 31–35 | 53 s | 2× 4090 | 0.51 |
-| 16 | Qwen3.8 alone | solo | Qwen3.8 | 0.825 | 15.7 (17, 16, 14) | 3 | 9.0 | 2.7 | +1.5 / −8.8; net -7.3 [-11.3, -3.2] * | 7 | -4.7 [-6.8, -2.9] * | 31–35 | 53 s | 1× 4090 | 0.47 |
-| 17 | Qwen3.6 MTP + DeepSeek review | solo + reviewer | Qwen3.6 MTP | 0.812 | 16 | 1 | 10 | 9.9 | +1.5 / −8.5; net -7.0 [-12.0, -2.0] * | — | -5.1 [-8.2, -2.4] * | 205–215 | 8.3 min | 2× 4090 + RAM | 0.49 |
-| 18 | nav Qwen3.6 MTP + driver Qwen3.8 | pair | Qwen3.8 | 0.803 | 14.0 (16, 16, 10) | 3 | 10.3 | 4.9 | +0.8 / −9.8; net -9.0 [-12.5, -5.3] * | 7 | -5.4 [-7.5, -3.4] * | 31–35 | 53 s | 2× 4090 | 0.44 |
-| 19 | Qwen3.6 MTP + Qwen3.8 review | solo + reviewer | Qwen3.6 MTP | 0.783 | 14.0 (14, 13, 15) | 3 | 9.7 | 3.0 | +0.5 / −9.5; net -9.0 [-13.0, -5.2] * | 8 | -6.0 [-8.1, -3.9] * | 205–215 | 53 s | 2× 4090 | 0.44 |
-| 20 | nav DS + driver Qwen3.6 MTP | pair | Qwen3.6 MTP | 0.757 | 14 | 1 | 7 | 7.1 | +2.5 / −11.5; net -9.0 [-15.0, -3.0] * | — | -6.7 [-10.5, -3.5] * | 205–215 | 8.3 min | 2× 4090 + RAM | 0.41 |
-| 21 | Qwen3.6 MTP alone | solo | Qwen3.6 MTP | 0.690 | 9.3 (11, 8, 9) | 3 | 6.7 | 1.5 | +0.7 / −14.3; net -13.7 [-17.3, -9.5] * | 3 | -8.6 [-11.0, -6.3] * | 205–215 | 38 s | 1× 4090 | 0.29 |
+| 1 | DeepSeek + Qwen3.8 review | solo + reviewer | DeepSeek KT | 0.988 | 27.0 (29, 26, 26) | 3 | 19.7 | 9.5 | +5.0 / −0.3; net +4.7 [+2.0, +7.3] * | 23 | best | 18–20 | 8.3 min | + 1× 4090 | 0.86 |
+| 2 | DeepSeek + DeepSeek review | solo + reviewer | DeepSeek KT | 0.973 | 26.3 (27, 27, 25) | 3 | 21.0 | 10.1 | +5.0 / −1.0; net +4.0 [+1.0, +7.3] * | 23 | -0.4 [-1.2, +0.2] | 18–20 | 8.3 min | 1× 4090 + ~330 GB RAM | 0.85 |
+| 3 | nav DS + driver DS | pair | DeepSeek KT | 0.971 | 25.7 (26, 26, 25) | 3 | 19.7 | 10.1 | +4.0 / −0.7; net +3.3 [+0.3, +6.7] * | 21 | -0.5 [-1.1, -0.0] * | 18–20 | 8.3 min | 1× 4090 + ~330 GB RAM | 0.82 |
+| 4 | nav Qwen3.8 + driver DS | pair | DeepSeek KT | 0.968 | 26.0 (25, 28, 25) | 3 | 19.7 | 9.8 | +5.0 / −1.3; net +3.7 [+0.3, +7.0] * | 22 | -0.6 [-1.3, -0.0] * | 18–20 | 8.3 min | + 1× 4090 | 0.83 |
+| 5 | nav Qwen3.8 + driver DS (tdd) | pair, tests first | DeepSeek KT | 0.966 | 26.0 (24, 28, 26) | 3 | 21.3 | 18.6 | +5.3 / −1.7; net +3.7 [+0.0, +7.3] * | 22 | -0.7 [-1.6, +0.1] | 18–20 | 8.3 min | + 1× 4090 | 0.85 |
+| 6 | nav DS + driver DS (tdd) | pair, tests first | DeepSeek KT | 0.965 | 24.0 (23, 24, 25) | 3 | 21.3 | 22.3 | +4.3 / −2.7; net +1.7 [-2.0, +5.7] | 18 | -0.7 [-1.3, -0.1] * | 18–20 | 8.3 min | 1× 4090 + RAM | 0.80 |
+| 7 | nav DS + driver DS (keep-unrevised) | pair, keep the pre-review file | DeepSeek KT | 0.965 | 25.3 (25, 26, 25) | 3 | 18.7 | 12.7 | +4.3 / −1.3; net +3.0 [-0.3, +6.7] | 22 | -0.7 [-1.5, -0.1] * | 18–20 | 8.3 min | 1× 4090 + ~330 GB RAM | 0.80 |
+| 8 | nav Qwen3.8 + driver Qwen3.8 (tdd) | pair, tests first | Qwen3.8 | 0.940 | 21.7 (21, 19, 25) | 3 | 17.0 | 9.8 | +3.3 / −4.0; net -0.7 [-4.7, +3.3] | 15 | -1.4 [-2.3, -0.6] * | 31–35 | 53 s | 1× 4090 | 0.70 |
+| 9 | DeepSeek alone | solo | DeepSeek | 0.938 | 24.7 (28, 23, 23) | 3 | 19.0 | 6.6 | +3.7 / −3.0; net +0.7 [-3.0, +4.3] (seeds 2-3) | — | -1.5 [-3.4, -0.1] * | 14.1–14.5 (llama.cpp) | ~5 min + warm-up | 2 GPUs + RAM | 0.79 |
+| 10 | nav Qwen3.6 MTP + driver DS | pair | DeepSeek KT | 0.930 | 23.0 (26, 21, 22) | 3 | 18.0 | 9.3 | +3.0 / −2.3; net +0.7 [-2.3, +3.7] | 16 | -1.7 [-3.1, -0.6] * | 18–20 | 8.3 min | + 1× 4090 | 0.74 |
+| 11 | DeepSeek alone (KT FP8) | solo | DeepSeek KT | 0.920 | 22.3 (21, 23, 23) | 3 | 16.7 | 12.1 (3 attempts) | ref | 17 | -2.0 [-3.8, -0.7] * | 18–20 | 8.3 min | 1× 4090 + ~330 GB RAM | — |
+| 12 | Qwen3.8 + DeepSeek review | solo + reviewer | Qwen3.8 | 0.902 | 20.3 (21, 21, 19) | 3 | 12.3 | 7.9 | +2.7 / −5.0; net -2.3 [-7.0, +1.8] | 14 | -2.5 [-4.0, -1.2] * | 31–35 | 53 s (+ DS) | 3 GPUs + RAM | 0.62 |
+| 13 | nav DS (KT) + driver Qwen3.8 | pair | Qwen3.8 | 0.897 | 21.0 (20, 22, 21) | 3 | 13.0 | 8.0 | +3.0 / −4.3; net -1.3 [-5.3, +2.7] | 12 | -2.7 [-3.9, -1.5] * | 31–35 | 8.3 min | 2× 4090 + RAM | 0.64 |
+| 14 | nav DS (KT) + driver Qwen3.8 (tdd) | pair, tests first | Qwen3.8 | 0.890 | 21.0 (19, 21, 23) | 3 | 17.7 | 13.3 | +2.3 / −3.7; net -1.3 [-5.3, +2.7] | 15 | -2.8 [-4.6, -1.3] * | 31–35 | 8.3 min | 2× 4090 + RAM | 0.69 |
+| 15 | nav Qwen3.8 + driver Qwen3.8 | pair | Qwen3.8 | 0.843 | 18.3 (16, 21, 18) | 3 | 11.7 | 5.7 | +3.3 / −7.3; net -4.0 [-9.0, +1.0] | 10 | -4.2 [-6.0, -2.6] * | 31–35 | 53 s | 1× 4090 | 0.56 |
+| 16 | Qwen3.8 + Qwen3.6 MTP review | solo + reviewer | Qwen3.8 | 0.831 | 16.7 (19, 19, 12) | 3 | 10.3 | 4.9 | +2.0 / −7.7; net -5.7 [-9.7, -1.7] * | 7 | -4.6 [-6.2, -3.0] * | 31–35 | 53 s | 2× 4090 | 0.51 |
+| 17 | Qwen3.8 alone | solo | Qwen3.8 | 0.825 | 15.7 (17, 16, 14) | 3 | 9.0 | 2.7 | +0.8 / −8.0; net -7.2 [-10.8, -3.7] * (6 runs) | 7 | -4.7 [-6.8, -2.9] * | 31–35 | 53 s | 1× 4090 | 0.47 |
+| 18 | Qwen3.6 MTP + DeepSeek review | solo + reviewer | Qwen3.6 MTP | 0.812 | 16 | 1 | 10 | 9.9 | +2.7 / −9.0; net -6.3 [-12.0, -1.0] * | — | -5.1 [-8.2, -2.4] * | 205–215 | 8.3 min | 2× 4090 + RAM | 0.49 |
+| 19 | nav Qwen3.6 MTP + driver Qwen3.8 | pair | Qwen3.8 | 0.803 | 14.0 (16, 16, 10) | 3 | 10.3 | 4.9 | +0.3 / −8.7; net -8.3 [-12.0, -5.0] * | 7 | -5.4 [-7.5, -3.4] * | 31–35 | 53 s | 2× 4090 | 0.44 |
+| 20 | Qwen3.6 MTP + Qwen3.8 review | solo + reviewer | Qwen3.6 MTP | 0.783 | 14.0 (14, 13, 15) | 3 | 9.7 | 3.0 | +2.0 / −10.3; net -8.3 [-13.0, -3.3] * | 8 | -6.0 [-8.1, -3.9] * | 205–215 | 53 s | 2× 4090 | 0.44 |
+| 21 | nav DS + driver Qwen3.6 MTP | pair | Qwen3.6 MTP | 0.757 | 14 | 1 | 7 | 7.1 | +3.3 / −11.7; net -8.3 [-14.3, -2.0] * | — | -6.7 [-10.5, -3.5] * | 205–215 | 8.3 min | 2× 4090 + RAM | 0.41 |
+| 22 | Qwen3.6 MTP alone | solo | Qwen3.6 MTP | 0.690 | 9.3 (11, 8, 9) | 3 | 6.7 | 1.5 | +0.7 / −14.3; net -13.7 [-17.3, -9.5] * (old ref: llama.cpp solo; not in the KT recompute) | 3 | -8.6 [-11.0, -6.3] * | 205–215 | 38 s | 1× 4090 | 0.29 |
 
 Practice effect per writer (pass@2; n > 1 marked):
 
@@ -132,6 +135,17 @@ with integration tests (18-71 hidden tests). Details: [pair-eval-report.md](pair
   reversed in seed 2 (4 vs 9). The two DS + Qwen3.8 review compile-gate runs on the joined tasks are effectively two
   more no-FF seeds (the gate fired twice in 24 task runs and decided no task): 7 and 7. Over four runs that setup
   solves 6.25 of 12 (quality 0.947) vs 7.0 for DeepSeek review over two: no "fresh model catches more" effect.
+- Against KT solo (config study, Dec 6; PR #19): DeepSeek alone on KT FP8 scores 22.3 / 0.920, not better than the
+  llama.cpp Q2 build (Q2 vs KT net +0.7 [-3.0, +4.3]): the 2-bit build costs a writer nothing measurable. So the
+  second look's gain does not shrink, it grows: DS + Qwen3.8 review +4.7 [+2.0, +7.3] *, and five DeepSeek-writer
+  setups (review by Qwen3.8 or DeepSeek, both pairs, the Qwen3.8 tests-first pair) now exclude 0. The headline
+  stands, restated against the KT row.
+- Placebo review (config study, seeds 1-2 of 3, joined runs pending): a reviewer step that says nothing specific
+  gives +3.7 [+0.2, +7.3] * (25, 27; quality 0.967). Most of the review's gain over solo comes from the second
+  pass itself, not from what the reviewer finds; the real review's edge over placebo is ~1 task (27.0 vs 26.0,
+  quality 0.988 vs 0.967). Final call after placebo seed 3 and the joined runs.
+- A third try instead of a review (config study, experiment 2): KT solo pass@3 is 25.7 against the review's pass@2
+  27.0, paired -1.3 [-3.0, +0.3], at 10.6 vs 9.5 min per solved task. A third try isn't a cheaper substitute.
 - Why review stays the default: best on the 29-task set over 3 seeds (the only setup whose gain over solo is
   significant), level with the pair on joined tasks, and its reviewer runs on Qwen3.8's GPU instead of a second KT call.
 - Settled by the 2-seed pool (Nov 30): on joined tasks pair vs review does not separate (6.5 vs 5.5-7.0 of 12, inside

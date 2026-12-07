@@ -476,7 +476,7 @@ What may change in the recommendations (written Nov 29; the outcomes above settl
 6. **Python failures are logic errors.** 85% of failing Python attempts run and return wrong answers; py_apply_patch,
    py_expr_eval and py_shell_split fail for Qwen3.8 in every seed and mode. Only tests catch these (tests first gave
    Qwen3.8 +4-5 first-attempt solves in the matrix).
-7. **Seed noise is large.** Qwen3.8 off moved 13 → 16 → 13 pass@2 and 13 → 9 → 5 pass@1 between seeds; single-seed
+7. **Seed noise is large.** Qwen3.8 off moved 15 → 16 → 13 pass@2 and 13 → 9 → 5 pass@1 between seeds; single-seed
    comparisons of 1-3 tasks are not evidence. On the 12 joined tasks one setup moves by up to 4 between seeds
    (DS + DeepSeek review 5 vs 9, no FF).
 8. **A fixed compile error is not yet a pass on DeepSeek.** The gate fired on 2 of 30 joined-task attempts of DS +
