@@ -15,7 +15,7 @@ Models and their serving setup:
 Unless noted, "tg" is decode speed and "pp" is prompt (prefill) speed, both in tok/s. Numbers measured on real coding
 prompts through the server are worth more than llama-bench numbers, because llama-bench feeds random tokens.
 Raw data lives in `LLM_ROOT/results/` (`tg-study-2026-11-13/`, `two-model-2026-11-13/report.md`, `moe-cache-2026-11-19/`, `ubatch-2026-11-19/`,
-`remeasure-2026-11-20/`, `kt-2026-11-20/`, `kt-review-2026-11-21/`).
+`remeasure-2026-11-20/`, `kt-2026-11-20/`, `kt-review-2026-11-21/`, `q2-prefill-2026-12-07/`).
 
 ## 1. Applied after measurement
 
@@ -72,13 +72,15 @@ misses (95%) are computed on the CPU instead.
 | `moe-cache-tune.py` predictions (19–20 tok/s at share 0.98) | not reproduced | its time model fitted a negative constant on this host; measured directly instead |
 | MoE cache for two concurrent sessions | +0–4% | hit rate drops to 62% because two streams use more distinct experts |
 | 4 GPUs for DeepSeek | 8.2 vs 11.2–12.2 on 2 | the 4-GPU config (64 threads, busy-wait, `--n-cpu-moe`) lost to 2 GPUs with `-ot` placement; the cause per factor was not separated. 2 GPUs also leave 2,3 for the Qwen models |
+| 3 / 4 GPUs for UD-Q2_K_XL prefill, `-ub 4096`, MoE cache on every GPU (Dec 7) | 8k / 44.5k: 3 GPUs pp 24 / 92, tg 9.9 / 13.2; 4 GPUs pp 92 / 129, tg 13.1 / 14.1; 2 GPUs in the same run pp 37 / 40, tg 11.0 / 8.7 | even 4 GPUs stay 2.9–3.4× behind KT on one 4090 (pp 264 / 444). The 2-GPU run was 2.5× slower than on Nov 19 with the same settings and hit rate; not explained |
+| `-ub 8192` on 3 / 4 GPUs with a small last-GPU split (Dec 7) | does not start | the 20–21 GiB compute buffer lands on CUDA1 (3090 Ti) even with the last GPU at split 0.2 |
 
 ## 3. Not usable in this environment (nice to have)
 
 | idea | expected gain | why not here |
 |---|---|---|
 | `mlock` / `--load-mode mmap+mlock` (pin expert pages) | stops page-cache eviction: no NVMe reads during prefill, no 5–8 tok/s drops while other jobs write files | container memlock ulimit 8 MB, no `CAP_IPC_LOCK`; needs devbox flags for the serve container |
-| NUMA policies `numactl --membind/--localalloc`, `--numa isolate/numactl` | node-local experts per thread group | seccomp blocks `set_mempolicy` (no `CAP_SYS_NICE`); only `distribute` works |
+| NUMA policies `numactl --membind/--localalloc/--interleave`, `--numa isolate/numactl` | node-local experts per thread group; `--load-mode none` with pinned memory interleaved over all nodes | seccomp blocks `set_mempolicy` (no `CAP_SYS_NICE`) in the Claude container, jobs and services alike (Dec 7); only `distribute` works |
 | Drop caches between benches | clean, unbiased NUMA placement per run | `05-bootstrap-host.sh --allow-drop-caches` not set up; we evict per file with fadvise instead |
 | DeepSeek fully on GPUs | GPU-speed decode and prefill | 185.9 GiB without Engram vs 4×24 GB of VRAM |
 | MTP with `--parallel > 1` on Qwen3.6 | two sessions on the small model | not supported with MTP yet; we run 1 slot |
@@ -92,6 +94,11 @@ misses (95%) are computed on the CPU instead.
   ubatch from the main thread (op-offload). An OpenCode "ping" is ~14.5k prompt tokens. Real prompts got 62–78 tok/s
   at `-ub 2048` (llama-bench 131–146), 100–130 at `-ub 4096`. The MoE cache does not change prefill; the ubatch size
   is capped by the compute buffer on CUDA1.
+- **KT must start with free RAM on every NUMA node.** Restarted on Dec 7 01:17 right after a bench filled the page
+  cache (0 GB free on all 8 nodes), KT's weights spilled to other nodes (node 0 51 GB of shared memory, the rest ~39):
+  decode 7.5–8.1 tok/s (judge log daily median Dec 3–6: 15–16), prefill 218–247 / 447. Restarted at 07:09 with 396 GB
+  free: pp 264 / 444, tg 14.6 / 14.8 (8k / 44.5k). Check `MemFree` in `/sys/devices/system/node/node*/meminfo` and
+  fadvise-drop other models first. The first request after a load is a warm-up (8k prompt: ~22 min to first token).
 - **Page-cache eviction by other work is the biggest slowdown.** With RAM full of other files' page cache
   (~200 GiB outside `/home/sigura`), the experts were evicted even right after warm-up (61.9% cached 3 s later). One
   OpenCode ping then took 41 min (prefill 5.99 tok/s). Big file jobs (quantize, KLD sweeps) did the same: tg 5.8,
