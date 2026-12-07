@@ -22,6 +22,7 @@ dependencies:
   - cuda-profiler-api
   - cuda-culibos-static
   - cuda-nvrtc-dev
+  - cuda-nvml-dev
   - libcurand-dev
   - libcusparse-dev
   - libcusolver-dev
