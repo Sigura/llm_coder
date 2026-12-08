@@ -88,6 +88,8 @@ llm/engines/alt/kt-wrapper/.venv/bin/python stack/scripts/kt_placement_from_dump
 
 ## Docs
 
+- [docs/tests-overview.md](docs/tests-overview.md): start here: every test in plain words, what we use now
+  and why, and what turned out useless or worse.
 - [stack/README.md](stack/README.md): the serving stack in detail: layout, scripts, adding a model, upgrades and
   rollback, tuning, troubleshooting.
 - [docs/token-speed.md](docs/token-speed.md): what decode and prefill speed each model and engine reaches on this
