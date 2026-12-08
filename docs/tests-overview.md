@@ -33,7 +33,7 @@ A one-seed gap of 1–3 tasks proves nothing. That's why most results below use 
 
 | Role | What runs | Why (best evidence) |
 |---|---|---|
-| main model, port 8080 | DeepSeek V4.1 Flash FP8 on **KT**, GPU 0, 64 CPU threads, **2 requests at once** | 2.6–3.5x faster prompt reading than llama.cpp at the same writing speed (pp 259 / 560 vs 99.9 / 126.2, tg 13.8 vs 14.1–14.5), and the same coding score (pass@2 20 vs 21, one seed) |
+| main model, port 8080 | DeepSeek V4.1 Flash FP8 on **KT**, GPU 0, 64 CPU threads, **2 requests at once**, prompts under 2,048 tokens read on the CPU | 2.6–3.5x faster prompt reading than llama.cpp at the same writing speed (pp 259 / 560 vs 99.9 / 126.2, tg 13.8 vs 14.1–14.5), and the same coding score (pass@2 20 vs 21, one seed) |
 | coder model, port 8086 | Qwen3.8-27B Q6_K, one card | best of six local coders tested (pass@2 15.0 of 25); on GPU 1 since Dec 8 |
 | default coding setup | DeepSeek writes, **Qwen3.8 reviews**, **compile gate** after the revision | highest quality of all setups (0.988–0.989) and pass@2 27.0 of 29 vs 22.3 for DeepSeek alone, net +4.7 [+2.0, +7.3] * |
 | Qwen-only coding (no DeepSeek) | Qwen3.8 + compile gate + writer rules2; tests first with a Qwen3.8 navigator for best score | gate: +2.7 of 29, never loses a task, +4% time |
@@ -57,6 +57,7 @@ A one-seed gap of 1–3 tasks proves nothing. That's why most results below use 
 | 12 | **Qwen3.8-27B as the local coder** | five other local models | pass@1 / pass@2 of 25: Qwen3.8 10.0 / 15.0, GSQ IQ3_S 7.0 / 13.7, Coder-Next IQ3_S 6.3 / 10.0, Qwen3.6 6.0 / 9.3, rco-37g-r2 5.3 / 8.7, Qwen3.6 MTP 6.7 / 8.3 |
 | 13 | **Checks compare against real tests or literal task examples**, never against output a model predicted | model-predicted expected output | a model judging "is my code or my expectation wrong?" was right on 4 of 10 cases in one run and 9 of 17 overall; it let real bugs through |
 | 14 | **The driver (the model that writes the file) decides the score** | weak driver with a strong planner | every pair with DeepSeek writing scores 23–26 of 29. Every pair with Qwen3.6 writing scores worse than Qwen3.8 alone (9–14 vs 15.7) |
+| 15 | **KT reads prompts under 2,048 tokens on the CPU** (`KT_GPU_STREAM_PREFILL=2048`) | wrapper default 512: every prompt of 512+ tokens copies all experts to GPU 0 first | time to the first token, median: 512–1,023 tokens 30 → 8 s, 1,024–1,535 30 → 12.5 s, 1,536–2,047 30 → 18 s; 2,048+ unchanged at ~31 s. About 2/3 of salve's prompts are in the faster range |
 
 ## Useless or worse (don't use)
 
