@@ -56,7 +56,7 @@ without it they can't reach it). The two running now (`devbox serve ls` in `~/ll
 | service | port | model | started with |
 |---|---|---|---|
 | `judge` | 8080 | DeepSeek V4.1 Flash on KT | `bash -lc 'cd ~/llm_coder && stack/scripts/llm-serve.sh deepseek-v4.1-flash-1017-fp8'` |
-| `qwen38` | 8086 | Qwen3.8-27B | `bash -lc 'cd ~/llm_coder && CUDA_VISIBLE_DEVICES=1,2,0 stack/scripts/llm-serve.sh qwen3.8-27b'` |
+| `qwen38` | 8086 | Qwen3.8-27B | `bash -lc 'cd ~/llm_coder && CUDA_VISIBLE_DEVICES=GPU-65981e45-88b8-a28c-de00-90dd2b063c3d stack/scripts/llm-serve.sh qwen3.8-27b'` |
 
 Qwen3.6 MTP (8085) is in the provider file but usually not running; see the override below.
 
