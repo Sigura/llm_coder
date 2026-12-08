@@ -72,15 +72,16 @@ misses (95%) are computed on the CPU instead.
 | `moe-cache-tune.py` predictions (19–20 tok/s at share 0.98) | not reproduced | its time model fitted a negative constant on this host; measured directly instead |
 | MoE cache for two concurrent sessions | +0–4% | hit rate drops to 62% because two streams use more distinct experts |
 | 4 GPUs for DeepSeek | 8.2 vs 11.2–12.2 on 2 | the 4-GPU config (64 threads, busy-wait, `--n-cpu-moe`) lost to 2 GPUs with `-ot` placement; the cause per factor was not separated. 2 GPUs also leave 2,3 for the Qwen models |
-| 3 / 4 GPUs for UD-Q2_K_XL prefill, `-ub 4096`, MoE cache on every GPU (Dec 7) | 8k / 44.5k: 3 GPUs pp 24 / 92, tg 9.9 / 13.2; 4 GPUs pp 92 / 129, tg 13.1 / 14.1; 2 GPUs in the same run pp 37 / 40, tg 11.0 / 8.7 | even 4 GPUs stay 2.9–3.4× behind KT on one 4090 (pp 264 / 444). The 2-GPU run was 2.5× slower than on Nov 19 with the same settings and hit rate; not explained |
+| 3 / 4 running requests on KT FP8, one 4090 (`SGLANG_MAX_RUNNING_REQUESTS`, Dec 7) | the same 8k prompt sent 2 / 3 / 4 times at once, per request: pp 133–137 / 92–137 / 69–137, tg 10.6–10.8 / 4.6–5.3 / 2.8–3.3; all done in ~2.5 / ~4.7 / ~7 min (solo: pp 265, tg 16.2–17.2) | each new prefill stalls the others' decode, so total output falls from ~13 tok/s at 2 to ~11 and ~10; 2 slots kept |
+| 3 / 4 GPUs for UD-Q2_K_XL prefill, `-ub 4096`, MoE cache on every GPU (Dec 7) | 8k / 44.5k: 3 GPUs pp 24 / 92, tg 9.9 / 13.2; 4 GPUs pp 92 / 129, tg 13.1 / 14.1; 2 GPUs in the same run pp 37 / 40, tg 11.0 / 8.7 | even 4 GPUs stay 2.9–3.4× behind KT on one 4090 (pp 264 / 444). The 2-GPU run was 2.5× slower than on Nov 19 with the same settings and hit rate; not explained. Rerun on 4 GPUs Dec 7 20:30: pp 86 / 43.9, tg 15.0 / 15.5 vs KT that night pp 265 / 448, tg 16.2–17.2 / 15.8; `-pin` and `-mlock` not measured (another process held 17.9 GB on GPU 3) |
 | `-ub 8192` on 3 / 4 GPUs with a small last-GPU split (Dec 7) | does not start | the 20–21 GiB compute buffer lands on CUDA1 (3090 Ti) even with the last GPU at split 0.2 |
 
 ## 3. Not usable in this environment (nice to have)
 
 | idea | expected gain | why not here |
 |---|---|---|
-| `mlock` / `--load-mode mmap+mlock` (pin expert pages) | stops page-cache eviction: no NVMe reads during prefill, no 5–8 tok/s drops while other jobs write files | container memlock ulimit 8 MB, no `CAP_IPC_LOCK`; needs devbox flags for the serve container |
-| NUMA policies `numactl --membind/--localalloc/--interleave`, `--numa isolate/numactl` | node-local experts per thread group; `--load-mode none` with pinned memory interleaved over all nodes | seccomp blocks `set_mempolicy` (no `CAP_SYS_NICE`) in the Claude container, jobs and services alike (Dec 7); only `distribute` works |
+| `mlock` / `--load-mode mmap+mlock` (pin expert pages) | stops page-cache eviction: no NVMe reads during prefill, no 5–8 tok/s drops while other jobs write files | container memlock ulimit 8 MB, no `CAP_IPC_LOCK`; `MEMLOCK=unlimited` in `.devbox.conf` since Dec 7, not measured yet |
+| NUMA policies `numactl --membind/--localalloc/--interleave`, `--numa isolate/numactl` | node-local experts per thread group; `--load-mode none` with pinned memory interleaved over all nodes | seccomp blocked `set_mempolicy` (no `CAP_SYS_NICE`) in the Claude container, jobs and services alike. Since Dec 7 `CAP_ADD=( SYS_NICE )` in `.devbox.conf` allows it: KT's per-node `hwloc_set_membind` now succeeds (0 EPERM lines in the judge log; 1,792 in the earlier starts' logs). llama.cpp `numactl` modes not re-measured |
 | Drop caches between benches | clean, unbiased NUMA placement per run | `05-bootstrap-host.sh --allow-drop-caches` not set up; we evict per file with fadvise instead |
 | DeepSeek fully on GPUs | GPU-speed decode and prefill | 185.9 GiB without Engram vs 4×24 GB of VRAM |
 | MTP with `--parallel > 1` on Qwen3.6 | two sessions on the small model | not supported with MTP yet; we run 1 slot |
@@ -99,6 +100,10 @@ misses (95%) are computed on the CPU instead.
   decode 7.5–8.1 tok/s (judge log daily median Dec 3–6: 15–16), prefill 218–247 / 447. Restarted at 07:09 with 396 GB
   free: pp 264 / 444, tg 14.6 / 14.8 (8k / 44.5k). Check `MemFree` in `/sys/devices/system/node/node*/meminfo` and
   fadvise-drop other models first. The first request after a load is a warm-up (8k prompt: ~22 min to first token).
+  This was first-touch placement: KT's `hwloc_set_membind` failed with EPERM until `CAP_SYS_NICE` (section 3). With the
+  binding working, a start on Dec 7 21:26 with 0.6–51 GB free per node (~200 GB page cache) was fine: the kernel drops
+  clean page cache on the bound node. pp 265 / 448, tg 16.2–17.2 / 15.8 (8k / 44.5k). Stopping KT takes ~2 min to free
+  its RAM; a `devbox serve restart` within that time fails ("did not receive an exit event"), a retry works.
 - **Page-cache eviction by other work is the biggest slowdown.** With RAM full of other files' page cache
   (~200 GiB outside `/home/sigura`), the experts were evicted even right after warm-up (61.9% cached 3 s later). One
   OpenCode ping then took 41 min (prefill 5.99 tok/s). Big file jobs (quantize, KLD sweeps) did the same: tg 5.8,
