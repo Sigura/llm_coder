@@ -99,6 +99,7 @@ Settings in a project's `.devbox.conf` win over the provider file; apply any cha
 | `Unexpected server error` + `AbortError`, then `opencode stopped` | the config folder is mounted read-only and has no `.gitignore`; OpenCode fails to create one (EROFS in its log) | keep `stack/devbox/opencode/.gitignore` in the repo |
 | `devbox llm`: `qwen3.6-35b-a3b-mtp … no answer` | :8085 not running; session titles fail | `LLM_SMALL_MODEL=qwen3.8-27b` |
 | the gate never runs a check | the project has no `scripts/check.sh` | add one (syntax, lint, tests; non-zero exit on failure) |
+| `check.sh` runs but no review ever (no `devbox review` child in `/sessions`) | the project is not a git repo: the reviewer gets `git diff HEAD` plus untracked files, empty outside git, and the plugin skips the review silently | `git init`, a `.gitignore` for caches and outputs, `git add -A && git commit -m baseline` (without a commit every turn sends the whole project) |
 | `check.sh`: `No module named pytest` | pytest is not in the project's env | add it to the project's `environment.yaml` |
 | 40+ `duplicate skill name` warnings at start | the same skills sit in `~/.claude/skills/synced` and `.trash` | empty `~/.claude/skills/.trash` |
 | a `~/.claude/agents` agent is missing | OpenCode doesn't read Claude's agents | port it to `stack/devbox/opencode/agent/NAME.md` (`model: ID/ID`) |
