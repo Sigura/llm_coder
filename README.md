@@ -44,15 +44,101 @@ stack/scripts/llm-review.sh --task "parse INI with interpolation" src/ini.py   #
 stack/scripts/llm-review.sh --diff --task "fix the off-by-one in paging"       # review the uncommitted diff
 ```
 
-Other devbox projects get the same models through the provider file `stack/devbox/local.conf`: DeepSeek writes,
-devbox's OpenCode plugin runs the compile gate after each edit and has Qwen3.8 review every turn's diff, the writer
-rules of the study come from `stack/devbox/opencode/AGENTS.md`, and `llm-review.sh` is on PATH (`/review`):
+## Other devbox projects: OpenCode on the local models
+
+Any devbox project can run OpenCode on this host's models instead of Claude, with the setup that won the coding
+eval ([winners](docs/pair-eval-winners.md)): DeepSeek writes, Qwen3.8 reviews every turn's diff. devbox's side is
+documented in `/usr/local/share/devbox/docs/opencode.md`.
+
+**1. The servers run as shared devbox services of llm_coder** (`--shared` publishes the port to other containers;
+without it they can't reach it). The two running now (`devbox serve ls` in `~/llm_coder`):
+
+| service | port | model | started with |
+|---|---|---|---|
+| `judge` | 8080 | DeepSeek V4.1 Flash on KT | `bash -lc 'cd ~/llm_coder && stack/scripts/llm-serve.sh deepseek-v4.1-flash-1017-fp8'` |
+| `qwen38` | 8086 | Qwen3.8-27B | `bash -lc 'cd ~/llm_coder && CUDA_VISIBLE_DEVICES=1,2,0 stack/scripts/llm-serve.sh qwen3.8-27b'` |
+
+Qwen3.6 MTP (8085) is in the provider file but usually not running; see the override below.
+
+**2. The provider file**, once per machine (on the host):
 
 ```bash
 mkdir -p ~/.config/devbox/llm && ln -s ~/llm_coder/stack/devbox/local.conf ~/.config/devbox/llm/local.conf
-devbox llm                                       # the servers and whether they answer
-cd ~/some-project && devbox llm use --keep local # OpenCode on them, saved in the project's .devbox.conf
+devbox llm                                       # each server and whether it answers, the config and tools folders
 ```
+
+**3. Per project** (on the host):
+
+```bash
+cd ~/some-project && devbox llm use --keep local # OpenCode on these models, LLM_PROVIDER=local in .devbox.conf
+devbox attach                                    # OpenCode in tmux; devbox llm off goes back to Claude
+```
+
+What the project's OpenCode gets:
+
+| | from | what |
+|---|---|---|
+| main model | `LLM_MODEL` | DeepSeek V4.1 Flash (:8080), 655k context |
+| `fast` agent (Tab) | `LLM_AGENTS` | Qwen3.8 (:8086) |
+| review after each turn | `LLM_REVIEWER` + devbox's gate plugin | Qwen3.8 gets the task and the diff, answers `OK` or `path:line: problem -> fix`; the coder fixes, at most twice per message |
+| syntax check after each edit | gate plugin | `bash -n` + shellcheck, Python's compiler, JSON |
+| project check after each turn | gate plugin | the project's `scripts/check.sh`, if it has one (5 min at most); failures go back to the model |
+| writer rules | `LLM_CONFIG_DIR` | `stack/devbox/opencode/AGENTS.md` (a copy of `stack/eval/writer-rules2.txt`) |
+| `researcher` subagent | `LLM_CONFIG_DIR` | `stack/devbox/opencode/agent/researcher.md`: read-only lookups on Qwen3.8 (edits denied, read-only bash) |
+| `/review` | `LLM_CONFIG_DIR` + `LLM_TOOLS_DIR` | `llm-review.sh` on demand |
+| your Claude setup | devbox | `~/.claude/CLAUDE.md`, the project's `CLAUDE.md` and `~/.claude/skills` load; `~/.claude/agents` and Claude's hooks don't (the gate replaces the hooks), and skills that call Claude-only tools (sub-agents, `code-review`) don't work as written |
+| MCP | devbox | `devbox-gh` (push, PRs), `devbox-jobs`, `telegram` |
+
+Per-project overrides go in the project's `.devbox.conf` and win over the provider file, then `devbox restart`:
+
+```bash
+LLM_SMALL_MODEL=qwen3.8-27b    # titles and summaries on Qwen3.8 while Qwen3.6 MTP (:8085) is not running
+```
+
+Give each project a `scripts/check.sh` (syntax, lint, tests; exit non-zero on failure): it is what the gate runs
+after every turn, and without it only the per-file syntax check runs.
+
+Keep `stack/devbox/opencode/.gitignore` in the repo: the folder is mounted read-only in other containers, and
+without the file OpenCode tries to create it at start, fails with EROFS and exits (`Unexpected server error`).
+
+OpenCode's log lives in the project container's own volume. To read it from outside, copy it to
+`.devbox/logs` (on the host):
+
+```bash
+cd ~/some-project && devbox run -- bash -c 'd="${XDG_DATA_HOME:-$HOME/.local/share}/opencode/log"; f=$(ls -t "$d"/*.log | head -1); grep "timestamp=$(date -u +%F)" "$f"'
+```
+
+### DeepSeek's API instead of (or next to) the local DeepSeek
+
+For a project that should not depend on this host's GPUs, or when KT is down. The project's code is then sent to
+DeepSeek's servers. Put the key in a file, never in `.devbox.conf` or the environment:
+
+```bash
+install -m 600 /dev/null ~/.config/devbox/llm/deepseek-api.key && $EDITOR ~/.config/devbox/llm/deepseek-api.key
+```
+
+Then a provider file of its own, e.g. `~/.config/devbox/llm/deepseek-api.conf` (it can share llm_coder's folders
+and the local Qwen3.8 as reviewer):
+
+```bash
+LLM_SERVERS=(
+  "deepseek-v4-flash https://api.deepseek.com/v1 key=~/.config/devbox/llm/deepseek-api.key ctx=131072 out=32768"
+  "qwen3.8-27b       http://llm-local:8086/v1    key=~/llm_coder/llm/secrets/qwen3.8-27b.key ctx=65536 out=32768"
+)
+LLM_MODEL=deepseek-v4-flash
+LLM_SMALL_MODEL=qwen3.8-27b
+LLM_REVIEWER=qwen3.8-27b
+LLM_CONFIG_DIR=~/llm_coder/stack/devbox/opencode
+LLM_TOOLS_DIR=~/llm_coder/stack/scripts
+```
+
+and `devbox llm use --keep deepseek-api` in the project. Model IDs (`deepseek-v4-flash`, `deepseek-v4-pro`) and
+limits are DeepSeek's ([API docs](https://api-docs.deepseek.com/)); check them there, the `ctx`/`out` above are a
+conservative choice, not measured. To keep the local DeepSeek as the default and have the API one as an agent to
+switch to (Tab), use a provider file of your own that copies `local.conf` and adds
+`LLM_SERVERS+=( "deepseek-v4-flash https://api.deepseek.com/v1 key=… ctx=… out=…" )` and
+`LLM_AGENTS+=(api=deepseek-v4-flash)`; don't edit `local.conf` itself, it is this repo's file. The researcher agent
+names `qwen3.8-27b` as its model, so a provider without that server can't run it.
 
 ## Measuring
 
