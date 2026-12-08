@@ -130,7 +130,7 @@ Details: [speed-comparison](speed-comparison-2026-11-21.md), [token-speed §2–
 | 3 or 4 requests at once (Dec 7) | 2 at once | per request 4.6–5.3 and 2.8–3.3 tok/s vs 10.6–10.8 | rejected, 2 stay |
 | Restart with RAM full, before CAP_SYS_NICE (Dec 7) | start with 396 GB free | decode 7.5–8.1 vs 14.6 / 14.8 | fixed by CAP_SYS_NICE |
 | Restart with CAP_SYS_NICE (Dec 7) | — | 0 binding errors (1,792 before); pp 265 / 448, tg 16.2–17.2 / 15.8 | adopted |
-| Prefill threshold `KT_GPU_STREAM_PREFILL` (Dec 8, PR #23) | wrapper default 512 | from ~1,300 logged prompts: 512+ tokens cost a fixed ~30 s (30.0 s + 0.65 s per 1k tokens), below 512 the CPU path costs 3.9 s + 8.0 s per 1k tokens. Set to 2048: expected ~12 s instead of ~31 s for a 1k-token prompt | pending: needs a restart and a sweep to confirm |
+| Prefill threshold `KT_GPU_STREAM_PREFILL` (Dec 8, PR #23) | wrapper default 512 | from ~1,300 logged prompts: 512+ tokens cost a fixed ~30 s (30.0 s + 0.65 s per 1k tokens), below 512 the CPU path costs 3.9 s + 8.0 s per 1k tokens. Set to 2048 and measured on live judge traffic after the restart (Dec 8 11:52–12:18, 61 prompts under 2,048 tokens): 3.5 s + 7.35 s per 1k tokens; median 8 s at 512–1,023 tokens, 12.5 s at 1,024–1,535, 18 s at 1,536–2,047 (each 30 s before). 2,048+ tokens: still ~31 s | adopted |
 | Hot-expert GPU cache stopping silently (Nov 22) | normal | decode 18–20 → ~14.8 until a restart | open, watched |
 
 ### 3. Qwen models and the choice of coder (Nov 13–16, Dec 5)
@@ -221,10 +221,10 @@ here one to one. Details: `llm/engines/alt/kt-wrapper/docs/optimizations.md`.
 
 ## Open questions and untested
 
-- **KT prefill threshold 2048** (PR #23): set, waiting for a judge restart and a prompt-size sweep.
-- **Slow first prompt after a KT restart**: 14 min for 1,593 tokens on Dec 7, 290 s for 8k earlier. Cause unknown.
+- **KT prefill threshold above 2048?** (PR #23): with 2048, prompts under 2,048 tokens are 2–4x faster (8–18 s instead of 30 s). The CPU fit predicts break-even with the 30 s copy at ~3,500 tokens, so 2,048–3,500-token prompts (about 1/3 of salve's) might gain too, but the CPU path above 2,048 tokens is not measured.
+- **Slow first prompt after a KT restart**: 14 min for 1,593 tokens on Dec 7, 290 s for 8k earlier, 12 min for 351 tokens on Dec 8 (RAM full, steady disk reads, GPU idle). Cause unknown; accepted as a one-off cost per restart, not investigated.
 - **`-pin` / `-mlock` and `numactl` modes for llama.cpp**: possible since Dec 7 (SYS_NICE, MEMLOCK unlimited), not
-  measured. Needs GPU 3 free of other processes.
+  measured. Dropped Dec 8: Q2 prefills at 86 / 44 tok/s on 4 GPUs vs KT's 259 / 560 on one, so even 2x would not change the choice.
 - **Joined placebo runs** and the remaining config-study experiments (IQ3_S reviewer, Qwen-only best setup, long
   context, sampling, given vs hidden tests, OpenCode loop): planned, waiting for the owner's go.
 - **Escalation** (Qwen3.8 first, DeepSeek only when it fails): simulated at 27.7 of 29 and 6.6 vs 9.5 min per solved
