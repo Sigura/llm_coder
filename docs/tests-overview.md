@@ -221,7 +221,7 @@ here one to one. Details: `llm/engines/alt/kt-wrapper/docs/optimizations.md`.
 
 ## Open questions and untested
 
-- **KT prefill threshold above 2048?** (PR #23): with 2048, prompts under 2,048 tokens are 2–4x faster (8–18 s instead of 30 s). The CPU fit predicts break-even with the 30 s copy at ~3,500 tokens, so 2,048–3,500-token prompts (about 1/3 of salve's) might gain too, but the CPU path above 2,048 tokens is not measured.
+- **KT prefill threshold above 2048?** (PR #23): with 2048, prompts under 2,048 tokens are 2–4x faster (8–18 s instead of 30 s). The CPU fit predicts break-even with the 30 s copy at ~3,500 tokens, so 2,048–3,500-token prompts (about 1/3 of salve's) might gain too, but the CPU path above 2,048 tokens is not measured. Gain ~3 min an hour vs ~37 min down per restart: try only at a restart needed for something else.
 - **Slow first prompt after a KT restart**: 14 min for 1,593 tokens on Dec 7, 290 s for 8k earlier, 12 min for 351 tokens on Dec 8 (RAM full, steady disk reads, GPU idle). Cause unknown; accepted as a one-off cost per restart, not investigated.
 - **`-pin` / `-mlock` and `numactl` modes for llama.cpp**: possible since Dec 7 (SYS_NICE, MEMLOCK unlimited), not
   measured. Dropped Dec 8: Q2 prefills at 86 / 44 tok/s on 4 GPUs vs KT's 259 / 560 on one, so even 2x would not change the choice.
