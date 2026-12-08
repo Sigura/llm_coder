@@ -34,6 +34,7 @@ Raw data lives in `LLM_ROOT/results/` (`tg-study-2026-11-13/`, `two-model-2026-1
 | `--parallel 2`, 128k context per slot | one session unchanged; two at once 7.1 each = +24% total throughput | PR #2 |
 | `-b 4096 -ub 2048` | set in the first bench round (Nov 11); no clean before/after pair was recorded | replaced by `-ub 4096` |
 | `-ub 4096` with the MoE cache cut to 17920 MiB (16896 since Nov 20, section 4) | pp 69.2 → 99.8 (8k prompt), 78.6 → 122.1 (44.5k); tg 16.3 → 14.5–14.8. A 14.5k-token OpenCode turn with 1k output: ~257 s → ~195 s | model env |
+| KT: prompts under 2,048 tokens prefill on the CPU (`KT_GPU_STREAM_PREFILL=2048`, wrapper default 512). At the threshold and up, every routed expert (~289 GB MXFP4) is copied to GPU 0 over PCIe 3.0 x8: a fixed ~30 s | judge log, median time to first token, Dec 8 before (n=379) → after (n=61): 512–1,023 tokens 30 → 8 s, 1,024–1,535 30 → 12.5 s, 1,536–2,047 30 → 18 s; 2,048+ ~31 s unchanged. CPU path 3.5 s + 7.35 s per 1k tokens, copy path 30 s + 0.65 s per 1k: break-even ~3,500 tokens (not measured above 2,047) | fp8 model env, PR #23 |
 
 Why these work: DeepSeek decode is bound by host memory bandwidth. The CPU expert matmuls read weights straight from
 the mmapped page cache, and a page lives on the NUMA node that first read it. A fine 8-node interleave uses all
@@ -99,7 +100,7 @@ misses (95%) are computed on the CPU instead.
   cache (0 GB free on all 8 nodes), KT's weights spilled to other nodes (node 0 51 GB of shared memory, the rest ~39):
   decode 7.5–8.1 tok/s (judge log daily median Dec 3–6: 15–16), prefill 218–247 / 447. Restarted at 07:09 with 396 GB
   free: pp 264 / 444, tg 14.6 / 14.8 (8k / 44.5k). Check `MemFree` in `/sys/devices/system/node/node*/meminfo` and
-  fadvise-drop other models first. The first request after a load is a warm-up (8k prompt: ~22 min to first token).
+  fadvise-drop other models first. The first request after a load is a warm-up (8k prompt: ~22 min to first token; Dec 7–8: 290 s, 14 min and 12 min for 8k, 1,593 and 351 tokens, with RAM full, steady disk reads and GPU 0 idle; cause unknown).
   This was first-touch placement: KT's `hwloc_set_membind` failed with EPERM until `CAP_SYS_NICE` (section 3). With the
   binding working, a start on Dec 7 21:26 with 0.6–51 GB free per node (~200 GB page cache) was fine: the kernel drops
   clean page cache on the bound node. pp 265 / 448, tg 16.2–17.2 / 15.8 (8k / 44.5k). Stopping KT takes ~2 min to free
