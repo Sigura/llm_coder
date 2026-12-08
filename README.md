@@ -89,20 +89,23 @@ What the project's OpenCode gets:
 | your Claude setup | devbox | `~/.claude/CLAUDE.md`, the project's `CLAUDE.md` and `~/.claude/skills` load; `~/.claude/agents` and Claude's hooks don't (the gate replaces the hooks), and skills that call Claude-only tools (sub-agents, `code-review`) don't work as written |
 | MCP | devbox | `devbox-gh` (push, PRs), `devbox-jobs`, `telegram` |
 
-Per-project overrides go in the project's `.devbox.conf` and win over the provider file, then `devbox restart`:
+### Cookbook: problems seen in practice
 
-```bash
-LLM_SMALL_MODEL=qwen3.8-27b    # titles and summaries on Qwen3.8 while Qwen3.6 MTP (:8085) is not running
-```
+Settings in a project's `.devbox.conf` win over the provider file; apply any change with `devbox restart`.
 
-Give each project a `scripts/check.sh` (syntax, lint, tests; exit non-zero on failure): it is what the gate runs
-after every turn, and without it only the per-file syntax check runs.
+| symptom | cause | fix |
+|---|---|---|
+| no review findings ever, `devbox llm` shows no reviewer | provider file without `LLM_REVIEWER`/`LLM_CONFIG_DIR`/`LLM_TOOLS_DIR`: DeepSeek alone, the eval's #11 instead of #1 | `devbox llm use --keep local`, or add the three lines from `local.conf` |
+| `Unexpected server error` + `AbortError`, then `opencode stopped` | the config folder is mounted read-only and has no `.gitignore`; OpenCode fails to create one (EROFS in its log) | keep `stack/devbox/opencode/.gitignore` in the repo |
+| `devbox llm`: `qwen3.6-35b-a3b-mtp … no answer` | :8085 not running; session titles fail | `LLM_SMALL_MODEL=qwen3.8-27b` |
+| the gate never runs a check | the project has no `scripts/check.sh` | add one (syntax, lint, tests; non-zero exit on failure) |
+| `check.sh`: `No module named pytest` | pytest is not in the project's env | add it to the project's `environment.yaml` |
+| 40+ `duplicate skill name` warnings at start | the same skills sit in `~/.claude/skills/synced` and `.trash` | empty `~/.claude/skills/.trash` |
+| a `~/.claude/agents` agent is missing | OpenCode doesn't read Claude's agents | port it to `stack/devbox/opencode/agent/NAME.md` (`model: ID/ID`) |
+| `ECONNRESET` / `model … failed to load` | the `judge` or `qwen38` service is down or reloading (KT takes ~8 min) | `devbox llm`, then `devbox serve ls` in `~/llm_coder` |
+| `Failed to fetch models.dev` | OpenCode's online model list, blocked by the firewall | harmless |
 
-Keep `stack/devbox/opencode/.gitignore` in the repo: the folder is mounted read-only in other containers, and
-without the file OpenCode tries to create it at start, fails with EROFS and exits (`Unexpected server error`).
-
-OpenCode's log lives in the project container's own volume. To read it from outside, copy it to
-`.devbox/logs` (on the host):
+OpenCode's log is in the project container's own volume. Copy today's part to `.devbox/logs` (on the host):
 
 ```bash
 cd ~/some-project && devbox run -- bash -c 'd="${XDG_DATA_HOME:-$HOME/.local/share}/opencode/log"; f=$(ls -t "$d"/*.log | head -1); grep "timestamp=$(date -u +%F)" "$f"'
