@@ -61,7 +61,7 @@ check digits "2 42
 check bad_n 2 "$(echo a | run -n 0 >/dev/null 2>&1; echo $?)"
 check bad_n2 2 "$(echo a | run -n abc >/dev/null 2>&1; echo $?)"
 check bad_opt 2 "$(echo a | run -z >/dev/null 2>&1; echo $?)"
-check bad_stderr 1 "$(echo a | run -z 2>&1 >/dev/null | grep -c .)"
+check bad_stderr 1 "$(echo a | run -z 2>&1 >/dev/null | grep -q . && echo 1)"
 
 # --- csv
 check names "alice

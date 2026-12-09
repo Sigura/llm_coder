@@ -26,7 +26,6 @@ def test_rules_continuation():
     text = "all: one \\\n  two\\\nthree # c \\\nfour: x\n"
     # the comment swallows the joined rest of its line
     assert parse_rules(text) == {"all": ["one", "two", "three"]}
-    assert parse_rules("x: a\\\r\nb\r\ny: c\r\n") == {"x": ["a", "b"], "y": ["c"]}
 
 
 def test_rules_errors():

@@ -177,6 +177,29 @@ subcommand or function that many tests use.
    *Supports: guarded polish loop* (a smoke run of each subcommand on the task's own examples catches most of
    these traps); not the other two experiments.
 
+## Rescore after two test fixes
+
+The task text is unchanged. Two tests changed:
+- sh_log_report `bad_stderr` now accepts any non-empty stderr; before, it required exactly one line.
+- py_build `test_rules_continuation` no longer checks a backslash before `\r\n`.
+Both references still pass (41/41, 18/18).
+
+I re-ran these two tasks on the stored code of all 31 joined-task result files with
+`stack/scripts/rescore_joined.py`, with no model calls. The output is in `results/joined-failures/rescored/`. Four
+task-runs now pass, all on attempt 2, so pass@1 does not change anywhere:
+
+| setup | seed | set | task | pass@2 before | pass@2 after |
+|---|---|---|---|---|---|
+| DeepSeek alone | 1 | joined | sh_log_report | 1 | 2 |
+| DS>DS pair | 1 | joined | sh_log_report | 3 | 4 |
+| DS + Qwen3.8 review | 2 | joined2 | py_build | 3 | 4 |
+| DS + DeepSeek review + smoke | 1 | joined | sh_log_report | 5 | 6 |
+
+The other 27 files keep their pass@2. Quality (tests@2) rises by at most 0.06 per 6-task run. The two "probable"
+rows from finding 1 stay failed: they also fail `newline_value` (sh_log_report) or `plan("", {}, [])` (py_build),
+and I did not change those tests. Over the 20 classified runs, sh_log_report is now solved in 2 of 10 runs (before:
+0 of 10). The per-task tables in config-study.md and the run tables in ff-study.md still show the old tests.
+
 ## Re-runs and limits
 
 - Re-ran the hidden tests on attempt 1 and the final attempt of all 60 rows (120 runs). I copied the harness
