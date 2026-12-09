@@ -9,7 +9,10 @@ For each row it re-runs the hidden tests on the stored final-attempt code twice:
 For rows with a minimal_fix diff it applies the diff to the final code and compares the failed count with
 minimal_fix_failed (tests of --orig-rev). It also checks that every quote in evidence_task_quote (fragments joined
 by " ... ") is in the task text of --orig-rev word for word (whitespace runs count as one space).
-Prints one line per mismatch and exits 1 if any.
+Prints one line per mismatch and exits 1 if any. A result_file that is not on this machine is read from
+results/joined-failures/rescored/<name>-rescored.json (same replies). A row whose test tool is missing is skipped,
+and a Python row that differs while python3 is not the version recorded in the rescored file (rescore_tools) is
+reported but not counted as a mismatch.
 """
 import argparse
 import csv
@@ -17,6 +20,7 @@ import importlib.util
 import io
 import json
 import re
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -28,6 +32,12 @@ from tool_versions import tool_versions
 
 REPO = Path(__file__).resolve().parents[2]
 TASK_SETS = ("stack/eval/tasks-joined", "stack/eval/tasks-joined2")
+RESCORED = REPO / "results/joined-failures/rescored"
+
+
+def python_version(line: str | None) -> str | None:
+    m = re.search(r"Python (\d+\.\d+)", line or "")
+    return m[1] if m else None
 
 
 def load_runner(path: Path):
@@ -120,7 +130,9 @@ def main():
     rce = load_runner(args.burnish / "run_coding_eval.py")
     lines = set(map(int, args.rows.split(","))) if args.rows else None
     todo = [(i, r) for i, r in enumerate(rows, 2) if lines is None or i in lines]
-    print("tools:", json.dumps(tool_versions()), flush=True)
+    tools = tool_versions()
+    print("tools:", json.dumps(tools), flush=True)
+    here_python = python_version(tools["python3"])
 
     with tempfile.TemporaryDirectory(prefix="verify-failures-") as tmp:
         orig = export_rev(args.orig_rev, Path(tmp))
@@ -135,14 +147,27 @@ def main():
 
         def check(item):
             line, r = item
-            data = json.loads(Path(r["result_file"]).expanduser().read_text())
+            src = Path(r["result_file"]).expanduser()
+            rescored = RESCORED / f"{src.stem}-rescored.json"
+            note = []
+            if not src.exists():
+                src = rescored
+                note.append(f"read {rescored.relative_to(REPO)}")
+            tool = rce.RUNNERS[r["lang"]][2]
+            if shutil.which(tool) is None:
+                return line, r, [], note + [f"skipped: `{tool}` is not on PATH"]
+            if r["lang"] == "python" and rescored.exists():
+                recorded = python_version((json.loads(rescored.read_text()).get("rescore_tools") or {}).get("python3"))
+                if recorded and recorded != here_python:
+                    note.append(f"python3 here is {here_python}, recorded {recorded}: a difference is not counted")
+            data = json.loads(src.read_text())
             res = next(x for x in data["results"] if x["id"] == r["task"])
             task_dir = data["args"]["task_dir"]
             bad = []
             code = rce.extract_code(res["attempts"][-1]["reply"])
             if code is None:
                 bad.append("final attempt has no code block")
-                return line, r, bad
+                return line, r, bad, note
             ok, out = rce.run_tests(task(orig, task_dir, r["task"]), code)
             failed, total, names = parse_output(out, r["lang"])
             if failed is None and names == ["(tests timed out after 60 s)"]:
@@ -185,17 +210,25 @@ def main():
                 for frag in r["evidence_task_quote"].split(" ... "):
                     if norm(frag) not in prompt:
                         bad.append(f"quote not in task text: {frag!r}")
-            return line, r, bad
+            return line, r, bad, note
 
-        n_bad = 0
+        n_bad = n_skip = n_other_python = 0
         with ThreadPoolExecutor(args.jobs) as ex:
-            for line, r, bad in ex.map(check, todo):
-                n_bad += bool(bad)
-                status = "ok" if not bad else "MISMATCH"
+            for line, r, bad, note in ex.map(check, todo):
+                skipped = any(n.startswith("skipped") for n in note)
+                other_python = bool(bad) and any(n.startswith("python3 here") for n in note)
+                n_skip += skipped
+                n_other_python += other_python
+                n_bad += bool(bad) and not other_python
+                status = ("not checked" if skipped else "ok" if not bad else
+                          "differs, other Python (not counted)" if other_python else "MISMATCH")
                 print(f"line {line:2} {r['task']:<16} {r['setup']:<34} s{r['seed']}: {status}", flush=True)
-                for b in bad:
-                    print(f"    {b}", flush=True)
-    print(f"{len(todo) - n_bad}/{len(todo)} rows match", flush=True)
+                for n in note + bad:
+                    print(f"    {n}", flush=True)
+    checked = len(todo) - n_skip - n_other_python
+    print(f"{checked - n_bad}/{checked} rows match" + (f"; {n_skip} not checked (tool missing)" if n_skip else "")
+          + (f"; {n_other_python} differ under another Python version (not counted)" if n_other_python else ""),
+          flush=True)
     return 1 if n_bad else 0
 
 
