@@ -35,6 +35,8 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
+from tool_versions import tool_versions
+
 LOAD_RETRIES = 30
 LOAD_RETRY_SEC = 30
 STREAM_IDLE_SEC = 1800
@@ -533,7 +535,8 @@ def main():
     results = saved["results"]
     meta = saved.get("meta") or {"started": f"{datetime.now():%Y-%m-%d %H:%M:%S}", **dict(m.split("=", 1) for m in args.meta),
                                  "nav_server": rce.server_info(nav.url, nav.key),
-                                 **({"driver_server": rce.server_info(drv.url, drv.key)} if drv else {})}
+                                 **({"driver_server": rce.server_info(drv.url, drv.key)} if drv else {}),
+                                 "tools": tool_versions()}
     done = {r["id"] for r in results}
     if done:
         print(f"resuming {partial}: {len(done)} tasks done", flush=True)
