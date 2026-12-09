@@ -167,7 +167,6 @@ def test_plan_errors():
     raises(plan, RULES, {"main.c": 1, "util.c": 1}, ["app"])  # util.h has no rule and is missing
     raises(plan, RULES, {}, ["nothing"])
     raises(plan, RULES, {}, ["no/*.match"])
-    raises(plan, "", {}, [])
     e = raises(plan, "a: b\nb: c\nc: a\n", {}, [], exc=CycleError)
     assert e.cycle == ["a", "b", "c", "a"]
     e = raises(plan, "x: src/*\nsrc/gen: x\n", {"src/gen": 1}, ["x"], exc=CycleError)

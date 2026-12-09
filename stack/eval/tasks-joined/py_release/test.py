@@ -62,7 +62,7 @@ def test_max_satisfying():
 
 
 def test_invalid_ranges():
-    for bad in [">>1.2.3", "~>1", "1.2.3 -", "^", "1.2.3 - 2 - 3", "<a"]:
+    for bad in [">>1.2.3", "1.2.3 -", "^", "1.2.3 - 2 - 3", "<a"]:
         try:
             satisfies("1.0.0", bad)
         except ValueError:

@@ -59,4 +59,6 @@ Implement `render(text: str, max_width: int) -> str` using the functions above: 
   lines as its tallest cell; shorter cells are filled with blank lines at the bottom.
 - Alignment within the column uses `aligns` for header and body alike: `left` pads on the right, `right` on the
   left, `center` puts the extra space on the right when the padding is odd.
+
+Environment: Python 3.15 (CPython).
 """

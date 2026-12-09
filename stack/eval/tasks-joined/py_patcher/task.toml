@@ -75,4 +75,6 @@ dict[str, str]` using the functions above. It returns the new file contents; `fi
     A disabled step is skipped entirely (its `file` and `patch` are still required but not checked further).
 - A missing required key raises `ValueError`. The diff is applied with `apply_patch` to the file's current content
   (the result of earlier steps; a path not in `files` starts as `""`), and its `ValueError` propagates.
+
+Environment: Python 3.15 (CPython).
 """
