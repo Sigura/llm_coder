@@ -172,8 +172,9 @@ quality 0.920). Details: [pair-eval-winners](pair-eval-winners.md), [report](pai
 | pair: nav Qwen3.6, driver Qwen3.8 | 14.0 | 0.803 | −8.3 [−12.0, −5.0] * | worse than Qwen3.8 alone |
 | Qwen3.6 MTP alone | 9.3 | 0.690 | — | fastest (1.5 min per solved task), weakest |
 
-The hard set (12 joined tasks, 2 seeds) confirms only one thing: DeepSeek alone is last (4 and 4 of 12). Every setup
-with a second look scores 5.5–7.0 of 12, and no ranking between them holds up. 3 tasks are solved by no setup.
+The hard set (12 joined tasks, 2 seeds) confirms only one thing: DeepSeek alone is last (5 and 4 of 12). Every setup
+with a second look scores 6.0–7.0 of 12, and no ranking between them holds up. Without fast feedback, sh_ops is
+solved by no setup. Rescored Dec 9 after two test fixes ([joined-failures.md](joined-failures.md)).
 
 ### 5. Fast feedback: automatic checks before scoring (Nov 26 – Dec 1)
 
