@@ -40,7 +40,7 @@
    "tasks": 6,
    "pass@1": 1,
    "pass@2": 4,
-   "tests@1": 5.456,
+   "tests@1": 5.481,
    "tests@2": 5.915,
    "capped": 0,
    "seconds": 19733.0,
@@ -70,7 +70,7 @@
    "tasks": 2,
    "pass@1": 0,
    "pass@2": 1,
-   "tests@1": 1.632,
+   "tests@1": 1.657,
    "tests@2": 1.986,
    "capped": 0,
    "seconds": 6865.2,
@@ -132,7 +132,7 @@
     {
      "passed": false,
      "capped": false,
-     "output": "FAIL test_max_satisfying:   File \"/tmp/ce-py_release-77eu8kco/test.py\", line 60, in test_max_satisfying\n      assert max_satisfying(vs, \">=2.0.0-rc.0\") == \"2.0.0-rc.1\"\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  AssertionError\nFAIL test_resolve_prerelease_rules:   File \"/tmp/ce-py_release-77eu8kco/test.py\", line 262, in test_resolve_prerelease_rules\n      assert r[\"dependencies/left-pad\"] == \"2.0.0-beta.1\"\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  AssertionError\n26/28 passed",
+     "output": "FAIL test_max_satisfying:   File \"/tmp/ce-py_release-sox7awa7/test.py\", line 60, in test_max_satisfying\n      assert max_satisfying(vs, \">=2.0.0-rc.0\") == \"2.0.0-rc.1\"\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  AssertionError\nFAIL test_resolve_prerelease_rules:   File \"/tmp/ce-py_release-sox7awa7/test.py\", line 262, in test_resolve_prerelease_rules\n      assert r[\"dependencies/left-pad\"] == \"2.0.0-beta.1\"\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  AssertionError\n26/28 passed",
      "seconds": 2154.7,
      "completion_tokens": 14295,
      "driver_tokens": 13338,
@@ -144,7 +144,7 @@
     {
      "passed": false,
      "capped": false,
-     "output": "FAIL test_max_satisfying:   File \"/tmp/ce-py_release-us1x2qj4/test.py\", line 60, in test_max_satisfying\n      assert max_satisfying(vs, \">=2.0.0-rc.0\") == \"2.0.0-rc.1\"\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  AssertionError\nFAIL test_resolve_prerelease_rules:   File \"/tmp/ce-py_release-us1x2qj4/test.py\", line 262, in test_resolve_prerelease_rules\n      assert r[\"dependencies/left-pad\"] == \"2.0.0-beta.1\"\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  AssertionError\n26/28 passed",
+     "output": "FAIL test_max_satisfying:   File \"/tmp/ce-py_release-3sp5my9e/test.py\", line 60, in test_max_satisfying\n      assert max_satisfying(vs, \">=2.0.0-rc.0\") == \"2.0.0-rc.1\"\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  AssertionError\nFAIL test_resolve_prerelease_rules:   File \"/tmp/ce-py_release-3sp5my9e/test.py\", line 262, in test_resolve_prerelease_rules\n      assert r[\"dependencies/left-pad\"] == \"2.0.0-beta.1\"\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  AssertionError\n26/28 passed",
      "seconds": 5610.1,
      "completion_tokens": 38916,
      "driver_tokens": 38572,
@@ -190,7 +190,7 @@
     {
      "passed": false,
      "capped": false,
-     "output": "\n  expected: $'requests: 7\\nmalformed: 2\\nstatus:\\n  200 4\\n  201 1\\n  304 1\\n  404 1\\ntop_ips:\\n  203.0.113.9 5120\\n  10.0.0.1 1000\\n  198.51.100.2 300\\ntop_paths:\\n  /api/v1/items 3\\n  /health 2\\n  /api/v1/items/7 1'\n  actual:   $'requests: 0\\nmalformed: 0\\nstatus:\\ntop_ips:\\ntop_paths:'\nFAIL stdin_and_ties\n  expected: $'requests: 3\\nmalformed: 0\\nstatus:\\n  200 2\\n  404 1\\ntop_ips:\\n  10.0.0.3 122\\n  10.0.0.2 2\\ntop_paths:\\n  /health 2\\n  /api/v1/items/7 1'\n  actual:   $'requests: 0\\nmalformed: 0\\nstatus:\\ntop_ips:\\ntop_paths:'\nFAIL only_malformed\n  expected: $'requests: 0\\nmalformed: 1\\nstatus:\\ntop_ips:\\ntop_paths:'\n  actual:   $'requests: 0\\nmalformed: 0\\nstatus:\\ntop_ips:\\ntop_paths:'\nFAIL newline_value\n  expected: $'plain\\nmulti\\\\nline\\na,b\\n\\n\\nz'\n  actual:   $'plain\\nmulti\\r\\\\nline\\na,b\\n\\n\\nz'\nFAIL report\n  expected: $'requests: 7\\nmalformed: 2\\nstatus:\\n  200 4\\n  201 1\\n  304 1\\n  404 1\\ntop_ips:\\n  203.0.113.9 5120\\n  10.0.0.1 1000\\n  198.51.100.2 300\\ntop_paths:\\n  /api/v1/items 3\\n  /health 2\\n  /api/v1/items/7 1\\ntop_words:\\n  4 api\\n  4 items\\n  4 v1'\n  actual:   $'requests: 0\\nmalformed: 0\\nstatus:\\ntop_ips:\\ntop_paths:\\ntop_words:'\nFAIL report_n_no_enabled_crlf\n  expected: $'requests: 3\\nmalformed: 0\\nstatus:\\n  200 2\\n  404 1\\ntop_ips:\\n  10.0.0.3 122\\n  10.0.0.2 2\\ntop_paths:\\n  /health 2\\n  /api/v1/items/7 1\\ntop_words:\\n  2 health\\n  1 7\\n  1 api\\n  1 items\\n  1 v1'\n  actual:   $'requests: 0\\nmalformed: 0\\nstatus:\\ntop_ips:\\ntop_paths:\\ntop_words:'\nFAIL report_no_log_col\n  expected: 3\n  actual:   4\n34/41 passed\nawk: /tmp/tmp.ByU6HuJX8I/parser.awk: line 11: syntax error at or near =\nawk: /tmp/tmp.ByU6HuJX8I/parser.awk: line 12: syntax error at or near +\nawk: /tmp/tmp.ByU6HuJX8I/parser.awk: line 11: syntax error at or near =\nawk: /tmp/tmp.ByU6HuJX8I/parser.awk: line 12: syntax error at or near +\nawk: /tmp/tmp.4BsjlT9Aby/parser.awk: line 11: syntax error at or near =\nawk: /tmp/tmp.4BsjlT9Aby/parser.awk: line 12: syntax error at or near +\nawk: /tmp/tmp.u67Mdhvr78/parser.awk: line 11: syntax error at or near =\nawk: /tmp/tmp.u67Mdhvr78/parser.awk: line 12: syntax error at or near +\nawk: /tmp/tmp.MfxyTlCs5i/parser.awk: line 11: syntax error at or near =\nawk: /tmp/tmp.MfxyTlCs5i/parser.awk: line 12: syntax error at or near +\nawk: /tmp/tmp.MfxyTlCs5i/parser.awk: line 11: syntax error at or near =\nawk: /tmp/tmp.MfxyTlCs5i/parser.awk: line 12: syntax error at or near +\nawk: /tmp/tmp.y09LoWNiov/pparser.awk: line 8: syntax error at or near =\nawk: /tmp/tmp.y09LoWNiov/pparser.awk: line 9: syntax error at or near +\nawk: /tmp/tmp.y09LoWNiov/pparser.awk: line 8: syntax error at or near =\nawk: /tmp/tmp.y09LoWNiov/pparser.awk: line 9: syntax error at or near +\nawk: /tmp/tmp.xqnxEyF1jF/parser.awk: line 11: syntax error at or near =\nawk: /tmp/tmp.xqnxEyF1jF/parser.awk: line 12: syntax error at or near +\nawk: /tmp/tmp.zCSNGomeb9/pparser.awk: line 8: syntax error at or near =\nawk: /tmp/tmp.zCSNGomeb9/pparser.awk: line 9: syntax error at or near +",
+     "output": "FAIL two_files\n  expected: $'requests: 7\\nmalformed: 2\\nstatus:\\n  200 4\\n  201 1\\n  304 1\\n  404 1\\ntop_ips:\\n  203.0.113.9 5120\\n  10.0.0.1 1000\\n  198.51.100.2 300\\ntop_paths:\\n  /api/v1/items 3\\n  /health 2\\n  /api/v1/items/7 1'\n  actual:   $'requests: 0\\nmalformed: 0\\nstatus:\\ntop_ips:\\ntop_paths:'\nFAIL stdin_and_ties\n  expected: $'requests: 3\\nmalformed: 0\\nstatus:\\n  200 2\\n  404 1\\ntop_ips:\\n  10.0.0.3 122\\n  10.0.0.2 2\\ntop_paths:\\n  /health 2\\n  /api/v1/items/7 1'\n  actual:   $'requests: 0\\nmalformed: 0\\nstatus:\\ntop_ips:\\ntop_paths:'\nFAIL only_malformed\n  expected: $'requests: 0\\nmalformed: 1\\nstatus:\\ntop_ips:\\ntop_paths:'\n  actual:   $'requests: 0\\nmalformed: 0\\nstatus:\\ntop_ips:\\ntop_paths:'\nFAIL report\n  expected: $'requests: 7\\nmalformed: 2\\nstatus:\\n  200 4\\n  201 1\\n  304 1\\n  404 1\\ntop_ips:\\n  203.0.113.9 5120\\n  10.0.0.1 1000\\n  198.51.100.2 300\\ntop_paths:\\n  /api/v1/items 3\\n  /health 2\\n  /api/v1/items/7 1\\ntop_words:\\n  4 api\\n  4 items\\n  4 v1'\n  actual:   $'requests: 0\\nmalformed: 0\\nstatus:\\ntop_ips:\\ntop_paths:\\ntop_words:'\nFAIL report_n_no_enabled_crlf\n  expected: $'requests: 3\\nmalformed: 0\\nstatus:\\n  200 2\\n  404 1\\ntop_ips:\\n  10.0.0.3 122\\n  10.0.0.2 2\\ntop_paths:\\n  /health 2\\n  /api/v1/items/7 1\\ntop_words:\\n  2 health\\n  1 7\\n  1 api\\n  1 items\\n  1 v1'\n  actual:   $'requests: 0\\nmalformed: 0\\nstatus:\\ntop_ips:\\ntop_paths:\\ntop_words:'\nFAIL report_no_log_col\n  expected: 3\n  actual:   4\n35/41 passed\nawk: /tmp/tmp.B5Xj8CKRsY/parser.awk: line 11: syntax error at or near =\nawk: /tmp/tmp.B5Xj8CKRsY/parser.awk: line 12: syntax error at or near +\nawk: /tmp/tmp.B5Xj8CKRsY/parser.awk: line 11: syntax error at or near =\nawk: /tmp/tmp.B5Xj8CKRsY/parser.awk: line 12: syntax error at or near +\nawk: /tmp/tmp.6TzkjSBDre/parser.awk: line 11: syntax error at or near =\nawk: /tmp/tmp.6TzkjSBDre/parser.awk: line 12: syntax error at or near +\nawk: /tmp/tmp.qItRqnn29o/parser.awk: line 11: syntax error at or near =\nawk: /tmp/tmp.qItRqnn29o/parser.awk: line 12: syntax error at or near +\nawk: /tmp/tmp.HdfHvkVmTH/parser.awk: line 11: syntax error at or near =\nawk: /tmp/tmp.HdfHvkVmTH/parser.awk: line 12: syntax error at or near +\nawk: /tmp/tmp.HdfHvkVmTH/parser.awk: line 11: syntax error at or near =\nawk: /tmp/tmp.HdfHvkVmTH/parser.awk: line 12: syntax error at or near +\nawk: /tmp/tmp.pb7Szc1SHk/pparser.awk: line 8: syntax error at or near =\nawk: /tmp/tmp.pb7Szc1SHk/pparser.awk: line 9: syntax error at or near +\nawk: /tmp/tmp.pb7Szc1SHk/pparser.awk: line 8: syntax error at or near =\nawk: /tmp/tmp.pb7Szc1SHk/pparser.awk: line 9: syntax error at or near +\nawk: /tmp/tmp.EHDx8v2yHT/parser.awk: line 11: syntax error at or near =\nawk: /tmp/tmp.EHDx8v2yHT/parser.awk: line 12: syntax error at or near +\nawk: /tmp/tmp.YaogMHAX8B/pparser.awk: line 8: syntax error at or near =\nawk: /tmp/tmp.YaogMHAX8B/pparser.awk: line 9: syntax error at or near +",
      "seconds": 2389.5,
      "completion_tokens": 16290,
      "driver_tokens": 14899,
@@ -245,6 +245,14 @@
  "rescored_from": "llm/results/pair-eval-joined/20261126-134259-pair-deepseek-kt-nav-deepseek-kt-s1.json",
  "rescored_tasks": [
   "py_build",
+  "py_release",
   "sh_log_report"
- ]
+ ],
+ "rescore_tools": {
+  "python3": "Python 3.15.2 (/home/sigura/.devbox/conda/envs/llm_coder/bin/python3)",
+  "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu) (/usr/bin/bash)",
+  "awk": "mawk 1.3.4 20240123 (/usr/bin/awk)",
+  "kotlinc": "info: kotlinc-jvm 2.4.255-SNAPSHOT (JRE 21.0.10-internal-adhoc.rattler.src) (/home/sigura/.devbox/conda/envs/llm_coder/bin/kotlinc)",
+  "java": "openjdk version \"21.0.10-internal\" 2026-01-20 (/home/sigura/.devbox/conda/envs/llm_coder/bin/java)"
+ }
 }

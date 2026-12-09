@@ -1,0 +1,11 @@
+--- a/solution.py
++++ b/solution.py
+@@ -173,7 +173,7 @@
+ 
+ 
+ def _split_table_row(line: str) -> list[str]:
+-    if len(line) < 2 or not line.startswith("|") or not line.endswith("|"):
++    if len(line) < 2 or not line.startswith("|") or not line.endswith("|") or line.endswith("\\|"):
+         raise ValueError("table line must start and end with '|'")
+ 
+     inner = line[1:-1]

@@ -41,7 +41,7 @@
    "pass@1": 1,
    "pass@2": 2,
    "tests@1": 3.771,
-   "tests@2": 5.439,
+   "tests@2": 5.463,
    "capped": 0,
    "seconds": 10283.3,
    "completion_tokens": 111334
@@ -71,7 +71,7 @@
    "pass@1": 0,
    "pass@2": 0,
    "tests@1": 0.361,
-   "tests@2": 1.509,
+   "tests@2": 1.533,
    "capped": 0,
    "seconds": 3559.5,
    "completion_tokens": 48513
@@ -132,7 +132,7 @@
     {
      "passed": false,
      "capped": false,
-     "output": "FAIL test_invalid_ranges:     ~~^^\n    File \"/tmp/ce-py_release-b996dzzf/test.py\", line 70, in test_invalid_ranges\n      raise AssertionError(f\"accepted range {bad!r}\")\n  AssertionError: accepted range '~>1'\n27/28 passed",
+     "output": "FAIL test_invalid_ranges:     ~~^^\n    File \"/tmp/ce-py_release-nomr_uvg/test.py\", line 70, in test_invalid_ranges\n      raise AssertionError(f\"accepted range {bad!r}\")\n  AssertionError: accepted range '^'\n27/28 passed",
      "seconds": 1309.0,
      "completion_tokens": 14027,
      "driver_tokens": 13135,
@@ -144,7 +144,7 @@
     {
      "passed": false,
      "capped": false,
-     "output": "FAIL test_invalid_ranges:     ~~^^\n    File \"/tmp/ce-py_release-xjgw6xjh/test.py\", line 70, in test_invalid_ranges\n      raise AssertionError(f\"accepted range {bad!r}\")\n  AssertionError: accepted range '^'\n27/28 passed",
+     "output": "FAIL test_invalid_ranges:     ~~^^\n    File \"/tmp/ce-py_release-lt78qnul/test.py\", line 70, in test_invalid_ranges\n      raise AssertionError(f\"accepted range {bad!r}\")\n  AssertionError: accepted range '^'\n27/28 passed",
      "seconds": 463.6,
      "completion_tokens": 6073,
      "driver_tokens": 5959,
@@ -202,7 +202,7 @@
     {
      "passed": false,
      "capped": false,
-     "output": "FAIL newline_value\n  expected: $'plain\\nmulti\\\\nline\\na,b\\n\\n\\nz'\n  actual:   $'plain\\nmulti\\r\\\\nline\\na,b\\n\\n\\nz'\nFAIL report\n  expected: $'requests: 7\\nmalformed: 2\\nstatus:\\n  200 4\\n  201 1\\n  304 1\\n  404 1\\ntop_ips:\\n  203.0.113.9 5120\\n  10.0.0.1 1000\\n  198.51.100.2 300\\ntop_paths:\\n  /api/v1/items 3\\n  /health 2\\n  /api/v1/items/7 1\\ntop_words:\\n  4 api\\n  4 items\\n  4 v1'\n  actual:   ''\nFAIL report_n_no_enabled_crlf\n  expected: $'requests: 3\\nmalformed: 0\\nstatus:\\n  200 2\\n  404 1\\ntop_ips:\\n  10.0.0.3 122\\n  10.0.0.2 2\\ntop_paths:\\n  /health 2\\n  /api/v1/items/7 1\\ntop_words:\\n  2 health\\n  1 7\\n  1 api\\n  1 items\\n  1 v1'\n  actual:   ''\nFAIL report_none_used\n  expected: $'requests: 0\\nmalformed: 0\\nstatus:\\ntop_ips:\\ntop_paths:\\ntop_words:'\n  actual:   ''\nFAIL report_no_log_col\n  expected: 3\n  actual:   2\nFAIL report_unterminated\n  expected: 4\n  actual:   2\nFAIL report_missing_log\n  expected: 1\n  actual:   2\nFAIL report_missing_manifest\n  expected: 1\n  actual:   2\n33/41 passed\nusage: solution.sh report [-n N] MANIFEST\nusage: solution.sh report [-n N] MANIFEST\nusage: solution.sh report [-n N] MANIFEST",
+     "output": "FAIL report\n  expected: $'requests: 7\\nmalformed: 2\\nstatus:\\n  200 4\\n  201 1\\n  304 1\\n  404 1\\ntop_ips:\\n  203.0.113.9 5120\\n  10.0.0.1 1000\\n  198.51.100.2 300\\ntop_paths:\\n  /api/v1/items 3\\n  /health 2\\n  /api/v1/items/7 1\\ntop_words:\\n  4 api\\n  4 items\\n  4 v1'\n  actual:   ''\nFAIL report_n_no_enabled_crlf\n  expected: $'requests: 3\\nmalformed: 0\\nstatus:\\n  200 2\\n  404 1\\ntop_ips:\\n  10.0.0.3 122\\n  10.0.0.2 2\\ntop_paths:\\n  /health 2\\n  /api/v1/items/7 1\\ntop_words:\\n  2 health\\n  1 7\\n  1 api\\n  1 items\\n  1 v1'\n  actual:   ''\nFAIL report_none_used\n  expected: $'requests: 0\\nmalformed: 0\\nstatus:\\ntop_ips:\\ntop_paths:\\ntop_words:'\n  actual:   ''\nFAIL report_no_log_col\n  expected: 3\n  actual:   2\nFAIL report_unterminated\n  expected: 4\n  actual:   2\nFAIL report_missing_log\n  expected: 1\n  actual:   2\nFAIL report_missing_manifest\n  expected: 1\n  actual:   2\n34/41 passed\nusage: solution.sh report [-n N] MANIFEST\nusage: solution.sh report [-n N] MANIFEST\nusage: solution.sh report [-n N] MANIFEST",
      "seconds": 1172.5,
      "completion_tokens": 16130,
      "driver_tokens": 15473,
@@ -245,6 +245,14 @@
  "rescored_from": "llm/results/pair-eval-joined/20261126-163519-pair-deepseek-kt-nav-qwen3.8-s1.json",
  "rescored_tasks": [
   "py_build",
+  "py_release",
   "sh_log_report"
- ]
+ ],
+ "rescore_tools": {
+  "python3": "Python 3.15.2 (/home/sigura/.devbox/conda/envs/llm_coder/bin/python3)",
+  "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu) (/usr/bin/bash)",
+  "awk": "mawk 1.3.4 20240123 (/usr/bin/awk)",
+  "kotlinc": "info: kotlinc-jvm 2.4.255-SNAPSHOT (JRE 21.0.10-internal-adhoc.rattler.src) (/home/sigura/.devbox/conda/envs/llm_coder/bin/kotlinc)",
+  "java": "openjdk version \"21.0.10-internal\" 2026-01-20 (/home/sigura/.devbox/conda/envs/llm_coder/bin/java)"
+ }
 }

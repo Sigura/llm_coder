@@ -38,9 +38,9 @@
  "summary": {
   "all": {
    "tasks": 6,
-   "pass@1": 2,
+   "pass@1": 3,
    "pass@2": 5,
-   "tests@1": 4.686,
+   "tests@1": 4.742,
    "tests@2": 5.783,
    "capped": 0,
    "seconds": 12514.6,
@@ -58,9 +58,9 @@
   },
   "python": {
    "tasks": 3,
-   "pass@1": 1,
+   "pass@1": 2,
    "pass@2": 3,
-   "tests@1": 2.844,
+   "tests@1": 2.9,
    "tests@2": 3.0,
    "capped": 0,
    "seconds": 5287.0,
@@ -101,9 +101,9 @@
    "lang": "python",
    "attempts": [
     {
-     "passed": false,
+     "passed": true,
      "capped": false,
-     "output": "FAIL test_plan_errors:     ~~~~~~^^^^^^^^^^^^^^^^^^\n    File \"/tmp/ce-py_build-38m70ga_/test.py\", line 9, in raises\n      raise AssertionError(f\"no {exc.__name__} for {fn.__name__}{args!r}\")\n  AssertionError: no ValueError for plan('', {}, [])\n17/18 passed",
+     "output": "18/18 passed",
      "seconds": 1097.0,
      "completion_tokens": 7558,
      "driver_tokens": 6676,
@@ -234,6 +234,14 @@
  "rescored_from": "llm/results/pair-eval-joined2/20261126-220524-pair-deepseek-kt-nav-deepseek-kt-s1.json",
  "rescored_tasks": [
   "py_build",
+  "py_release",
   "sh_log_report"
- ]
+ ],
+ "rescore_tools": {
+  "python3": "Python 3.15.2 (/home/sigura/.devbox/conda/envs/llm_coder/bin/python3)",
+  "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu) (/usr/bin/bash)",
+  "awk": "mawk 1.3.4 20240123 (/usr/bin/awk)",
+  "kotlinc": "info: kotlinc-jvm 2.4.255-SNAPSHOT (JRE 21.0.10-internal-adhoc.rattler.src) (/home/sigura/.devbox/conda/envs/llm_coder/bin/kotlinc)",
+  "java": "openjdk version \"21.0.10-internal\" 2026-01-20 (/home/sigura/.devbox/conda/envs/llm_coder/bin/java)"
+ }
 }

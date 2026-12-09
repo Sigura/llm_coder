@@ -3,6 +3,12 @@
 Analysis of stored results only (2026-12-09). Rows: `results/joined-failures/failures.csv`.
 A row is one failed task-run: a task not solved in either of the two attempts of one run.
 
+Second pass (same day): after an outside review the CSV was corrected, four hidden tests were checked against the
+task text, the stored runs were rescored again, and `stack/scripts/verify_failures.py` now re-checks every row (see
+[Checking the rows](#checking-the-rows)). The tables below are counted from the corrected CSV with
+`python3 stack/scripts/verify_failures.py --tables`. Every changed row is listed in
+[Changed rows](#changed-rows); the CSV before this pass is `git show 148c64c:results/joined-failures/failures.csv`.
+
 ## How the rows were made
 
 - For each row I read the task text, the final code (the last fenced block, as the harness extracts it) and the
@@ -14,6 +20,11 @@ A row is one failed task-run: a task not solved in either of the two attempts of
   handles it but is wrong on a boundary or an unusual input.
 - "First draft" is attempt 1. In the review setups, burnish stores attempt 1 only after the review fix, so the
   draft from before the review is not available. Attempt 2 sees the failing hidden-test output of attempt 1.
+- `hidden_failed`, `final_failing_tests` and the classes are for the tests the rows were classified with (commit
+  `9fc6577^`). `rescore_failed` and `solved_after_rescore` are for the current tests (after both rescores).
+- `evidence_task_quote` is a word-for-word quote of the task text the model saw (fragments joined by ` ... `);
+  `evidence_note` is my comment. `minimal_fix` names a diff in `results/joined-failures/minimal-fixes/` that
+  repairs only the named defect, and `minimal_fix_failed` is the number of tests that still fail with it.
 
 ## Inventory
 
@@ -57,44 +68,56 @@ tasks (`deepseek-v4.1-flash-kt-placebo-joined-s1.partial.json`).
 
 ## Classes
 
-| setup | rows | 1 missed | 2 edge | 3 logic | 4 integr. | 5 crash | 6 format | 7 cut off | 8 task/test | low conf. |
-|---|---|---|---|---|---|---|---|---|---|---|
-| DeepSeek alone | 16 | 1 | 6 | 6 | 0 | 0 | 1 | 0 | 2 | 0 |
-| DS + Qwen3.8 review | 13 | 0 | 8 | 2 | 0 | 1 | 1 | 0 | 1 | 3 |
-| DS + Qwen3.8 review + compile gate | 10 | 1 | 3 | 3 | 2 | 0 | 0 | 0 | 1 | 1 |
-| DS + DeepSeek review | 10 | 1 | 4 | 3 | 0 | 1 | 0 | 1 | 0 | 3 |
-| DS>DS pair | 11 | 1 | 4 | 4 | 0 | 0 | 0 | 0 | 2 | 2 |
-| all | 60 | 4 | 25 | 18 | 2 | 2 | 2 | 1 | 6 | 9 |
+| setup | rows | 1 missed | 2 edge | 3 logic | 4 integr. | 5 crash | 6 format | 7 cut off | 8 task/test | low conf. | solved after rescore |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| DeepSeek alone | 16 | 1 | 6 | 6 | 0 | 0 | 1 | 0 | 2 | 0 | 2 |
+| DS + Qwen3.8 review | 13 | 0 | 7 | 3 | 0 | 1 | 1 | 0 | 1 | 2 | 1 |
+| DS + Qwen3.8 review + compile gate | 10 | 1 | 3 | 3 | 2 | 0 | 0 | 0 | 1 | 1 | 1 |
+| DS + DeepSeek review | 10 | 1 | 4 | 3 | 0 | 1 | 0 | 1 | 0 | 3 | 0 |
+| DS>DS pair | 11 | 1 | 4 | 4 | 0 | 0 | 0 | 0 | 2 | 1 | 2 |
+| all | 60 | 4 | 24 | 19 | 2 | 2 | 2 | 1 | 6 | 7 | 6 |
 
-| language | rows | 1 missed | 2 edge | 3 logic | 4 integr. | 5 crash | 6 format | 7 cut off | 8 task/test | low conf. |
-|---|---|---|---|---|---|---|---|---|---|---|
-| python | 24 | 3 | 14 | 4 | 0 | 1 | 0 | 0 | 2 | 4 |
-| bash | 31 | 1 | 9 | 11 | 2 | 1 | 2 | 1 | 4 | 3 |
-| kotlin | 5 | 0 | 2 | 3 | 0 | 0 | 0 | 0 | 0 | 2 |
+| language | rows | 1 missed | 2 edge | 3 logic | 4 integr. | 5 crash | 6 format | 7 cut off | 8 task/test | low conf. | solved after rescore |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| python | 24 | 3 | 14 | 4 | 0 | 1 | 0 | 0 | 2 | 4 | 2 |
+| bash | 31 | 1 | 8 | 12 | 2 | 1 | 2 | 1 | 4 | 1 | 4 |
+| kotlin | 5 | 0 | 2 | 3 | 0 | 0 | 0 | 0 | 0 | 2 | 0 |
+| all | 60 | 4 | 24 | 19 | 2 | 2 | 2 | 1 | 6 | 7 | 6 |
 
-9 rows have low confidence. Their second class: 2 in 3 rows, 8 in 3 rows (py_release × 2: the `*` and prerelease
-wording; py_table: a line that ends in an escaped `|`), and 1, 5 and 6 in one row each.
+Before this pass: edge 25, logic 18, low confidence 9. The sh_files row moved from edge to logic (its cause was
+wrong, see [Changed rows](#changed-rows)), and two rows got high confidence after a minimal fix. 7 rows have low
+confidence. Their second class: 2 in 3 rows (kt_booking × 2: wrong logic or edge case; py_build: crash or edge case),
+8 in 3 rows (py_release × 2: the `*` and prerelease wording; py_table: a line that ends in an escaped `|`), 6 in one
+row. "Solved after rescore" counts rows whose task-run passes the current tests in some attempt; all 6 class-8 rows
+are among them.
 
 Attempt 1 compared with the final attempt: in 15 rows the final attempt fails exactly the same tests as attempt 1.
 In 30 rows it fixed some tests and still fails the rest. In 10 rows the rewrite broke tests that passed in attempt 1.
 In 5 rows attempt 1 crashed or timed out, so there is no test list to compare.
 
 Reviews and navigators (44 rows): 7 named the defect but the fix failed; 37 did not name it. In 5 of those 37, the
-reviewer or navigator asked for the change that caused the failure: py_release Qwen3.8 s1 and s2 ("remove the
-prerelease check for `*`"), sh_ops compile gate s2 ("run cmd_retry without the subshell"), kt_booking pair s2 (a
-correct merge condition called a bug, after which `add` was rewritten and broken), and py_table compile gate s1
-(low confidence).
+reviewer or navigator may have asked for the change that caused the failure. 3 are clear: py_release Qwen3.8 s1
+and s2 (both reviews: "remove the prerelease check for `*`"; a 1-line minimal fix undoes it) and sh_ops compile
+gate s2 ("run cmd_retry without the subshell"). 2 are weak:
+- kt_booking pair s2: the attempt-1 navigator called the merge condition wrong and then wrote "No defect there" in
+  the same note, so it did not ask for a change. The attempt-2 navigator claimed a false defect in `add`
+  ("intervals with ce<s are appended after insertion, unsorted"), and the attempt-2 rewrite broke `add`. The draft
+  it reviewed is not stored, so the link rests on the line it quotes.
+- py_table compile gate s1: the attempt-1 review asked for the rule `cur_w + 1 < width`, which is the task's rule
+  for words wider than the width; the code then applied piece-breaking to every word that does not fit.
 
 ## Check a: the three tasks that almost never pass
 
-**sh_log_report (0 of 10 runs).** The main blocker is a test of something the task text does not state.
+**sh_log_report (0 of 10 runs; 4 of 10 after both rescores).** The main blocker was a test of something the
+task text does not state.
 - `bad_stderr` checks that `words -z` prints exactly one line on stderr. The task says only "prints a usage
   message to stderr". 8 of 10 final attempts fail it, because they print a multi-line usage for all four
   subcommands. The reference prints one line. Attempt 2 sees "expected: 1, actual: 6" and still cannot tell what
   is wanted.
 - In 2 runs (DeepSeek alone s1, pair s1) `bad_stderr` is the only failing test. In 2 more (DeepSeek alone s2, pair
   s2) the only other failure is `newline_value`: a CRLF inside a quoted CSV value must become `\n`. The task says
-  that lines may end with `\r\n`, but not what happens to a CRLF inside a quoted value (low confidence).
+  that lines may end with `\r\n`, but not what happens to a CRLF inside a quoted value. The test now accepts the
+  CR kept in the value (second rescore below), and these 2 runs pass too.
 - The other failures are model errors on stated behaviour: CRLF after a closing quote, `top_words` lines without
   the two-space indent, a manifest column read wrongly, and one mawk syntax error.
 
@@ -112,16 +135,17 @@ The failures come from bash traps, not from unclear text:
   `0.0K` for every value.
 - `dupes` broken or groups in the wrong order (4 runs), and `tree -L` going one level too deep (1 run).
 
-Task or test problems in other tasks:
+Task or test problems in other tasks (decisions in [Hidden tests against the task text](#hidden-tests-against-the-task-text)):
 - py_build `test_rules_continuation`: a backslash before `\r\n` must continue the line. The task never mentions
-  CRLF. It is the only failing test in DS + Qwen3.8 review s2 (17/18).
+  CRLF. It is the only failing test in DS + Qwen3.8 review s2 (17/18). Dropped on Dec 9.
 - py_build `plan("", {}, [])` must raise `ValueError`. The task does not say what happens with no rules and no
-  goals (low confidence).
-- py_release: `~>1` must be an invalid range, but npm accepts `~>` (low confidence; never the main failure).
+  goals. Dropped in the second pass.
+- py_release: `~>1` must be an invalid range, but npm accepts `~>` (never the main failure). Dropped in the second
+  pass.
 - py_release: "An empty set or `*` matches any release" was read by the Qwen3.8 reviewer as "also prereleases".
-  The prerelease rule in the text says otherwise, but the wording invites the mistake (low confidence).
+  The prerelease rule in the text says otherwise, but the wording invites the mistake (low confidence). Kept.
 - py_table: a line that ends in an escaped `\|` must be rejected as "not wrapped in `|`". This can be derived from
-  the text, but it is not said directly (low confidence).
+  the text, but it is not said directly (low confidence). Kept.
 
 ## Check b: tests that fail most often
 
@@ -134,21 +158,25 @@ Counted over the final attempts of the 60 rows, from the re-run (full test lists
 | sh_ops | backup_out | 7 | 5 |
 | sh_log_report | newline_value | 6 | 5 |
 | sh_log_report | report_n_no_enabled_crlf | 6 | 3 |
-| sh_ops | E (dotenv `\\` escape) | 5 | 4 |
-| sh_log_report | report | 4 | 3 |
-| sh_ops | backup_prune_error | 4 | 4 |
+| sh_ops | E | 5 | 4 |
 | sh_files | dupes | 4 | 3 |
 | sh_files | dupes_trailing_slash | 4 | 3 |
+| sh_log_report | report | 4 | 3 |
+| sh_ops | A | 4 | 3 |
+| sh_ops | B | 4 | 3 |
+| sh_ops | C | 4 | 3 |
 
-Next with 4 rows each are sh_ops dotenv tests A, B, C and D, which fail together whenever the dotenv parser fails.
+`E` is the sh_ops dotenv `\\` escape; A, B, C and D are the other dotenv values, which fail together whenever the
+dotenv parser fails. Next with 4 rows is `sh_files report` (it uses `dupes`). This table counts the tests the rows
+were classified with; `bad_stderr` and `newline_value` pass in 4 of their rows after the rescores.
 
 ## Check c: how far off
 
 | hidden tests failed in the final attempt | rows | classes |
 |---|---|---|
-| 1 or 2 | 28 | edge 16, task/test 6, missed 4, crash 1, logic 1 |
-| 3 to 5 | 17 | edge 7, logic 6, format 2, integration 2 |
-| 6 or more | 15 | logic 11, edge 2, cut off 1, crash 1 |
+| 1 or 2 | 28 | edge 16, task/test 6, missed 4, logic 1, crash 1 |
+| 3 to 5 | 17 | logic 7, edge 6, integr 2, format 2 |
+| 6 or more | 15 | logic 11, edge 2, crash 1, cut 1 |
 
 Near misses are mostly edge cases and stand problems. Far misses are mostly wrong logic, usually one broken
 subcommand or function that many tests use.
@@ -156,19 +184,19 @@ subcommand or function that many tests use.
 ## Findings
 
 1. **Class 8 is small, but it decides one task.** It is the main class in 6 of 60 rows (sh_log_report 4,
-   py_build 2). With those tests fixed, 3 task-runs would pass for sure and 3 more probably (out of 120). That does
-   not change the pooled ranking of setups, but "sh_log_report is solved by no setup" is mostly one test,
-   `bad_stderr`. *Supports: task fixes* (state "one line" or drop the line count; state CRLF in py_build or drop
-   that assertion).
-2. **Most failures are stated details at a boundary, not misunderstood tasks.** Edge cases are 25 of 60 rows,
+   py_build 2). With those tests fixed (Dec 9 and the second pass), all 6 task-runs pass (out of 120). The pooled
+   pass@2 order of the setups changes a little (see [Second rescore](#second-rescore)), and "sh_log_report is solved
+   by no setup" was mostly one test, `bad_stderr`. *Supports: task fixes* (done: the tests no longer check the
+   unstated details; the task texts are fixed for new runs).
+2. **Most failures are stated details at a boundary, not misunderstood tasks.** Edge cases are 24 of 60 rows,
    missed requirements 4, and 28 rows are 1 or 2 tests short. The failing behaviour is stated in the text in every row
    except the 6 class-8 rows (and a few secondary failures). *Supports: guarded polish loop* (checking the code against test inputs finds these).
 3. **A second try can make things worse.** In 10 of 60 rows the last rewrite broke tests that had passed. In 15
    rows the same tests failed again, even though attempt 2 saw the failing test output. *Supports: guarded polish
    loop*, with a guard that keeps the better version and rejects a rewrite that breaks passing checks.
 4. **Reviews rarely find the defect, and sometimes cause it.** Of 44 rows with a reviewer or navigator, 7 named
-   the defect (and the fix still failed), and 5 asked for the change that broke the code (one of them low
-   confidence). The two py_release
+   the defect (and the fix still failed), and 3 clearly asked for the change that broke the code (2 more are weak
+   cases). The two py_release
    reviews made claims about the task that the text contradicts. *Supports: requirement checklist in the review*,
    if each finding must quote the sentence of the task it relies on. Without the quote, the checklist would repeat
    the wrong claims.
@@ -199,10 +227,166 @@ task-runs now pass, all on attempt 2, so pass@1 does not change anywhere:
 The other 27 files keep their pass@2. Quality (tests@2) rises by at most 0.06 per 6-task run. The two "probable"
 rows from finding 1 stay failed: they also fail `newline_value` (sh_log_report) or `plan("", {}, [])` (py_build),
 and I did not change those tests. Over the 20 classified runs, sh_log_report is now solved in 2 of 10 runs (before:
-0 of 10). config-study.md and ff-study.md now show these rescored numbers.
+0 of 10). config-study.md and ff-study.md now show these rescored numbers. After the second rescore below it
+is 4 of 10.
+
+## Second rescore
+
+Three more test changes (see the next section), then the same rescore as on Dec 9, again from the stored code of
+the 31 original files, with no model calls:
+
+```
+xargs -d '\n' python3 stack/scripts/rescore_joined.py --out results/joined-failures/rescored \
+    --tasks sh_log_report,py_build,py_release < list-of-31-result-files
+```
+
+The rescored files now also record `rescore_tools` (the versions of python3, bash, awk, kotlinc and java). All 12
+references still pass. Changes against the Dec 9 rescore:
+
+| setup | seed | set | task | attempts Dec 9 | attempts now |
+|---|---|---|---|---|---|
+| DeepSeek alone | 2 | joined | sh_log_report | -- | -+ |
+| DS>DS pair | 2 | joined | sh_log_report | -- | -+ |
+| DS + Qwen3.8 review + compile gate | 1 | joined2 | py_build | -- | -+ |
+| DS + Qwen3.8 review | 2 | joined2 | py_build | -+ | ++ |
+| DeepSeek alone | 1 | joined2 | py_build | -+ | ++ |
+| DeepSeek alone | 2 | joined2 | py_build | -+ | ++ |
+| DS>DS pair | 1 | joined2 | py_build | -+ | ++ |
+| DS>DS pair | 2 | joined2 | py_build | -+ | ++ |
+| DS + DeepSeek review | 2 | joined2 | py_build | -+ | ++ |
+| DS + DeepSeek review | 2 | joined | py_release | -+ | ++ |
+| DS + DeepSeek review + smoke | 1 | joined2 | py_build | -+ | ++ |
+| DS>DS pair + smoke | 1 | joined2 | py_build | -+ | ++ |
+
+`-` is a failed attempt, `+` a passed one. 3 more task-runs of the 20 classified runs pass (pass@2), and attempt 1
+now passes in 9 task-runs (8 of them py_build: attempt 1 failed only on `plan("", {}, [])`). Solved task-runs per
+setup over the 20 classified runs (24 task-runs per setup):
+
+| setup | pass@2 classified | pass@2 Dec 9 | pass@2 now | pass@1 classified | pass@1 Dec 9 | pass@1 now |
+|---|---|---|---|---|---|---|
+| DeepSeek alone | 8 | 9 | 10 | 2 | 2 | 4 |
+| DS + Qwen3.8 review | 11 | 12 | 12 | 4 | 4 | 5 |
+| DS + Qwen3.8 review + compile gate | 14 | 14 | 15 | 6 | 6 | 6 |
+| DS + DeepSeek review | 14 | 14 | 14 | 7 | 7 | 9 |
+| DS>DS pair | 13 | 14 | 15 | 5 | 5 | 7 |
+| all | 60 | 63 | 66 | 24 | 24 | 31 |
+
+The 60 rows stay rows: they failed under the tests they were classified with. 6 of them are solved after the
+rescores (`solved_after_rescore`). The other docs that read the rescored files (config-study.md, ff-study.md,
+pair-eval-*.md, tests-overview.md) still show the Dec 9 numbers.
+
+## Hidden tests against the task text
+
+Rule: every hidden assertion must follow from the task text. I read all hidden tests of the 12 tasks against their
+task text. Every assertion not listed here follows from a sentence of the text (sh_ops, sh_files, sh_net,
+py_patcher, py_scheduler, py_splitter, kt_cache_render and kt_booking have no open case). The cases:
+
+| task | test | assertion | decision | supporting sentence or reason |
+|---|---|---|---|---|
+| sh_log_report | bad_stderr | `words -z` prints exactly one line on stderr | loosened on Dec 9: any text on stderr; kept like that | "An invalid option or a non-positive/non-integer N prints a usage message to stderr and exits 2." A usage message is some text; its length is not stated. |
+| sh_log_report | newline_value | a CRLF inside a quoted value prints as `\n` | loosened: the CR may stay in the value (`multi`, CR, `\n`, `line` also passes) | The task says lines may end with `\r\n` and that embedded newlines print as `\n`; it does not say whether the CR of an embedded CRLF belongs to the value. 3 of the 6 final attempts that fail it print `multi`, CR, `\n`, `line`. |
+| py_build | test_rules_continuation | a backslash before `\r\n` continues the line | dropped on Dec 9 | The task never mentions CRLF. |
+| py_build | test_plan_errors | `plan("", {}, [])` raises `ValueError` | dropped | "With no goals, the goal is the first target of the rules." With no rules there is no first target, and the text does not say what happens then. |
+| py_release | test_invalid_ranges | `~>1` is an invalid range | dropped | The grammar has no `~>`, but the task asks for "npm-style" ranges and npm accepts `~>` as `~`. The text points both ways. |
+| py_release | test_satisfies_table, test_resolve_prerelease_rules | `*` does not match `5.0.0-a`; `jest: "*"` picks 29.7.0, not 30.0.0-rc.1 | kept | "a version with a prerelease only satisfies a set if some comparator in that set has a version with the same `MAJOR.MINOR.PATCH` and a prerelease" applies to every set; `*` has no such comparator. |
+| py_table | test_parse_errors | a header line that ends in a backslash before its last pipe raises | kept | "cells are the parts between unescaped [pipe] characters" and "[backslash-pipe] inside a cell stands for a literal [pipe]": the last pipe is escaped, so the line has no closing unescaped pipe. |
+
+Smaller cases that follow from the text and stay: sh_net `merge_no_final_newline` (a last line without a newline
+is still a line), py_splitter header names are not stripped (only "values are not stripped" is said, and nothing
+strips), py_patcher a recipe step may have extra keys (the text lists keys but does not forbid others).
+
+## Task text changes (new runs only)
+
+The stored runs were written against the old text, so these changes do not change any stored score:
+- The six Python tasks end with "Environment: Python 3.15 (CPython).", as the bash tasks state their environment.
+- sh_log_report: `task.toml` wrote `` `\n` `` and `` `\r\n` `` with single backslashes inside a TOML string, so the
+  model saw a real line break (and CR LF) between the backticks, e.g. "printed as the two characters `<line
+  break>`". They are now `\\n` and `\\r\\n` in the file, so the model sees `\n` and `\r\n`. No other task text had
+  this problem.
+
+## Python version
+
+The hidden tests run with `python3` on PATH. In the container that is Python 3.15.2 (conda env `llm_coder`,
+installed 2026-11-10, before all joined runs; there is no other python3 on PATH). The result files do not record
+it, so for the stored runs this is inferred. New result files record it: `eval_pair.py` writes `meta.tools`, and
+the rescored files `rescore_tools` (python3, bash, awk, kotlinc, java). burnish's `run_coding_eval.py` is
+read-only in this container, so its result files do not record it yet.
+
+On Python 3.15, `typing.get_origin(str | int)` is `typing.Union`; on 3.13 and older it is `types.UnionType`. Code
+that checks only `typing.Union` fails 4 more py_release tests there (test_good, test_none_optional,
+test_union_and_dict_key_path, test_union_order: "unsupported annotation"). I re-ran every attempt of every Python
+task-run of the 31 joined files under Python 3.12.3 (`/usr/bin/python3.12`; there is no 3.13 here), with the
+current tests:
+
+```
+xargs -d '\n' python3 stack/scripts/rescore_joined.py --out /tmp/py312 --python python3.12 \
+    --tasks py_patcher,py_release,py_scheduler,py_splitter,py_table,py_build < list-of-31-result-files
+```
+
+Of 93 Python task-runs (60 in the 20 classified runs), 9 fail more tests under 3.12, all py_release with the
+`str | int` check. 4 of them change from solved to failed: DeepSeek alone s2 (the only one in the classified runs),
+DS + DeepSeek review + smoke s1, DS + Qwen3.8 review + smoke s1 and DS>DS pair + smoke s1. None changes from failed
+to solved. The scores stay the 3.15 scores.
+
+## Minimal fixes
+
+For the low-confidence rows I patched only the named defect in a copy of the final code and re-ran the tests the
+rows were classified with. The diffs are in `results/joined-failures/minimal-fixes/`; `verify_failures.py` applies
+them and checks the result.
+
+| row | defect fixed | changed lines | tests failing after the fix | result |
+|---|---|---|---|---|
+| kt_booking, DS + DeepSeek review, s1 | after `T`, H, M and S in order, any subset | 18 -> 6 | 0 of 19 | cause confirmed |
+| kt_booking, DS + Qwen3.8 review + compile gate, s2 | the same | 21 -> 7 | 0 of 19 | cause confirmed |
+| py_build, DS + DeepSeek review, s1 | run toposort before the up-to-date check | 1 moved | 0 of 18 | cause confirmed, evidence reworded |
+| py_release, DS + Qwen3.8 review, s1 | prerelease rule also for a set without comparators | 1 | 1 of 28 (test_container_types, listed in other_failures) | cause confirmed |
+| py_release, DS + Qwen3.8 review, s2 | the `any` branch returns `not v.prerelease` | 1 | 0 of 28 | cause confirmed |
+| py_table, DS>DS pair, s2 | reject a line that ends in `\|` | 1 | 0 of 20 | cause confirmed |
+| sh_files, DS + Qwen3.8 review, s1 | the three `printf` calls of `flush_group` write to `>&3` | 3 | 0 of 57 | cause corrected |
+| sh_ops, DS>DS pair, s2 | dotenv duplicate-key bookkeeping | 3 -> 2 | 1 of 71 (no_dashdash, listed in other_failures) | cause corrected |
+
+The ninth low-confidence row (sh_log_report, DS + DeepSeek review, s2) has no solution code in its final attempt,
+so there is nothing to patch.
+
+## Checking the rows
+
+`python3 stack/scripts/verify_failures.py` re-runs, for each CSV row, the hidden tests on the stored final-attempt
+code: with the tests of `9fc6577^` it compares `hidden_failed`/`hidden_total` and the failing test names, and with
+the current tests `rescore_failed` and `solved_after_rescore`. It applies the minimal-fix diffs, and checks that
+every fragment of `evidence_task_quote` is in the task text of `9fc6577^` word for word (runs of whitespace count
+as one space). It prints the tool versions first. Last run: 60 of 60 rows match, the 5 Kotlin rows included. It
+takes about 4 minutes with `--jobs 6`.
+
+The test names in `final_failing_tests` are the names the harness prints: `FAIL human 1023487` is one check of
+sh_files (the `human` checks run in a loop, one named check per value, which is how sh_files has 57 tests).
+
+## Changed rows
+
+The CSV before this pass: `git show 148c64c:results/joined-failures/failures.csv`.
+
+- All rows: `evidence_task_text` is split into `evidence_task_quote` and `evidence_note`; quotes that were not word
+  for word were corrected (kt_cache_render s2: "only when"; py_table DeepSeek alone s1: "A wide (2-column)
+  character"; py_patcher compile gate s1: the empty-word sentence; and others that mixed quote and comment). New
+  columns: `rescore_failed`, `solved_after_rescore`, `minimal_fix`, `minimal_fix_failed`, `minimal_fix_note`.
+- sh_files, DS + Qwen3.8 review, s1. Old: class 2 (edge case), low, second class 1; evidence_test "dupes: group of
+  size 5 printed before group of size 1536"; evidence_code "l.220 'sort -z -t "$SEP" -k1,1n -k2,2' on NEGSIZE key
+  still gives ascending sizes". New: class 3 (wrong logic), high; the sort is correct, but `flush_group` prints to
+  stdout and fd 3 (opened on the temp file) is never written, so the size sort gets no input.
+- sh_ops, DS>DS pair, s2. Old: low, second class 5; evidence_code "awk dotenv parser returns empty output under
+  mawk (out= ''), no error". New: high; `emit()` only ever sets `keys[k]` to "" and END skips every key with
+  `keys[k] == ""`, so dotenv prints nothing under any awk.
+- py_build, DS + DeepSeek review, s1. Old evidence_code: "plan walks the reachable targets recursively with no
+  visited set (RecursionError in _is_pattern)". New: the up-to-date check recurses before toposort runs.
+- kt_booking, DS>DS pair, s2. Old review_named_defect: "no (att-1 navigator wrongly called the merge condition a
+  bug; the rewrite broke add)". New: the attempt-1 navigator retracted the claim in the same note ("No defect
+  there"); the attempt-2 navigator claimed a false defect in `add`, and the draft it reviewed is not stored.
+- sh_log_report, DS + DeepSeek review, s2: `rescore_failed` is 36; the stored rescore output is cut before the
+  `x/y passed` line (stderr comes last), so the number is from the re-run.
 
 ## Re-runs and limits
 
+- Second pass: `verify_failures.py` re-ran the final attempt of all 60 rows (the 5 Kotlin rows included) with the
+  tests of `9fc6577^`; failed/total and the failing test names match the CSV in every row.
 - Re-ran the hidden tests on attempt 1 and the final attempt of all 60 rows (120 runs). I copied the harness
   method: the same helper files and a 60 s limit. Every stored score matched the re-run, except one attempt that
   timed out in the re-run, so the tests have not changed in a way that matters. The 5 differences:

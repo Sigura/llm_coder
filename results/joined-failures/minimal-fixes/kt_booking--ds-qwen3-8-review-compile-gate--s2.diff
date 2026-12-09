@@ -1,0 +1,38 @@
+--- a/solution.kt
++++ b/solution.kt
+@@ -41,28 +41,14 @@
+     if (i < n && rest[i] == 'T') {
+         i++
+         val tStart = i
+-        // optional H
+-        if (i < n && rest[i] in '0'..'9') {
+-            val h = readNumber()
+-            require(i < n && rest[i] == 'H') { "invalid duration" }
++        var last = 0
++        while (i < n && rest[i] in '0'..'9') {
++            val v = readNumber()
++            val rank = if (i < n) "HMS".indexOf(rest[i]) + 1 else 0
++            require(rank > last) { "invalid duration" }
+             i++
+-            timeSeconds = Math.addExact(timeSeconds, Math.multiplyExact(h, 3600L))
+-            anyTime = true
+-        }
+-        // optional M
+-        if (i < n && rest[i] in '0'..'9') {
+-            val m = readNumber()
+-            require(i < n && rest[i] == 'M') { "invalid duration" }
+-            i++
+-            timeSeconds = Math.addExact(timeSeconds, Math.multiplyExact(m, 60L))
+-            anyTime = true
+-        }
+-        // optional S
+-        if (i < n && rest[i] in '0'..'9') {
+-            val sec = readNumber()
+-            require(i < n && rest[i] == 'S') { "invalid duration" }
+-            i++
+-            timeSeconds = Math.addExact(timeSeconds, sec)
++            timeSeconds = Math.addExact(timeSeconds, Math.multiplyExact(v, longArrayOf(3600L, 60L, 1L)[rank - 1]))
++            last = rank
+             anyTime = true
+         }
+         require(i > tStart && anyTime) { "invalid duration" }

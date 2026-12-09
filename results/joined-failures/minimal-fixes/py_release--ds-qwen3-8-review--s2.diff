@@ -1,0 +1,11 @@
+--- a/solution.py
++++ b/solution.py
+@@ -362,7 +362,7 @@
+ 
+ def _satisfies_set(v, s):
+     if s[0] == "any":
+-        return True
++        return not v.prerelease
+     _, comps, pre_bases = s
+     if v.prerelease:
+         if v.base not in pre_bases:
