@@ -20,17 +20,6 @@ JOINED = {"tasks-joined", "tasks-joined2"}
 KT_SINCE = "20261122"  # KTransformers FP8 replaced llama.cpp UD-Q2_K_XL as the DeepSeek server on :8080 (PR #5)
 WRITER = {"deepseek-v4.1-flash": "ds", "qwen3.8-27b": "q8", "qwen3.6-35b-a3b-mtp": "q6"}
 PAIR_DIRS = ["pair-eval", "pair-eval-joined", "pair-eval-joined2", "ff-study", "config-study"]
-# joined runs rescored after the Dec 9 test fixes (rescore_joined.py, docs/joined-failures.md)
-JOINED_RESCORED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "results", "joined-failures",
-                               "rescored")
-
-
-def load(path):
-    rescored = os.path.join(JOINED_RESCORED, os.path.basename(path)[:-len(".json")] + "-rescored.json")
-    if os.path.exists(rescored):
-        with open(rescored) as f:
-            return json.load(f)
-    return pm.load(path)
 
 
 def ds_engine(stamp):
@@ -42,7 +31,7 @@ def burnish_runs():
         if path.endswith("-rescored.json"):
             continue
         base = os.path.basename(path)
-        d = load(path)
+        d = pm.load(path)
         a = d["args"]
         writer = WRITER.get(a.get("model"))
         if not writer or a.get("ref") or a.get("rescore"):
@@ -84,7 +73,7 @@ def pair_runs():
                 continue
             tag = m["tag"] or ""
             joined = sub != "pair-eval" and ("joined" in tag or sub.startswith("pair-eval-joined"))
-            d = load(path)
+            d = pm.load(path)
             a = d["args"]
             practice = f"nav-{pm.MODELS[m['nav']][0]}" + "".join(
                 f"-{k}" for k, on in (("tdd", a.get("tests_first")), ("keep", a.get("keep_unrevised")),
