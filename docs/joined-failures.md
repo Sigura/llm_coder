@@ -18,8 +18,9 @@ A row is one failed task-run: a task not solved in either of the two attempts of
 ## Inventory
 
 All 20 expected runs exist (5 setups, 2 seeds, 2 task sets of 6 tasks). No run is missing. Per-run pass@2
-matches the table in ff-study.md ("Seed 2 on the 12 joined tasks") for all 20 runs. The per-task solve rates in
-config-study.md (sh_log_report 0 of 10, sh_ops 1 of 10, sh_files 2 of 10) match too.
+matched the table in ff-study.md ("Seed 2 on the 12 joined tasks") for all 20 runs. The per-task solve rates in
+config-study.md (sh_log_report 0 of 10, sh_ops 1 of 10, sh_files 2 of 10) matched too. Both files were checked
+before the rescore below; they now show the rescored numbers.
 
 Burnish files are in `~/burnish/eval/coding/results/`; pair files are in `llm/results/pair-eval-joined*/`.
 
@@ -198,7 +199,7 @@ task-runs now pass, all on attempt 2, so pass@1 does not change anywhere:
 The other 27 files keep their pass@2. Quality (tests@2) rises by at most 0.06 per 6-task run. The two "probable"
 rows from finding 1 stay failed: they also fail `newline_value` (sh_log_report) or `plan("", {}, [])` (py_build),
 and I did not change those tests. Over the 20 classified runs, sh_log_report is now solved in 2 of 10 runs (before:
-0 of 10). The per-task tables in config-study.md and the run tables in ff-study.md still show the old tests.
+0 of 10). config-study.md and ff-study.md now show these rescored numbers.
 
 ## Re-runs and limits
 
