@@ -18,6 +18,8 @@ GLOBAL_ENV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "con
 LLM_ROOT = next(line.split("=", 1)[1].strip().strip("'\"") for line in open(GLOBAL_ENV) if line.startswith("LLM_ROOT="))
 PAIR = os.path.join(LLM_ROOT, "results", "pair-eval")
 REPORT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "pair-eval-report.md")
+JOINED_RESCORED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "results", "joined-failures",
+                               "rescored")
 
 MODELS = {  # pair label name -> (matrix id, long name, short name)
     "deepseek": ("dsl", "DeepSeek (llama.cpp)", "DSl"),
@@ -76,9 +78,12 @@ LABEL = re.compile(r"pair-(?P<drv>.+?)-nav-(?P<nav>deepseek-kt|deepseek|qwen3\.8
 
 
 def load(path):
-    """A run's results; the -rescored.json version when there is one (hidden tests added Nov 26)."""
+    """A run's results; the -rescored.json version when there is one (hidden tests added Nov 26), and for a joined run
+    the one in results/joined-failures/rescored (two test fixes Dec 9, docs/joined-failures.md)."""
     rescored = path[:-len(".json")] + "-rescored.json"
-    with open(rescored if path.endswith(".json") and os.path.exists(rescored) else path) as f:
+    joined = os.path.join(JOINED_RESCORED, os.path.basename(rescored))
+    with open(joined if os.path.exists(joined) else
+              rescored if path.endswith(".json") and os.path.exists(rescored) else path) as f:
         return json.load(f)
 
 

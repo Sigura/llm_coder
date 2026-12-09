@@ -27,7 +27,7 @@ the outcomes are checked against the expectations written before them ("Open que
   decided 1 task: keep the gate after the revision only. Smoke's seed-1 0.997 was seed noise (seeds 2-3: 0.969,
   0.946).
 - **Single-seed joined-task results are noise-bound.** DS + DeepSeek review solved 5 of 12 joined tasks without FF and
-  10 with FF, although FF changed only 2 attempts; a second no-FF seed then solved 9. The same setup moves by up to 4 of
+  11 with FF, although FF changed only 2 attempts; a second no-FF seed then solved 9. The same setup moves by up to 4 of
   12 between seeds, so on the joined tasks only FF-changed attempts that then passed count as FF's effect.
 - **A judge does not make smoke safe.** A judge call on each smoke mismatch ("is the code or the expectation wrong?")
   cuts the rewrites (failed checks 10 vs 20 on the pair, 14 vs 20-43 on the default) and the time (1.17x no FF vs
@@ -76,15 +76,17 @@ passed" = FF-changed attempts that then passed the hidden tests:
 The compile-gate run on DS + Qwen3.8 review fired on 0 of 40 attempts, so its extra time most likely comes from
 sharing KT with the other lanes, not from the gate.
 
-The 12 joined tasks, pass@2 pooled over joined + joined2 ("from FF" = FF-changed attempts that then passed):
+The 12 joined tasks, pass@2 pooled over joined + joined2 ("from FF" = FF-changed attempts that then passed). Rescored
+Dec 9 after two test fixes ([joined-failures.md](joined-failures.md), "Rescore after two test fixes"); this file's
+joined-task numbers all use the rescored files:
 
 | setup | no FF s1 | FF s1 | from FF | no FF s2 | FF s2 | min/task, no FF s1 | min/task, FF s1 |
 |---|---|---|---|---|---|---|---|
-| DS + Qwen3.8 review | 7 | **11** | 2 | 4 | not run | 41.0 | 46.5 |
-| DS + Qwen3.8 review, compile gate only | 7 | 7 | 0 | 4 | 7 (0 from FF) | 41.0 | 35.9 |
-| DS + DeepSeek review | 5 | 10 | 2 | 9 | not run | 32.3 | 44.9 |
-| nav DS + driver DS (pair) | 8 | 9 | 1 | 5 | not run | 44.8 | 55.8 |
-| DeepSeek alone | 4 | 5 | — | 4 | not run | 19.6 | 36.4 |
+| DS + Qwen3.8 review | 7 | **11** | 2 | 5 | not run | 41.0 | 46.5 |
+| DS + Qwen3.8 review, compile gate only | 7 | 7 | 0 | 5 | 7 (0 from FF) | 41.0 | 35.9 |
+| DS + DeepSeek review | 5 | **11** | 2 | 9 | not run | 32.3 | 44.9 |
+| nav DS + driver DS (pair) | 9 | 9 | 1 | 5 | not run | 44.8 | 55.8 |
+| DeepSeek alone | 5 | 5 | — | 4 | not run | 19.6 | 36.4 |
 
 ## What FF is
 
@@ -160,18 +162,18 @@ pass@2 / quality, time. "FF changed" = attempts where a check failed and a fix t
 
 | setup | 29 tasks, FF | 29 tasks, no FF (mean) | 12 joined, FF | 12 joined, no FF | FF changed (29 / joined) |
 |---|---|---|---|---|---|
-| DeepSeek alone | 21 / 25 / 0.973, 367 min | 19.0 / 24.7 / 0.938, ~160 min | 1 / 5 / 0.925, 437 min | 1 / 4 / 0.902, 235 min | 12 / 9 |
-| DS + DeepSeek review | 18 / 28 / 0.983, 468 min | 21.0 / 26.3 / 0.973, ~266 min | 3 / **10** / **0.976**, 539 min | 3 / 5 / 0.958, 387 min | 8 / 2 |
-| DS + Qwen3.8 review | 20 / **28** / **0.997**, 357 min | 19.7 / 27.0 / 0.988, ~256 min | 4 / **11** / **0.995**, 558 min | 3 / 7 / 0.960, 492 min | 8 / 5 |
-| nav DS + driver DS (pair) | 20 / 26 / 0.979, 567 min | 19.7 / 25.7 / 0.971, ~260 min | 5 / 9 / 0.985, 669 min | 3 / 8 / 0.973, 538 min | 8 / 7 |
-| DS + Qwen3.8 review only on FF fail | 21 / 27 / 0.981, 279 min | 19.7 / 27.0 / 0.988, ~256 min | 0 / 5 / 0.950, 355 min | 3 / 7 / 0.960, 492 min | 12 / 3 |
-| DS + Qwen3.8 review, compile gate only | 18 / 28 / 0.989, 410 min | 19.7 / 27.0 / 0.988, ~256 min | 5 / 7 / 0.960, 431 min | 3 / 7 / 0.960, 492 min | 0 / 1 |
+| DeepSeek alone | 21 / 25 / 0.973, 367 min | 19.0 / 24.7 / 0.938, ~160 min | 1 / 5 / 0.927, 437 min | 1 / 5 / 0.904, 235 min | 12 / 9 |
+| DS + DeepSeek review | 18 / 28 / 0.983, 468 min | 21.0 / 26.3 / 0.973, ~266 min | 3 / **11** / **0.978**, 539 min | 3 / 5 / 0.958, 387 min | 8 / 2 |
+| DS + Qwen3.8 review | 20 / **28** / **0.997**, 357 min | 19.7 / 27.0 / 0.988, ~256 min | 4 / **11** / **0.995**, 558 min | 3 / 7 / 0.962, 492 min | 8 / 5 |
+| nav DS + driver DS (pair) | 20 / 26 / 0.979, 567 min | 19.7 / 25.7 / 0.971, ~260 min | 5 / 9 / 0.985, 669 min | 3 / 9 / 0.975, 538 min | 8 / 7 |
+| DS + Qwen3.8 review only on FF fail | 21 / 27 / 0.981, 279 min | 19.7 / 27.0 / 0.988, ~256 min | 0 / 5 / 0.952, 355 min | 3 / 7 / 0.962, 492 min | 12 / 3 |
+| DS + Qwen3.8 review, compile gate only | 18 / 28 / 0.989, 410 min | 19.7 / 27.0 / 0.988, ~256 min | 5 / 7 / 0.964, 431 min | 3 / 7 / 0.962, 492 min | 0 / 1 |
 | DS + Qwen3.8 review, compile gate + rules2 | 20 / 23 / 0.953, 285 min | 19.7 / 27.0 / 0.988, ~256 min | — | | 0 / — |
 | Qwen3.8 + DeepSeek review | 17 / **24** / **0.962**, 158 min | 12.3 / 20.3 / 0.902, ~161 min | — | | 13 / — |
 
 - On DeepSeek the checks change about 8-12 attempts per 29-task run and turn 1-3 of them into passes; the rest are
   false alarms (4-5 per run) or "fixes" that still fail. Gains are +0 to +1.3 tasks at 1.4-2.2x the time.
-- The joined numbers move far more than FF can explain (DS + DeepSeek review: 10 vs 5 with 2 changed attempts), so
+- The joined numbers move far more than FF can explain (DS + DeepSeek review: 11 vs 5 with 2 changed attempts), so
   joined-task rankings need more seeds before they mean anything.
 - DS + Qwen3.8 review + FF on joined: 6 of 6 vs 3 of 6 without FF; FF changed 4 attempts and 2 of them then
   passed (sh_log_report attempt 2, sh_ops attempt 1; without FF sh_ops failed on a fixture parse error). py_release
@@ -179,24 +181,25 @@ pass@2 / quality, time. "FF changed" = attempts where a check failed and a fix t
 - DS + Qwen3.8 review + FF on joined2: 5 of 6 vs 4 of 6 without FF, quality 0.991 vs 0.983, same time (218 vs 216
   min). FF changed 1 attempt (py_table attempt 1, still failed; passed on attempt 2 as without FF). Gains py_splitter
   and sh_files and the loss py_build (17/18) had no FF change: run-to-run variation. Pooled over the 12 joined tasks:
-  11 vs 7, quality 0.995 vs 0.960, 1.13x the time; 2 of the 4 extra solves come from FF fixes (sh_log_report, sh_ops),
+  11 vs 7, quality 0.995 vs 0.962, 1.13x the time; 2 of the 4 extra solves come from FF fixes (sh_log_report, sh_ops),
   the rest is noise.
-- DS>DS pair + FF on joined: 4 of 6 vs 3 of 6 without FF; FF changed 2 attempts and neither then passed. The gain
-  (py_release on attempt 2) is run-to-run variation; both bash tasks failed with and without FF. 1.19x the time.
+- DS>DS pair + FF on joined: 4 of 6 vs 4 of 6 without FF; FF changed 2 attempts and neither then passed. py_release
+  passed on attempt 2 only with FF and sh_log_report on attempt 2 only without FF, neither from an FF change:
+  run-to-run variation; sh_ops failed with and without FF. 1.19x the time.
 - DS>DS pair + FF on joined2: 5 of 6 vs 5 of 6 without FF, pass@1 4 vs 2, quality 0.992 vs 0.964, 1.33x the time
   (278 vs 209 min). FF changed 5 attempts and 3 then passed: sh_net attempt 1 (failed both attempts without FF), sh_files
   attempt 1 (passed only on attempt 2 without FF) and kt_booking attempt 1 (passed first try without FF too). py_table
   failed both attempts (19/20) after passing on attempt 2 without FF, with no FF change on attempt 2: noise. Pooled over
-  the 12 joined tasks: 9 vs 8, pass@1 5 vs 3, quality 0.985 vs 0.973, 1.24x the time; one solve (sh_net) comes from FF.
+  the 12 joined tasks: 9 vs 9, pass@1 5 vs 3, quality 0.985 vs 0.975, 1.24x the time; one solve (sh_net) comes from FF.
 - DS + Qwen3.8 review only on FF fail, 29 tasks: 21 / 27 / 0.981 in 279 min against the no-FF mean 19.7 / 27.0 /
   0.988 and smoke with review on every attempt 20 / 28 / 0.997 in 357 min. The reviewer ran on 12 attempts (those with
   a failed check); FF changed 12 attempts, 2 fixes then passed (py_semver_range, sh_access_log), 3 attempts passed
   although the check still failed (py_shell_split, sh_e_lowercase, sh_retry: false alarms). Same pass@2 as no FF, quality within noise, +9% time; it saves 22% of the
   always-review smoke run's time but is not better than no FF. Failed: sh_rotate, sh_wordfreq.
 - DS + Qwen3.8 review only on FF fail on the 12 joined tasks: 5 vs 7 without FF and 11 with review on every attempt;
-  pass@1 0 vs 3 and 4, quality 0.950 vs 0.960 and 0.995, 355 vs 492 and 558 min. Joined 2 of 6 (no FF 3, always-review
+  pass@1 0 vs 3 and 4, quality 0.952 vs 0.962 and 0.995, 355 vs 492 and 558 min. Joined 2 of 6 (no FF 3, always-review
   6), joined2 3 of 6 (no FF 4, always-review 5). The checks failed on only 3 attempts, so the reviewer ran on 3 of 24
-  and the setup is close to DeepSeek alone (1 / 4 / 0.902 without FF). FF changed 3 attempts: py_patcher attempt 2
+  and the setup is close to DeepSeek alone (1 / 5 / 0.904 without FF). FF changed 3 attempts: py_patcher attempt 2
   (fixed, passed; passed on attempt 2 without FF too) and py_build both attempts (still failed). Losses py_scheduler,
   kt_booking and the gain sh_files had no FF change: noise. Readout: on the 29 tasks it ties no FF at +9% time; on
   the joined tasks it is 2 under no FF (noise-sized) and 6 under always-review, because most of the review's fixes
@@ -232,24 +235,25 @@ pass@1 / pass@2 / quality of the 6-task set; the 2-seed ranking is below the not
 
 | setup | joined s1 | joined s2 | joined2 s1 | joined2 s2 |
 |---|---|---|---|---|
-| DeepSeek alone | 0 / 1 / 0.857, 131 min | 1 / 3 / 0.947, 150 min | 1 / 3 / 0.947, 104 min | 0 / 1 / 0.919, 89 min |
+| DeepSeek alone | 0 / 2 / 0.861, 131 min | 1 / 3 / 0.952, 150 min | 1 / 3 / 0.947, 104 min | 0 / 1 / 0.919, 89 min |
 | DS + DeepSeek review | 2 / 2 / 0.978, 177 min | 2 / 4 / 0.904, 317 min | 1 / 3 / 0.939, 210 min | 2 / 5 / 0.895, 208 min |
-| nav DS + driver DS (pair) | 1 / 3 / 0.982, 329 min | 2 / 3 / 0.931, 233 min | 2 / 5 / 0.964, 209 min | 0 / 2 / 0.807, 293 min |
-| DS + Qwen3.8 review | 2 / 3 / 0.937, 276 min | 1 / 1 / 0.884, 209 min | 1 / 4 / 0.983, 216 min | 0 / 3 / 0.946, 209 min |
-| DS + Qwen3.8 review, compile gate only | 4 / 4 / 0.960, 254 min | 1 / 3 / 0.960, 247 min | 1 / 3 / 0.959, 177 min | 0 / 4 / 0.950, 166 min |
+| nav DS + driver DS (pair) | 1 / 4 / 0.986, 329 min | 2 / 3 / 0.935, 233 min | 2 / 5 / 0.964, 209 min | 0 / 2 / 0.807, 293 min |
+| DS + Qwen3.8 review | 2 / 3 / 0.941, 276 min | 1 / 1 / 0.888, 209 min | 1 / 4 / 0.983, 216 min | 0 / 4 / 0.955, 209 min |
+| DS + Qwen3.8 review, compile gate only | 4 / 4 / 0.960, 254 min | 1 / 3 / 0.964, 247 min | 1 / 3 / 0.968, 177 min | 0 / 4 / 0.950, 166 min |
 
 - DeepSeek alone on joined, seed 2 vs seed 1: py_patcher and py_release now pass on attempt 2 and py_scheduler on
-  attempt 1 (all failed in seed 1); kt_cache_render passed on attempt 2 in seed 1 and fails both here; sh_log_report
-  and sh_ops fail in both. The same setup moves by 2 of 6 between seeds: smaller joined-set gaps are noise.
+  attempt 1 (all failed in seed 1); kt_cache_render and sh_log_report passed on attempt 2 in seed 1 and fail both
+  here; sh_ops fails in both. 3 vs 2, with 5 of 6 tasks changing outcome between seeds: smaller joined-set gaps are
+  noise.
 - DS + DeepSeek review on joined, seed 2 vs seed 1: py_patcher and py_release now pass on attempt 2 (failed in seed 1),
   the other four are the same (kt_cache_render and py_scheduler pass first try, sh_log_report and sh_ops fail).
   Quality drops (0.904 vs 0.978) because the failing bash tasks score lower; 1.8x the time.
-- DS>DS pair on joined, seed 2 vs seed 1: 3 of 6 in both, but py_release now passes on attempt 2 and py_patcher
-  fails both (passed on attempt 2 in seed 1); py_scheduler moves to attempt 1. Same total, one task swaps.
+- DS>DS pair on joined, seed 2 vs seed 1: 3 vs 4; py_release now passes on attempt 2, py_patcher and sh_log_report
+  fail both (passed on attempt 2 in seed 1); py_scheduler moves to attempt 1.
 - DeepSeek alone on joined2, seed 2 vs seed 1: 1 vs 3; kt_booking (first try in seed 1) and py_splitter (attempt 2)
   now fail both attempts, py_build passes on attempt 2 in both, the other three fail in both. Over the 12 joined tasks
-  DeepSeek alone solves 4 in both seeds (1 + 3, then 3 + 1): each 6-task set moves by 2 between seeds while the
-  12-task total stays put.
+  DeepSeek alone solves 5 in seed 1 (2 + 3) and 4 in seed 2 (3 + 1): each 6-task set moves by 1-2 between seeds
+  while the 12-task total moves by 1.
 - DS + DeepSeek review on joined2, seed 2 vs seed 1: 5 vs 3; kt_booking, py_build (attempt 2) and py_splitter (first
   try) now pass, sh_files (first try in seed 1) fails both; py_table and sh_net pass in both. Quality drops (0.895 vs
   0.939) because sh_files scores low. Over the 12 joined tasks: 9 in seed 2 vs 5 in seed 1, with no FF and the same
@@ -259,30 +263,30 @@ pass@1 / pass@2 / quality of the 6-task set; the 2-seed ranking is below the not
 - DS>DS pair on joined2, seed 2 vs seed 1: 2 vs 5, pass@1 0 vs 2, quality 0.807 vs 0.964, 1.4x the time (293 vs 209
   min). py_build and py_splitter pass on attempt 2 (py_splitter was first try in seed 1); kt_booking (first try in seed
   1, 18/19 at best now), py_table (19/20) and sh_files (54/57) fail both after passing in seed 1; sh_net fails in both
-  (its last attempt hung the tests past the 60 s limit). Over the 12 joined tasks: 5 in seed 2 vs 8 in seed 1, no FF.
-  Pooled over both seeds (of 24): DS + DeepSeek review 14, pair 13, DeepSeek alone 8; DS + Qwen3.8 review 11 (7 +
-  4, Nov 30; ranking below).
+  (its last attempt hung the tests past the 60 s limit). Over the 12 joined tasks: 5 in seed 2 vs 9 in seed 1, no FF.
+  Pooled over both seeds (of 24): DS + DeepSeek review 14, pair 14, DeepSeek alone 9; DS + Qwen3.8 review 12 (7 +
+  5, Nov 30; ranking below).
 - DS + Qwen3.8 review + compile gate on joined, seed 2 vs seed 1: 3 vs 4, pass@1 1 vs 4, quality 0.960 vs 0.960, 247
   vs 254 min. The gate fired once (kt_cache_render attempt 1, a Kotlin type error, fixed, tests still failed; passed
   on attempt 2), as in seed 1 on joined2 (sh_net): a fixed compile error has not yet turned into a pass. sh_ops (first
   try in seed 1) now fails both (68/71), py_scheduler moves to attempt 2, py_release passes first try in both,
   py_patcher and sh_log_report fail in both. No FF change explains any difference: seed noise. Against no FF seed 1
   (3 of 6) it is 3 vs 3.
-- DS + Qwen3.8 review, no FF, on joined, seed 2 vs seed 1: 1 vs 3, pass@1 1 vs 2, quality 0.884 vs 0.937, 209 vs 276
+- DS + Qwen3.8 review, no FF, on joined, seed 2 vs seed 1: 1 vs 3, pass@1 1 vs 2, quality 0.888 vs 0.941, 209 vs 276
   min. Only kt_cache_render passes (first try in both); py_patcher (attempt 2 in seed 1) and py_scheduler (first try in
   seed 1) now fail both, at 28/29 and 27/28; py_release, sh_log_report and sh_ops fail in both. Against the compile gate
   on joined seed 2 it is 1 vs 3, but the gate fired only once there (kt_cache_render, fixed, still failed on that
   attempt) and none of the compile run's extra passes (py_release, py_scheduler) had an FF change behind them: seed
   noise, as is the 2-of-6 swing between the no-FF seeds.
-- DS + Qwen3.8 review + compile gate on joined2, seed 2 vs seed 1: 4 vs 3, pass@1 0 vs 1, quality 0.950 vs 0.959, 166
+- DS + Qwen3.8 review + compile gate on joined2, seed 2 vs seed 1: 4 vs 3, pass@1 0 vs 1, quality 0.950 vs 0.968, 166
   vs 177 min. The gate fired on 0 attempts. py_build and py_table now pass on attempt 2 (failed both in seed 1),
   kt_booking (first try in seed 1) fails both at 14/19, py_splitter and sh_net pass on attempt 2 in both, sh_files
   fails in both (55/57). Against no FF seed 1 on joined2 (1 / 4 / 0.983) it is 4 vs 4. Compile over the 12 joined
   tasks: 7 in seed 2 (3 + 4) and 7 in seed 1, 0 passes from FF in either seed.
-- DS + Qwen3.8 review, no FF, on joined2, seed 2 vs seed 1: 3 vs 4, pass@1 0 vs 1, quality 0.946 vs 0.983, 209 vs 216
-  min. kt_booking passes on attempt 2 in both; py_splitter now passes on attempt 2 (failed both in seed 1); py_build
-  and py_table (attempt 2 in seed 1) fail both at 17/18 and 16/20; sh_net moves from first try to attempt 2; sh_files
-  fails in both. Over the 12 joined tasks: 4 in seed 2 (1 + 3) vs 7 in seed 1, no FF in either.
+- DS + Qwen3.8 review, no FF, on joined2, seed 2 vs seed 1: 4 vs 4, pass@1 0 vs 1, quality 0.955 vs 0.983, 209 vs 216
+  min. kt_booking and py_build pass on attempt 2 in both; py_splitter now passes on attempt 2 (failed both in seed 1);
+  py_table (attempt 2 in seed 1) fails both at 16/20; sh_net moves from first try to attempt 2; sh_files fails in
+  both. Over the 12 joined tasks: 5 in seed 2 (1 + 4) vs 7 in seed 1, no FF in either.
 
 ### 2-seed joined ranking (Nov 30)
 
@@ -291,21 +295,23 @@ attempts; min per solved = total time of both seeds / pooled pass@2. Sorted by p
 
 | setup | pass@1 | pass@2 | quality | pass@2 s1 / s2 | pooled pass@2 of 24 | min/task | min per solved |
 |---|---|---|---|---|---|---|---|
-| DS + Qwen3.8 review, compile gate | 3.0 | 7.0 | **0.957** | 7 / 7 | **14** | 35.2 | **60** |
+| DS + Qwen3.8 review, compile gate | 3.0 | 7.0 | **0.961** | 7 / 7 | **14** | 35.2 | **60** |
 | DS + DeepSeek review | **3.5** | 7.0 | 0.929 | 5 / 9 | **14** | 38.0 | 65 |
-| nav DS + driver DS (pair) | 2.5 | 6.5 | 0.921 | 8 / 5 | 13 | 44.3 | 82 |
-| DS + Qwen3.8 review | 2.0 | 5.5 | 0.937 | 7 / 4 | 11 | 37.9 | 83 |
-| DeepSeek alone | 1.0 | 4.0 | 0.918 | 4 / 4 | 8 | 19.7 | 59 |
+| nav DS + driver DS (pair) | 2.5 | 7.0 | 0.923 | 9 / 5 | **14** | 44.3 | 76 |
+| DS + Qwen3.8 review | 2.0 | 6.0 | 0.942 | 7 / 5 | 12 | 37.9 | 76 |
+| DeepSeek alone | 1.0 | 4.5 | 0.920 | 5 / 4 | 9 | 19.7 | 53 |
 
 - Over both compile runs (24 task runs) the gate fired twice (sh_net s1, kt_cache_render s2), both fixed, neither
   then passed on that attempt: the compile runs behave as two more no-FF seeds of DS + Qwen3.8 review. Over all four runs
-  that setup solves 7, 4, 7, 7 of 12 (mean 6.25, quality 0.947), between the pair (6.5) and DS + DeepSeek review (7.0).
+  that setup solves 7, 5, 7, 7 of 12 (mean 6.5, quality 0.951), half a task below the pair and DS + DeepSeek review
+  (7.0 each).
 - The three setups with a second look are within one seed's swing of each other (a setup moves by up to 4 of 12
-  between seeds); only DeepSeek alone is clearly last (4 and 4, quality 0.918). On joined tasks the reviewer's model
+  between seeds); only DeepSeek alone is clearly last (5 and 4, quality 0.920). On joined tasks the reviewer's model
   (Qwen3.8 vs DeepSeek) and review vs pair do not separate in two seeds.
 - Readout: the joined tasks do not change the default. DS + Qwen3.8 review stays first on the 29 tasks over 3 seeds,
-  is level on the joined tasks, and its reviewer runs on Qwen3.8's GPU instead of a second KT call. The pair is no
-  longer ahead on joined tasks (seed 1: 8 vs 7; 2 seeds: 13 vs 11, or 6.5 vs 6.25 per run counting the compile runs).
+  is level on the joined tasks, and its reviewer runs on Qwen3.8's GPU instead of a second KT call. The pair is
+  ahead on joined tasks by half a task per run, well inside one seed's swing (seed 1: 9 vs 7; 2 seeds: 14 vs 12, or
+  7.0 vs 6.5 per run counting the compile runs).
 
 ## Smoke follow-up
 
@@ -443,7 +449,7 @@ Outcomes (Dec 1):
 |---|---|---|
 | Smoke on the default | smoke s1-3: 0.997, 0.969, 0.946 (mean 19.3 / 26.3 / 0.970) vs no FF 0.988; compile s1-2: 0.989, 0.980 (mean 0.984) at 1.26x the no-FF time over both seeds, 0.91x on the seed that did not share KT | yes, and smoke did worse than expected (seeds 2-3 below 0.985): "compile on, smoke off" is firm |
 | Judged smoke | "expectation wrong" on 44% (pair) and 53% (default) of mismatches; score: pair 0.977 vs smoke 0.980, default 0.981 vs smoke 0.970; time: default 298 min between compile and smoke, pair 478 min level with smoke | partly: verdict share and score as expected, but the judge cleared real bugs (6 of 10 cleared attempts failed on the default, 3 tasks lost): judged smoke is dropped too |
-| Joined ranking, 2 seeds | DS + Qwen3.8 review + gate 14 of 24, DS + DeepSeek review 14, pair 13, DS + Qwen3.8 review no FF 11, DeepSeek alone 8 | yes: the three second-look setups tie, DeepSeek alone last; the default holds |
+| Joined ranking, 2 seeds | DS + Qwen3.8 review + gate 14 of 24, DS + DeepSeek review 14, pair 14, DS + Qwen3.8 review no FF 12, DeepSeek alone 9 (rescored Dec 9) | yes: the three second-look setups tie, DeepSeek alone last; the default holds |
 | Draft gate before review (compile-br) | draft gate fired 1 of 41, decided 1 task; pass@2 23 vs compile 28 and 26, losses unrelated to the gate | yes, about +0: the gate stays after the revision only |
 | Writer rules on DeepSeek | rules2 20 / 23 / 0.953 vs no FF 19.7 / 27.0 / 0.988, gate fired 0 of 38 | yes, about +0 on pass@1 and worse on pass@2: rules stay Qwen-only |
 
