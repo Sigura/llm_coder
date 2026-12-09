@@ -52,7 +52,7 @@ Setups are keyed from each result file's args: writer and engine | practice | ch
 is llama.cpp UD-Q2_K_XL (ds-l), from Nov 22 on KT FP8 (ds-kt). A joined seed is the joined and joined2 files of one
 label pooled into 12 tasks. All solve rates are pass@2 on the rescored files where they exist; joined-task numbers
 use the Dec 9 rescore in results/joined-failures/rescored/ (two test fixes, [joined-failures.md](joined-failures.md)),
-which `config_study.py` does not read yet.
+which `config_study.py` reads in place of the stored file.
 
 ### Per-task discrimination, 29 tasks
 
