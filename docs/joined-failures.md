@@ -272,8 +272,8 @@ setup over the 20 classified runs (24 task-runs per setup):
 | all | 60 | 63 | 66 | 24 | 24 | 31 |
 
 The 60 rows stay rows: they failed under the tests they were classified with. 6 of them are solved after the
-rescores (`solved_after_rescore`). The other docs that read the rescored files (config-study.md, ff-study.md,
-pair-eval-*.md, tests-overview.md) still show the Dec 9 numbers.
+rescores (`solved_after_rescore`). config-study.md, ff-study.md, pair-eval-report.md,
+pair-eval-winners.md and tests-overview.md now show these numbers.
 
 ## Hidden tests against the task text
 

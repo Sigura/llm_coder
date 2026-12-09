@@ -8,7 +8,7 @@ else waits for the owner's go ("Proposed queue"). Handoff: "Still running / hand
 ## Summary
 
 - **The confound is only on the 29 tasks.** DeepSeek alone on the 12 joined tasks already ran on KT FP8 without FF
-  (Nov 26 and Nov 28-29: 5 and 4 of 12), so the joined "a second look beats solo" result is engine-matched. On the 29
+  (Nov 26 and Nov 28-29: 5 and 5 of 12), so the joined "a second look beats solo" result is engine-matched. On the 29
   tasks, DeepSeek alone ran on llama.cpp UD-Q2_K_XL (Nov 15) and every setup with a second look on KT FP8. The FF solo
   smoke run (21 / 25 / 0.973) ran on KT FP8: the KT FP8 server was up on :8080 from Nov 25 16:50 to Nov 29 20:56
   (llm/logs/serve-ds-20261125-1650.log) and the run is from Nov 27 15:09. The confound run is 3 seeds on 29 tasks only.
@@ -51,7 +51,7 @@ Code: [stack/scripts/config_study.py](../stack/scripts/config_study.py) (`runs`,
 Setups are keyed from each result file's args: writer and engine | practice | checks. A DeepSeek run before Nov 22
 is llama.cpp UD-Q2_K_XL (ds-l), from Nov 22 on KT FP8 (ds-kt). A joined seed is the joined and joined2 files of one
 label pooled into 12 tasks. All solve rates are pass@2 on the rescored files where they exist; joined-task numbers
-use the Dec 9 rescore in results/joined-failures/rescored/ (two test fixes, [joined-failures.md](joined-failures.md)),
+use the second Dec 9 rescore in results/joined-failures/rescored/ (five test fixes, [joined-failures.md](joined-failures.md)),
 which `config_study.py` reads in place of the stored file.
 
 ### Per-task discrimination, 29 tasks
@@ -102,22 +102,22 @@ deviation of the per-setup rates. DS-all: solved in every seed of every DeepSeek
 ### Per-task discrimination, 12 joined tasks
 
 Only DeepSeek KT setups have 2 or more joined seeds (5 setups, 10 runs). No task is solved by every setup in every
-seed; sh_ops is solved least (0.10), then sh_files and sh_log_report (0.20 each). Most spread: sh_net (0.49), py_release
-and py_table (0.32). With 12 tasks and 2 seeds per setup there is no subset worth calling a canary: the whole set is the
+seed; sh_ops is solved least (0.10), then sh_files (0.20) and sh_log_report (0.40). Most spread: sh_log_report and
+sh_net (0.49), py_release and py_table (0.32). With 12 tasks and 2 seeds per setup there is no subset worth calling a canary: the whole set is the
 quick check.
 
 | task | DeepSeek KT, mean over setups | setups min-max |
 |---|---|---|
 | kt_booking | 0.60 | 0.50-1.00 |
 | kt_cache_render | 0.90 | 0.50-1.00 |
-| py_build | 0.80 | 0.50-1.00 |
+| py_build | 0.90 | 0.50-1.00 |
 | py_patcher | 0.40 | 0.00-0.50 |
 | py_release | 0.50 | 0.00-1.00 |
 | py_scheduler | 0.80 | 0.50-1.00 |
 | py_splitter | 0.70 | 0.50-1.00 |
 | py_table | 0.50 | 0.00-1.00 |
 | sh_files | 0.20 | 0.00-0.50 |
-| sh_log_report | 0.20 | 0.00-0.50 |
+| sh_log_report | 0.40 | 0.00-1.00 |
 | sh_net | 0.60 | 0.00-1.00 |
 | sh_ops | 0.10 | 0.00-0.50 |
 
@@ -158,7 +158,7 @@ Decision rule:
 - It includes 0 but the point estimate is >= +1.5: "the second look helps by about N tasks, not significant in 3
   seeds"; experiment 1 decides whether the reviewer GPU is needed.
 - Point estimate < +1: the second look is not shown to help on the 29 tasks; the joined-task result (engine-matched,
-  solo last at 5 and 4 of 12) carries the recommendation alone.
+  solo last at 5 and 5 of 12) carries the recommendation alone.
 - KT solo vs llama.cpp Q2 solo: reported as what the 2-bit build costs a writer, with its paired interval (2 Q2 seeds
   with per-task data, 3 KT seeds).
 
