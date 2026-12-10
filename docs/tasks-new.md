@@ -286,3 +286,46 @@ Expected pixels are computed in Python (`test.py`, `colorsys` for HSV to RGB) fr
 | `s3 gradient, dark colors` | the same, through the linear parts of both curves |
 | `s3 hue over background, full coverage` | "Mode 6: the hue color `hsv_to_rgb(x, 1, 1)` (step 2, read as sRGB) laid over the background `uBg` with coverage `y`" (y = 1: the hue color) |
 | `s3 hue over background, partial coverage` | "the linear mix of `uBg` and the hue color with weight `y`" |
+
+## Pilot (B4)
+
+Question: are the eight tasks fair and hard enough to use in a study?
+
+How: one run, DeepSeek V4.1 Flash alone (KT FP8), seed 1, up to 4 rounds with test feedback, same sampling as the
+rounds study. A task-run stops when it is solved. Job `llm_coder-job-20261210-141050`, Dec 10 14:10 to 15:16.
+Result: `results/tasks-new-pilot/20261210-151606-tasks-new-pilot-solo-s1.json`; table:
+`python3 results/tasks-new-pilot/table.py`.
+
+| task | solved in round | round 1 | round 2 | round 3 | round 4 | minutes |
+|---|---|---|---|---|---|---|
+| c_sensor | 1 | pass (23/23) | — | — | — | 5 |
+| c_uart | 1 | pass (25/25) | — | — | — | 7 |
+| cpp_calc | 1 | pass (25/25) | — | — | — | 9 |
+| cpp_ringlog | 1 | pass (20/20) | — | — | — | 7 |
+| glsl_color | 2 | breaks at s1 (0/16) | pass (16/16) | — | — | 6 |
+| glsl_sdf | 1 | pass (16/16) | — | — | — | 4 |
+| js_loader | 1 | pass (24/24) | — | — | — | 6 |
+| js_router | not solved | build (0/27) | breaks at s3 (26/27) | breaks at s3 (26/27) | breaks at s3 (26/27) | 21 |
+
+"breaks at sN" = the lowest step with a failing test; "build" = no test ran; — = no round (already solved).
+
+In plain words:
+- 6 of 8 pass in round 1, 7 of 8 by round 2. For a model this strong the tasks are on the easy side; most of the
+  signal is in the rounds after a failure.
+- glsl_color, round 1: the shader did not compile (line 50 assigns a `vec3` to a `float`). The compiler message
+  reached the model and round 2 passed.
+- js_router, round 1: a JavaScript syntax error (`const minLen = = ...`). Rounds 2-4 all failed the same test,
+  `s3 next called twice`: a middleware that calls `next()` a second time must get a rejection with
+  `next() called twice`, so `handle` answers `{ status: 500, ... }`. The model's router let the second call run and
+  answered 200. The task text states this rule ("Calling `next()` a second time in the same middleware rejects with
+  an `Error` whose message is `next() called twice`"), so this is a model failure, not a test the text does not
+  support.
+- The per-step results work as planned: each failure shows the step where it broke.
+- With one run per task, a difference of 1-2 tasks between two later runs is noise.
+
+Limits:
+- **One seed, one setup.** This checks that the tasks and runners work, not how setups compare.
+- **DeepSeek was shared**: the pilot ran next to A2, and in all 130 load samples (every 30 s) DeepSeek had more than
+  one request running or queued. Minutes are longer than on an idle server.
+- **C++ test time** (build included) was 2.7-5.1 s in the quality gate, measured while KT was busy. That is close
+  to the 5 s target above.
