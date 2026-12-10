@@ -2,8 +2,8 @@
 
 Local coding models on one host (2x EPYC 7601, 503 GB RAM, 3x RTX 4090 + RTX 3090 Ti): build and serve them,
 point OpenCode at them, and measure which model or pipeline writes the best code. The default setup is DeepSeek
-V4.1 Flash on SGLang + KTransformers (port 8080) as the main model, Qwen3.8-27B (8086) as the fast one and the
-reviewer, and Qwen3.6-35B-A3B MTP (8085) as the small model.
+V4.1 Flash on SGLang + KTransformers (port 8080) as the main model, and Qwen3.8-27B (8086) as the fast one, the
+reviewer and the small model.
 
 | path | what |
 |---|---|
@@ -58,7 +58,9 @@ without it they can't reach it). The two running now (`devbox serve ls` in `~/ll
 | `judge` | 8080 | DeepSeek V4.1 Flash on KT | `bash -lc 'cd ~/llm_coder && stack/scripts/llm-serve.sh deepseek-v4.1-flash-1017-fp8'` |
 | `qwen38` | 8086 | Qwen3.8-27B | `bash -lc 'cd ~/llm_coder && CUDA_VISIBLE_DEVICES=GPU-65981e45-88b8-a28c-de00-90dd2b063c3d stack/scripts/llm-serve.sh qwen3.8-27b'` |
 
-Qwen3.6 MTP (8085) is in the provider file but usually not running; see the override below.
+Qwen3.6 MTP (8085) is not a standing service and is commented out in the provider file. To use it as the small
+model, serve it on a free GPU (`stack/scripts/llm-serve.sh qwen3.6-35b-a3b-mtp`), restore its line and set
+`LLM_SMALL_MODEL=qwen3.6-35b-a3b-mtp`.
 
 **2. The provider file**, once per machine (on the host):
 
@@ -97,7 +99,6 @@ Settings in a project's `.devbox.conf` win over the provider file; apply any cha
 |---|---|---|
 | no review findings ever, `devbox llm` shows no reviewer | provider file without `LLM_REVIEWER`/`LLM_CONFIG_DIR`/`LLM_TOOLS_DIR`: DeepSeek alone, the eval's #11 instead of #1 | `devbox llm use --keep local`, or add the three lines from `local.conf` |
 | `Unexpected server error` + `AbortError`, then `opencode stopped` | the config folder is mounted read-only and has no `.gitignore`; OpenCode fails to create one (EROFS in its log) | keep `stack/devbox/opencode/.gitignore` in the repo |
-| `devbox llm`: `qwen3.6-35b-a3b-mtp … no answer` | :8085 not running; session titles fail | `LLM_SMALL_MODEL=qwen3.8-27b` |
 | the gate never runs a check | the project has no `scripts/check.sh` | add one (syntax, lint, tests; non-zero exit on failure) |
 | `check.sh` runs but no review ever (no `devbox review` child in `/sessions`) | the project is not a git repo: the reviewer gets `git diff HEAD` plus untracked files, empty outside git, and the plugin skips the review silently | `git init`, a `.gitignore` for caches and outputs, `git add -A && git commit -m baseline` (without a commit every turn sends the whole project) |
 | `check.sh`: `No module named pytest` | pytest is not in the project's env | add it to the project's `environment.yaml` |
