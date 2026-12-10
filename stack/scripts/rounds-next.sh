@@ -72,7 +72,7 @@ plan() {
         ;;
     pilot)
         OUT=$REPO/results/tasks-new-pilot
-        RUNS=("tasks-new-pilot-solo-s1|solo|$JOINED/tasks-new|javascript,c,cpp,glsl|1|-|0|4|--logprobs-from 1")
+        RUNS=("tasks-new-pilot-solo-s1|solo|$JOINED/tasks-new|javascript,c,cpp,glsl|1|-|0|4|--logprobs-from 1 --test-report")
         ;;
     *) echo "unknown study: $1" >&2; exit 1 ;;
     esac

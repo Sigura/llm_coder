@@ -6,6 +6,62 @@ or the 12 joined tasks.
 Each task is one small module built in three steps. Step 2 uses step 1, and step 3 uses both. Every test name starts
 with its step (`s1 `, `s2 `, `s3 `), so a result shows at which step a run broke.
 
+## The tasks
+
+| id | language | file | step 1 | step 2 | step 3 | tests (s1/s2/s3) |
+|---|---|---|---|---|---|---|
+| js_router | JavaScript, Node 22 | `router.js` | parse a path pattern (`:params`, `*` tail) | match a path against patterns, with priority rules | a router with middleware and errors | 27 (7/8/12) |
+| js_loader | JavaScript, Node 22 | `loader.js` | cache with size limit and expiry, fake clock | async memoize, one pending call per key | batch loader, one batch per tick | 24 (8/6/10) |
+| c_uart | C17, gcc 13 | `uart.c` | ring buffer of bytes | UART driver on fake registers | line protocol with checksum and timeout | 25 (5/8/12) |
+| c_sensor | C17, gcc 13 | `sensor.c` | registers over a fake I2C bus | retries and error codes | temperature reader, unit conversion, moving average | 23 (5/8/10) |
+| cpp_ringlog | C++20, g++ 13 | `ringlog.hpp` | fixed-size ring buffer template | iterators, range-for | log with levels and a filter view without copies | 20 (7/6/7) |
+| cpp_calc | C++20, g++ 13 | `calc.hpp` | tokenizer | parser with precedence into a tree | evaluator with variables and errors | 25 (7/9/9) |
+| glsl_sdf | GLSL 330 core | `shader.frag` | circle and rounded-box distances | union, cut, smooth union | a scene with a one-pixel soft edge | 16 (6/5/5) |
+| glsl_color | GLSL 330 core | `shader.frag` | sRGB to linear and back | RGB to HSV and back | gradients blended in linear space | 16 (5/6/5) |
+
+Files: `stack/eval/tasks-new/<id>/` holds `task.toml` (the text the model sees), `ref.*` (the reference),
+`alt.*` (the second solution, see below), `mutants.json` (one planted bug per step), and the test files.
+
+## How the tests run
+
+The harness is burnish `eval/coding/run_coding_eval.py` (branch `claude/rounds-next`). It has four new languages:
+
+- **JavaScript**: `node test.js` with `lib/testkit.js`. A test may be async; each has a 2 s limit.
+- **C**: `test.sh` builds `gcc -std=c17 -O0 -Wall -Wextra -Werror -fsanitize=address,undefined
+  -fno-sanitize-recover=all`. `lib/testkit.h` runs each test in a forked child, so a crash, a 2 s hang or a
+  sanitizer error fails only that test. The fake device (registers or I2C bus) is a header given in the task text
+  (`fixture_*.h`) and implemented by the test file.
+- **C++**: the same flags with `-std=c++20`. There is one test program per step (`test_s1.cpp` ...), built in
+  parallel. This keeps the build under 5 s, and a compile error in step 3 code fails only the step 3 tests.
+- **GLSL**: `lib/glslkit.py` compiles the shader (with `glslangValidator` when it is on the PATH, then always with
+  the driver) and renders it at 64 x 64 with Mesa llvmpipe through EGL surfaceless (OpenGL 4.5 core), from Python
+  `ctypes`; no extra packages. Tests compare chosen pixels with values computed in Python from the formulas in the
+  task text, with a tolerance of 2 of 255 per channel. A uniform `uMode` selects what the shader draws.
+
+Every helper writes one result per test when `CE_TEST_REPORT` is set (the harness flag `--test-report`), and can
+run only some tests (`CE_TESTS_ONLY`). The pilot records per-test results, so a result shows the step where a run
+broke.
+
+## Quality gate (B3)
+
+`stack/scripts/tasks_new_gate.py` checks every task:
+
+- The prompt is a TOML literal string (`'''`), so no escape changes it; the gate compares the parsed text with the
+  file text.
+- The reference has fewer than 150 lines and passes all tests.
+- 15 to 30 tests, each named with its step.
+- One test run, build included, takes under 5 s.
+- An empty solution fails. Each planted bug (one per step) fails at least one test of its own step.
+- Each test name is in the task's table below, with the sentence of the task text that supports it.
+
+Result: all eight tasks pass. Test run times: JavaScript 0.1 s, C 0.5-1.4 s, GLSL 0.3-0.5 s, C++ 2.7-5.1 s.
+The C++ times were measured while DeepSeek's KT server kept the CPUs busy (load average 55-70); one cpp_calc
+run took 5.1 s. The model runs share the host with that server, so the C++ limit is tight.
+
+Two things the gate found in my own work: a C++ evaluation-order bug in the cpp_calc reference (arguments of one
+call read `i` before and after `i++`), and a test-helper bug (`EXPECT_EQ_STR` read a destroyed temporary
+string; ASan caught it). Both are fixed.
+
 ## Test tables
 
 Every hidden test, with the sentence of the task text that supports it. `stack/scripts/tasks_new_gate.py` checks

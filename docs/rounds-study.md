@@ -253,6 +253,56 @@ of the failed code.
   new. Minutes per solved task are a rough guide only.
 - **Token confidence (line level) rests on 5 rounds.**
 
+## A1: the 29 small tasks, 4 rounds
+
+Question: on the 29 small tasks (python, bash, kotlin), is the review setup still ahead of DeepSeek alone when both
+get 4 rounds?
+
+How: the same idea as above, on the stored small-task runs, 3 seeds each. DeepSeek alone already had 3 stored
+rounds (KT FP8, Dec 5-6), so only round 4 is new. The review setup had 2 stored rounds (Nov 23-24), so rounds 3 and 4
+are new. A task-run stops when it is solved. Job `llm_coder-job-20261210-105609`, Dec 10 10:56 to 14:07.
+
+Solved = tasks of 29 that pass all hidden tests in the first N rounds. Quality = share of hidden tests passed by
+the best round so far, mean over the 29 tasks.
+
+| setup | seed | solved N=2 | solved N=3 | solved N=4 | quality N=2 | quality N=3 | quality N=4 | live rounds | minutes per solved task N=4 |
+|---|---|---|---|---|---|---|---|---|---|
+| DeepSeek alone | 1 | 21 | 25 | 26 | 0.911 | 0.957 | 0.959 | 4 | 9.3 |
+| DeepSeek alone | 2 | 23 | 26 | 27 | 0.934 | 0.964 | 0.990 | 3 | 11.6 |
+| DeepSeek alone | 3 | 23 | 26 | 28 | 0.915 | 0.988 | 0.997 | 3 | 11.5 |
+| DeepSeek alone | mean | 22.3 | 25.7 | 27.0 | 0.920 | 0.970 | 0.982 | 10 | 10.8 |
+| DS + Qwen3.8 review | 1 | 29 | 29 | 29 | 1.000 | 1.000 | 1.000 | 0 | 8.9 |
+| DS + Qwen3.8 review | 2 | 27 | 27 | 28 | 0.992 | 0.992 | 0.994 | 5 | 9.4 |
+| DS + Qwen3.8 review | 3 | 26 | 28 | 28 | 0.979 | 0.996 | 0.996 | 4 | 12.9 |
+| DS + Qwen3.8 review | mean | 27.3 | 28.0 | 28.3 | 0.990 | 0.996 | 0.997 | 9 | 10.4 |
+
+Paired gain of the review over DeepSeek alone: per task, the difference in solve rate over the 3 seeds, summed over
+the 29 tasks. The interval is a 95% bootstrap over tasks.
+
+| N | solved: review - alone | quality: review - alone |
+|---|---|---|
+| 2 | +5.0 [+2.3, +7.7] | +2.0 [+0.7, +3.9] |
+| 3 | +2.3 [+0.3, +4.3] | +0.8 [+0.2, +1.5] |
+| 4 | +1.3 [-0.7, +3.3] | +0.4 [-0.0, +1.0] |
+
+In plain words:
+- With 2 rounds the review setup is clearly ahead: 5 tasks of 29.
+- DeepSeek alone catches up in rounds 3 and 4: 22.3 → 27.0. The review setup goes 27.3 → 28.3.
+- With 4 rounds the review setup is still ahead by about 1 task of 29, but the interval includes 0. This is noise,
+  not a win.
+- Minutes per solved task are about equal at N=4 (10.8 vs 10.4).
+- Seeds differ by 1-2 tasks within each setup, as large as the gap between the setups at N=4.
+
+Limits:
+- **Different servers for old and new rounds (review setup).** Its stored rounds 1-2 ran on llama.cpp Q2 (Nov
+  23-24). Its new rounds 3-4 ran on KT FP8. DeepSeek alone ran all rounds on KT FP8.
+- **DeepSeek was shared.** During solo seed 1 (10:58-11:20) my scorer check also used DeepSeek. Across A1, most load
+  samples saw another request running or queued. This changes the minutes, not which tasks pass.
+- **The replayed review rounds have no review in the history**, the same as on the joined tasks above.
+- **Few live rounds**: 10 for DeepSeek alone, 9 for the review setup. Review seed 1 solved everything in its stored
+  rounds and ran no new round.
+- **Minutes mix old and new runs**, as above.
+
 ## Reproduce
 
 ```
