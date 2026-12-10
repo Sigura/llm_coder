@@ -58,4 +58,6 @@ functions above.
   `after < t <= after + horizon`, as strings `"YYYY-MM-DD HH:MM <name> <timeout>"`, where `<timeout>` is the job's
   timeout in canonical form (`format_duration(parse_duration(timeout))`, so `"90m"` becomes `"1h30m"`).
 - Sort by time, then by job name. Invalid cron expressions or durations raise `ValueError` (also for disabled jobs).
+
+Environment: Python 3.15 (CPython).
 """

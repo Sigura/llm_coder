@@ -1,0 +1,18 @@
+--- a/solution.sh
++++ b/solution.sh
+@@ -176,12 +176,12 @@
+             local sorted_paths=()
+             mapfile -d '' sorted_paths < <(printf '%s\0' "${cur_paths[@]}" | sort -z)
+             # SIZE SEP COUNT SEP p1 SEP p2 ... \0
+-            printf '%s%s%s' "$cur_size" "$SEP" "${#sorted_paths[@]}"
++            printf '%s%s%s' "$cur_size" "$SEP" "${#sorted_paths[@]}" >&3
+             local p
+             for p in "${sorted_paths[@]}"; do
+-                printf '%s%s' "$SEP" "$p"
++                printf '%s%s' "$SEP" "$p" >&3
+             done
+-            printf '\0'
++            printf '\0' >&3
+         fi
+     }
+ 

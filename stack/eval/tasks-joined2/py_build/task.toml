@@ -60,4 +60,6 @@ Implement `plan(rules_text: str, files: dict[str, int], goals: list[str]) -> lis
   the target's time (a dependency that is out of date counts as newer).
 - Consider only the targets reachable from the goals. Return the out-of-date targets in the order of `toposort`
   over that subgraph (after glob expansion). Cycles raise `CycleError`, as in part 3.
+
+Environment: Python 3.15 (CPython).
 """

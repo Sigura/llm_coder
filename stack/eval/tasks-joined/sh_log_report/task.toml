@@ -46,9 +46,9 @@ row (reads stdin when FILE is absent).
 
 - COLUMN is a header name (exact match) or `#N` for the 1-based column index.
 - Fields may be quoted with `"`; quoted fields may contain the delimiter, `""` (an escaped quote) and newlines.
-  Lines may end with `\n` or `\r\n`. DELIM is a single character (default `,`).
+  Lines may end with `\\n` or `\\r\\n`. DELIM is a single character (default `,`).
 - Without `-s`, print the values of the column, one per line (embedded newlines in a value are printed as the
-  two characters `\n`).
+  two characters `\\n`).
 - With `-s`, print `count=C sum=S min=M max=X` over the numeric values (integers or decimals with optional
   sign, e.g. `-3`, `2.50`, `.5`); non-numeric and empty values are skipped and not counted. Numbers are printed
   with `%g` formatting. If there are no numeric values print `count=0`.

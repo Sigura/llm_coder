@@ -1,0 +1,13 @@
+--- a/solution.py
++++ b/solution.py
+@@ -414,9 +414,9 @@
+             memo[name] = (False, target_time)
+         return memo[name]
+ 
++    order = toposort(graph)
+     for t in reachable:
+         evaluate(t)
+ 
+-    order = toposort(graph)
+ 
+     return [t for t in order if t in reachable and memo[t][0]]

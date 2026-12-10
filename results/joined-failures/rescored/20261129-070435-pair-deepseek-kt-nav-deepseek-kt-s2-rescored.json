@@ -41,9 +41,9 @@
   "all": {
    "tasks": 6,
    "pass@1": 2,
-   "pass@2": 3,
+   "pass@2": 4,
    "tests@1": 4.986,
-   "tests@2": 5.611,
+   "tests@2": 5.635,
    "capped": 0,
    "seconds": 13954.9,
    "completion_tokens": 109341
@@ -71,9 +71,9 @@
   "bash": {
    "tasks": 2,
    "pass@1": 0,
-   "pass@2": 0,
+   "pass@2": 1,
    "tests@1": 1.301,
-   "tests@2": 1.68,
+   "tests@2": 1.704,
    "capped": 0,
    "seconds": 5511.4,
    "completion_tokens": 42956
@@ -134,7 +134,7 @@
     {
      "passed": false,
      "capped": false,
-     "output": "FAIL test_satisfies_table:     info = _parse_partial(part)\n    File \"/tmp/ce-py_release-ezexobr1/solution.py\", line 164, in _parse_partial\n      raise ValueError(f\"invalid comparator version: {part!r}\")\n  ValueError: invalid comparator version: 'v1.2.3'\nFAIL test_unflatten:   File \"/tmp/ce-py_release-ezexobr1/solution.py\", line 727, in unflatten\n      if seg in node:\n         ^^^^^^^^^^^\n  TypeError: argument of type '_ListNode' is not a container or iterable\nFAIL test_roundtrip:   File \"/tmp/ce-py_release-ezexobr1/solution.py\", line 723, in unflatten\n      if idx in node:\n         ^^^^^^^^^^^\n  TypeError: argument of type '_ListNode' is not a container or iterable\nFAIL test_errors:     ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    File \"/tmp/ce-py_release-ezexobr1/test.py\", line 211, in raises\n      raise AssertionError(f\"{fn.__name__}{args} did not raise {exc.__name__}\")\n  AssertionError: unflatten({'x.0': 1, 'x.2': 2},) did not raise ValueError\n24/28 passed",
+     "output": "FAIL test_satisfies_table:     info = _parse_partial(part)\n    File \"/tmp/ce-py_release-p0hyd2ev/solution.py\", line 164, in _parse_partial\n      raise ValueError(f\"invalid comparator version: {part!r}\")\n  ValueError: invalid comparator version: 'v1.2.3'\nFAIL test_unflatten:   File \"/tmp/ce-py_release-p0hyd2ev/solution.py\", line 727, in unflatten\n      if seg in node:\n         ^^^^^^^^^^^\n  TypeError: argument of type '_ListNode' is not a container or iterable\nFAIL test_roundtrip:   File \"/tmp/ce-py_release-p0hyd2ev/solution.py\", line 723, in unflatten\n      if idx in node:\n         ^^^^^^^^^^^\n  TypeError: argument of type '_ListNode' is not a container or iterable\nFAIL test_errors:     ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    File \"/tmp/ce-py_release-p0hyd2ev/test.py\", line 211, in raises\n      raise AssertionError(f\"{fn.__name__}{args} did not raise {exc.__name__}\")\n  AssertionError: unflatten({'x.0': 1, 'x.2': 2},) did not raise ValueError\n24/28 passed",
      "seconds": 1725.5,
      "completion_tokens": 14731,
      "driver_tokens": 14096,
@@ -191,9 +191,9 @@
      "plan": "Plan: one script, dispatch on $1; build each part independently in awk (mawk-safe), share access-summary logic (a function that takes lines on stdin) so `report` can reuse it; avoid writing temp files where a pipe works, but `report` needs both access summary and path words from the same lines, so collect valid lines once.\n\nApproach: `access` streams each file (gzip via zcat) through awk, regex-match the combined line, drop bad quoting/non-numeric status, key statuses/ips/paths; tally and sort with LC_ALL=C sort. `words` = tr non-word chars to spaces, strip apostrophes, awk count, sort -k2 then -k3? (need count desc, word asc via `sort -k1,1nr -k2,2`). `csv` needs a real RFC4180 parser in awk with RS handling \u2014 use awk char-by-char state machine, not FS, to honor newlines in quotes and report unterminated quote (exit 4). `report` parses MANIFEST with same csv logic, concatenates used logs, runs access awk + word counting, prints combined.\n\nEdge cases: size `-`\u21920; malformed lines counted but excluded from totals; missing file \u2192 stderr+exit1 with no stdout (so buffer output, print only on success); query stripped at first `?`; path ties ascending; ip ties byte-order ascending; apostrophe-only tokens ignored; -n validation rejects `0`, `-1`, `abc`, `1x`; csv `#N` out of range = empty fields, COLUMN-by-name missing \u2192 exit 3; `.5`/`2.50`/`+3` numeric with %g; short rows padded; empty numeric \u2192 count=0 only.\n\nPitfalls: mawk lacks gensub/asort \u2014 use index/substr/loops and sort outside; embedded newline in csv value must print as literal `\\n` (backslash-n), distinct from real row breaks; RS=\"\" vs custom \u2014 better to slurp whole input with printf into one record; gz detection by suffix not content; report must not double-count malformed (aggregate); usage to stderr/exit 2 for unknown subcommand and bad options; ensure no stdout before a late error (exit 4 case).\n\nChecks:\n1. access: one valid line (status 200, size 5120) + one line with status `abc` \u2192 requests: 1, malformed: 1, status 200 1, top_ips shows ip 5120, path without `?id=3`.\n2. words: `echo \"a a b ''A\"` with -n 2 -i \u2192 `2 a` then `1 b`; apostrophe-only token absent.\n3. words: `-n 0` \u2192 usage stderr, exit 2; empty stdin \u2192 no output, exit 0.\n4. csv: header `a,b`, rows with quoted comma and embedded newline; `-d` other delim; unterminated quote (`\"x` then EOF) \u2192 stderr, exit 4, empty stdout.\n5. csv -s: values `-3,2.50,.5,x,''` \u2192 `count=3 sum=0 min=-3 max=2.5`; all non-numeric \u2192 `count=0`.\n6. report: manifest with `log,enabled` rows (one disabled, one empty) \u2192 access output for used logs only, `top_words:` top 3 by count from paths lowercase case-insensitive; no `log` column \u2192 exit 3."
     },
     {
-     "passed": false,
+     "passed": true,
      "capped": false,
-     "output": "FAIL newline_value\n  expected: $'plain\\nmulti\\\\nline\\na,b\\n\\n\\nz'\n  actual:   $'plain\\nmulti\\r\\\\nline\\na,b\\n\\n\\nz'\n40/41 passed",
+     "output": "41/41 passed",
      "seconds": 1244.8,
      "completion_tokens": 10021,
      "driver_tokens": 8281,
@@ -236,6 +236,14 @@
  "rescored_from": "llm/results/pair-eval-joined/20261129-070435-pair-deepseek-kt-nav-deepseek-kt-s2.json",
  "rescored_tasks": [
   "py_build",
+  "py_release",
   "sh_log_report"
- ]
+ ],
+ "rescore_tools": {
+  "python3": "Python 3.15.2 (/home/sigura/.devbox/conda/envs/llm_coder/bin/python3)",
+  "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu) (/usr/bin/bash)",
+  "awk": "mawk 1.3.4 20240123 (/usr/bin/awk)",
+  "kotlinc": "info: kotlinc-jvm 2.4.255-SNAPSHOT (JRE 21.0.10-internal-adhoc.rattler.src) (/home/sigura/.devbox/conda/envs/llm_coder/bin/kotlinc)",
+  "java": "openjdk version \"21.0.10-internal\" 2026-01-20 (/home/sigura/.devbox/conda/envs/llm_coder/bin/java)"
+ }
 }

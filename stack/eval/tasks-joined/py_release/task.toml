@@ -90,4 +90,6 @@ Implement `resolve(manifest: dict, available: dict[str, list[str]]) -> dict` usi
 - Return `flatten({"name": ..., "version": ..., "dependencies": {package: chosen}, "dev": {package: chosen}},
   sep="/")`, with packages in manifest order. So an empty `dev` stays as the leaf `"dev": {}`, and a package name
   containing `/` raises `ValueError`.
+
+Environment: Python 3.15 (CPython).
 """

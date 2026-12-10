@@ -12,6 +12,8 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from tool_versions import tool_versions
+
 
 def load_runner(path: Path):
     spec = importlib.util.spec_from_file_location("run_coding_eval", path)
@@ -27,8 +29,13 @@ def main():
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--tasks", help="comma-separated task ids to re-run (default: all)")
     ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--python", default="python3", help="interpreter for the python tests (default: python3 on PATH)")
     args = ap.parse_args()
     rce = load_runner(args.burnish / "run_coding_eval.py")
+    cmd, helper, compiler = rce.RUNNERS["python"]
+    rce.RUNNERS["python"] = ([args.python, *cmd[1:]], helper, compiler)
+    tools = tool_versions(args.python)
+    print("tools:", json.dumps(tools), flush=True)
     only = set(args.tasks.split(",")) if args.tasks else None
     args.out.mkdir(parents=True, exist_ok=True)
 
@@ -51,7 +58,8 @@ def main():
         with ThreadPoolExecutor(args.jobs) as ex:
             list(ex.map(rerun, jobs))
         after = rce.summarize(new["results"], attempts)
-        new.update(summary=after, rescored_from=str(src), rescored_tasks=sorted(only) if only else "all")
+        new.update(summary=after, rescored_from=str(src), rescored_tasks=sorted(only) if only else "all",
+                   rescore_tools=tools)
         out = args.out / f"{src.stem}-rescored.json"
         out.write_text(json.dumps(new, indent=1))
         a = after["all"]

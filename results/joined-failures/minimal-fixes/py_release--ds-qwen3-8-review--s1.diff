@@ -1,0 +1,11 @@
+--- a/solution.py
++++ b/solution.py
+@@ -422,7 +422,7 @@
+     for c in comps:
+         if not c.match(v):
+             return False
+-    if v.prerelease and comps:
++    if v.prerelease:
+         ok = any(c.has_pre and c.version.major == v.major and
+                  c.version.minor == v.minor and c.version.patch == v.patch
+                  for c in comps)

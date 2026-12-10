@@ -237,14 +237,14 @@ pass rates are.
 them together, with the parts' own tests plus integration tests; 28-71 hidden tests per task), the four best
 DeepSeek-written setups, seed 1 only (user: stop after s1 of all 4, then decide). Launcher stack/scripts/tmp_joined.sh;
 results: burnish results/*-joined-s1.json (solo, review), LLM_ROOT/results/pair-eval-joined/ (pairs). Numbers on both
-joined sets are rescored (Dec 9) after two test fixes: [joined-failures.md](joined-failures.md).
+joined sets are rescored twice (Dec 9) after five test fixes: [joined-failures.md](joined-failures.md).
 
 | setup | pass@1 of 6 | pass@2 of 6 | quality | time | min per solved task |
 |---|---|---|---|---|---|
-| DeepSeek alone | 0 | 2 | 0.861 | 131 min | 66 |
+| DeepSeek alone | 0 | 2 | 0.867 | 131 min | 66 |
 | DeepSeek + Qwen3.8 review | 2 | 3 | 0.941 | 276 min | 92 |
 | nav DS + driver DS | 1 | **4** | **0.986** | 329 min | 82 |
-| nav Qwen3.8 + driver DS | 1 | 2 | 0.906 | 171 min | 86 |
+| nav Qwen3.8 + driver DS | 1 | 2 | 0.911 | 171 min | 86 |
 | DeepSeek + DeepSeek review | 2 | 2 | 0.978 | 177 min | 88 |
 
 Per task (attempts: + passed, - failed; last attempt's hidden tests):
@@ -259,13 +259,13 @@ Per task (attempts: + passed, - failed; last attempt's hidden tests):
 | sh_ops | -- usage error | -- fixture parse error | -- 70/71 | -- runtime error | -- 70/71 |
 
 Readout (one seed, 6 tasks: indicative only; times overlap, since two runs shared KT's slots most of the time):
-- The harder tasks separate the second look from solo by quality more than by solved tasks: +0.08 (review) and +0.125
+- The harder tasks separate the second look from solo by quality more than by solved tasks: +0.07 (review) and +0.12
   (DS pair) quality, +1 and +2 solved of 6. Nobody solves py_release; sh_log_report only DeepSeek alone and the DS
   pair, both on attempt 2. Near misses (one test short) are common, so quality carries most of the signal here.
 - The DS>DS pair solves the 3 tasks DS + Qwen3.8 review solves plus sh_log_report; review solves more on the first
   attempt (2 vs 1), the pair costs less per solved task (82 vs 92 min) and comes closer on the failures (quality 0.986
   vs 0.941, sh_ops 70/71 vs an error).
-- The Qwen3.8 navigator helps DeepSeek less on joined tasks (2 solved, 0.906), unlike on the small tasks, where it was
+- The Qwen3.8 navigator helps DeepSeek less on joined tasks (2 solved, 0.911), unlike on the small tasks, where it was
   level with the DS navigator.
 - DS + DeepSeek review (run Nov 26-27, alone on one KT slot most of the time, so its time is not comparable): 2 solved,
   both on the first attempt, and quality 0.978, close to the pair's: its failures are near misses (one test short on
@@ -282,9 +282,9 @@ LLM_ROOT/results/pair-eval-joined2/ (pairs, queue logs). Joined2 complete 2026-1
 
 | setup | pass@1 of 6 | pass@2 of 6 | quality | time | min per solved task |
 |---|---|---|---|---|---|
-| DeepSeek alone | 1 | 3 | 0.947 | 104 min | 35 |
+| DeepSeek alone | 2 | 3 | 0.947 | 104 min | 35 |
 | DeepSeek + Qwen3.8 review | 1 | 4 | **0.983** | 216 min | 54 |
-| nav DS + driver DS | 2 | **5** | **0.964** | 209 min | 42 |
+| nav DS + driver DS | 3 | **5** | **0.964** | 209 min | 42 |
 | DeepSeek + DeepSeek review | 1 | 3 | 0.939 | 210 min | 70 |
 
 Per task (attempts: + passed, - failed; last attempt's hidden tests):
@@ -292,14 +292,14 @@ Per task (attempts: + passed, - failed; last attempt's hidden tests):
 | task | DeepSeek alone | DS + Qwen3.8 review | nav DS + driver DS | DS + DeepSeek review |
 |---|---|---|---|---|
 | kt_booking | + | -+ | + | -- 14/19 |
-| py_build | -+ | -+ | -+ | -- 17/18 |
+| py_build | + | -+ | + | -- 17/18 |
 | py_splitter | -+ | -- 20/21 | + | -- 20/21 |
 | py_table | -- 19/20 | -+ | -+ | -+ |
 | sh_files | -- runtime error (52/57) | -- 54/57 | -+ | + |
 | sh_net | -- 49/60 | + | -- 47/60 | -+ |
 
 Readout (one seed):
-- These tasks are easier than tasks-joined for DeepSeek alone (3 of 6 solved, quality 0.947, vs 1 and 0.857), so the
+- These tasks are easier than tasks-joined for DeepSeek alone (3 of 6 solved, quality 0.947, vs 2 and 0.867), so the
   gap to a second look is smaller in quality but not in solved tasks: the DS>DS pair solves 5 of 6, +2 over solo
   (py_table, sh_files, both on the 2nd attempt), at 2x the time.
 - DS + Qwen3.8 review solves 4 of 6 with the best quality (0.983): the only setup to solve sh_net (60/60, first
@@ -315,8 +315,8 @@ Pooled over the 12 joined tasks (tasks-joined + tasks-joined2, seed 1):
 
 | setup | pass@1 of 12 | pass@2 of 12 | quality | time | min per solved task |
 |---|---|---|---|---|---|
-| DeepSeek alone | 1 | 5 | 0.904 | 235 min | 47 |
-| nav DS + driver DS | 3 | **9** | **0.975** | 538 min | 60 |
+| DeepSeek alone | 2 | 5 | 0.907 | 235 min | 47 |
+| nav DS + driver DS | 4 | **9** | **0.975** | 538 min | 60 |
 | DeepSeek + Qwen3.8 review | 3 | 7 | 0.962 | 492 min | 70 |
 | DeepSeek + DeepSeek review | 3 | 5 | 0.958 | 387 min | 77 |
 
@@ -326,7 +326,7 @@ Qwen3.8 review: the pair alone solves py_splitter, sh_files and sh_log_report, t
 are solved by some setup; py_release and sh_ops by none (near misses: 25-27/28, 70/71).
 
 Readout (one seed, 12 tasks: a 1-2 task gap is within noise; the 29-task matrix moved 2-4 tasks between seeds):
-- Every second look beats DeepSeek alone on quality (+0.05-0.07) and pass@1 (3 vs 1); in solved tasks the pair and
+- Every second look beats DeepSeek alone on quality (+0.05-0.07) and pass@1 (3-4 vs 2); in solved tasks the pair and
   Qwen3.8 review add 4 and 2 (9 and 7 vs 5), DeepSeek review ties it (5).
 - Qwen3.8 as reviewer beats DeepSeek reviewing itself here (7 vs 5, losses 2 vs 4), unlike on the 29 small tasks,
   where both were level (27.0 vs 26.3 over 3 seeds); a fresh model seems to matter more on larger files.

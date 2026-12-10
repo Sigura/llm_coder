@@ -79,7 +79,7 @@ LABEL = re.compile(r"pair-(?P<drv>.+?)-nav-(?P<nav>deepseek-kt|deepseek|qwen3\.8
 
 def load(path):
     """A run's results; the -rescored.json version when there is one (hidden tests added Nov 26), and for a joined run
-    the one in results/joined-failures/rescored (two test fixes Dec 9, docs/joined-failures.md)."""
+    the one in results/joined-failures/rescored (test fixes Dec 9, docs/joined-failures.md)."""
     rescored = path[:-len(".json")] + "-rescored.json"
     joined = os.path.join(JOINED_RESCORED, os.path.basename(rescored))
     with open(joined if os.path.exists(joined) else

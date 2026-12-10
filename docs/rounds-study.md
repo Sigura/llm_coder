@@ -1,0 +1,266 @@
+# More rounds with test feedback (rounds study)
+
+Question: on the 12 harder ("joined") tasks, do more rounds with test feedback solve more tasks?
+
+How: we took the stored 2-round runs and continued every failed task-run for two more rounds (rounds 3 and 4).
+Rounds 1 and 2 were not run again: the harness replays the stored replies and test output, then asks the model for
+round 3. Each new round sees the failing test output of the round before, like round 2 did.
+
+Two setups, two seeds each (the same stored runs as in the second rescore):
+- **DeepSeek alone**: DeepSeek V4.1 Flash writes, sees the test output, writes again.
+- **DS + Qwen3.8 review**: DeepSeek writes, Qwen3.8-27B reviews, DeepSeek revises (no compile gate).
+
+Same sampling as the stored runs (temperature 1.0, top-p 1.0, 32k reply cap, thinking off), one job, solo runs first.
+Runs: Dec 9 23:35 to Dec 10 06:02, job `llm_coder-job-20261209-233552`.
+
+## Short answer
+
+- **Yes, more rounds help a lot.** Over both setups, round 3 added 2.5–3 solved tasks per seed. Round 4 added 2 more
+  for DeepSeek alone and 0.5 for the review setup.
+- **DeepSeek alone with 4 rounds beats the review setup with 2 rounds**: 9.5 vs 6.0 of 12 per seed (seed 1: 11 vs
+  7, seed 2: 8 vs 5). It also needs less time per solved task (34 vs 76 minutes).
+- **After 4 rounds both setups tie** at 9.5 of 12. The review's head start at round 2 is gone by round 4.
+- **The keep-best guard never helped.** It fired 5 times and none of those task-runs was solved later.
+- **No test fitting**: none of the 16 new solves hard-codes a test input or output.
+- **Token confidence says little about pass or fail** (AUC 0.55–0.56), but the lines a later fix changed were often
+  among the least confident lines (small sample).
+
+## Solved and quality, before and after
+
+"N=2" is the stored result (before). "N=3" and "N=4" add the new rounds (after). Solved = tasks of 12 that pass all
+hidden tests in the first N rounds. Quality = share of hidden tests passed by the best round so far, mean over the
+12 tasks (1.0 = all pass).
+
+| setup | seed | solved N=2 (before) | solved N=3 | solved N=4 (after) | quality N=2 | quality N=3 | quality N=4 | minutes per solved task N=2 | minutes per solved task N=4 |
+|---|---|---|---|---|---|---|---|---|---|
+| DeepSeek alone | 1 | 5 | 9 | 11 | 0.907 | 0.983 | 0.997 | 46 | 32 |
+| DeepSeek alone | 2 | 5 | 6 | 8 | 0.938 | 0.947 | 0.972 | 46 | 36 |
+| DeepSeek alone | mean | 5.0 | 7.5 | 9.5 | 0.922 | 0.965 | 0.985 | 46 | 34 |
+| DS + Qwen3.8 review | 1 | 7 | 11 | 11 | 0.962 | 0.984 | 0.984 | 70 | 51 |
+| DS + Qwen3.8 review | 2 | 5 | 7 | 8 | 0.921 | 0.954 | 0.983 | 81 | 67 |
+| DS + Qwen3.8 review | mean | 6.0 | 9.0 | 9.5 | 0.942 | 0.969 | 0.983 | 76 | 59 |
+
+In plain words:
+- DeepSeek alone almost doubles its solved count: 5.0 → 9.5 of 12.
+- The review setup gains less from the extra rounds: 6.0 → 9.5. Nearly all of its gain comes in round 3.
+- Minutes per solved task go down with more rounds. The extra rounds are short, because they fix a nearly working
+  program, and every new solve spreads the time already spent.
+- Seed 1 solves 3 tasks more than seed 2 in both setups (11 vs 8). With 12 tasks and 2 seeds, a difference of 1–2
+  tasks between setups is noise. So "tie at N=4" is the honest reading, not "one is better".
+
+### The same without sh_log_report
+
+The task text of sh_log_report changed between round 2 and round 3 (see [Limits](#limits)). Without that task (11
+tasks):
+
+| setup | seed | solved N=2 (before) | solved N=3 | solved N=4 (after) | quality N=2 | quality N=3 | quality N=4 | minutes per solved task N=2 | minutes per solved task N=4 |
+|---|---|---|---|---|---|---|---|---|---|
+| DeepSeek alone | 1 | 4 | 8 | 10 | 0.898 | 0.982 | 0.997 | 50 | 33 |
+| DeepSeek alone | 2 | 4 | 5 | 7 | 0.932 | 0.942 | 0.970 | 48 | 36 |
+| DeepSeek alone | mean | 4.0 | 6.5 | 8.5 | 0.915 | 0.962 | 0.983 | 49 | 34 |
+| DS + Qwen3.8 review | 1 | 7 | 10 | 10 | 0.963 | 0.982 | 0.982 | 63 | 49 |
+| DS + Qwen3.8 review | 2 | 5 | 7 | 8 | 0.932 | 0.963 | 0.985 | 70 | 57 |
+| DS + Qwen3.8 review | mean | 6.0 | 8.5 | 9.0 | 0.948 | 0.973 | 0.984 | 66 | 53 |
+
+The picture does not change: DeepSeek alone 4.0 → 8.5, review 6.0 → 9.0, and solo at N=4 (8.5) is above review at
+N=2 (6.0).
+
+## Task by task
+
+The round in which each task-run was first solved. **Bold** = solved only in the new rounds 3 or 4. "—" = still not
+solved after 4 rounds.
+
+| task | DeepSeek alone s1 | DeepSeek alone s2 | DS + Qwen3.8 review s1 | DS + Qwen3.8 review s2 |
+|---|---|---|---|---|
+| kt_booking | 1 | **4** | 2 | 2 |
+| kt_cache_render | 2 | **3** | 1 | 1 |
+| py_build | 1 | 1 | 2 | 1 |
+| py_patcher | **4** | 2 | 2 | — |
+| py_release | — | 2 | **3** | **3** |
+| py_scheduler | **3** | 1 | 1 | **3** |
+| py_splitter | 2 | — | **3** | 2 |
+| py_table | **3** | — | 2 | **4** |
+| sh_files | **3** | — | **3** | — |
+| sh_log_report | 2 | 2 | **3** | — |
+| sh_net | **3** | **4** | 1 | 2 |
+| sh_ops | **4** | — | — | — |
+
+- 16 task-runs were solved only in the new rounds: 9 for DeepSeek alone, 7 for the review setup.
+- sh_ops stays the hardest task: unsolved in 3 of 4 task-runs. sh_files is unsolved in 2.
+- Every task was solved by at least one task-run.
+
+### What kind of failure the new rounds fixed
+
+Failure class from [joined-failures.md](joined-failures.md) (`results/joined-failures/failures.csv`), for the 16
+newly solved task-runs:
+
+| setup | seed | task | solved in round | hidden tests passed at N=2 | failure class |
+|---|---|---|---|---|---|
+| DeepSeek alone | 1 | py_patcher | 4 | 0.862 | 2 edge case (high) |
+| DeepSeek alone | 1 | py_scheduler | 3 | 0.643 | 3 wrong logic (high) |
+| DeepSeek alone | 1 | sh_ops | 4 | 0.732 | 3 wrong logic (high) |
+| DeepSeek alone | 1 | py_table | 3 | 0.950 | 2 edge case (high) |
+| DeepSeek alone | 1 | sh_files | 3 | 0.912 | 3 wrong logic (high) |
+| DeepSeek alone | 1 | sh_net | 3 | 0.817 | 3 wrong logic (high) |
+| DeepSeek alone | 2 | kt_cache_render | 3 | 0.931 | 2 edge case (high) |
+| DeepSeek alone | 2 | kt_booking | 4 | 0.947 | 2 edge case (high) |
+| DeepSeek alone | 2 | sh_net | 4 | 0.950 | 6 format or harness (high) |
+| DS + Qwen3.8 review | 1 | py_release | 3 | 0.893 | 2 edge case (low) |
+| DS + Qwen3.8 review | 1 | sh_log_report | 3 | 0.951 | 6 format or harness (high) |
+| DS + Qwen3.8 review | 1 | py_splitter | 3 | 0.952 | 2 edge case (high) |
+| DS + Qwen3.8 review | 1 | sh_files | 3 | 0.947 | 3 wrong logic (high) |
+| DS + Qwen3.8 review | 2 | py_release | 3 | 0.929 | 2 edge case (low) |
+| DS + Qwen3.8 review | 2 | py_scheduler | 3 | 0.964 | 2 edge case (high) |
+| DS + Qwen3.8 review | 2 | py_table | 4 | 0.800 | 3 wrong logic (high) |
+
+Edge cases (8) and wrong logic (6) both get fixed. Even programs that passed only 64–80% of the tests at round 2
+were fixed. The sh_log_report solve (review, seed 1) came right after its task text was fixed, so it may be the text
+fix and not the extra round.
+
+### Task-runs that never improved
+
+Not solved after 4 rounds, and the best quality after 4 rounds is no higher than after 2:
+
+| setup | seed | task | quality N=2 | quality N=4 | failure class |
+|---|---|---|---|---|---|
+| DeepSeek alone | 1 | py_release | 0.964 | 0.964 | 1 missed requirement (high) |
+| DeepSeek alone | 2 | sh_files | 0.912 | 0.912 | 3 wrong logic (high) |
+| DS + Qwen3.8 review | 1 | sh_ops | 0.803 | 0.803 | 2 edge case (high) |
+| DS + Qwen3.8 review | 2 | py_patcher | 0.966 | 0.966 | 2 edge case (high) |
+| DS + Qwen3.8 review | 2 | sh_files | 0.930 | 0.930 | 2 edge case (high) |
+
+The other 5 unsolved task-runs (DeepSeek alone s2: py_splitter, py_table, sh_ops; review s2: sh_log_report, sh_ops)
+did pass more tests in rounds 3–4, but not all of them.
+
+## Keep-best guard
+
+If a new round passed fewer tests than the best earlier round, the guard rolled the conversation back to that best
+round before the next try. (On a tie the latest round counts as best.)
+
+| setup | seed | live rounds | guard fired | where (fired after round, back to round) |
+|---|---|---|---|---|
+| DeepSeek alone | 1 | 10 | 0 | — |
+| DeepSeek alone | 2 | 13 | 3 | sh_ops (after 3, back to 2), py_splitter (after 2, back to 1), py_table (after 3, back to 2) |
+| DS + Qwen3.8 review | 1 | 6 | 0 | — |
+| DS + Qwen3.8 review | 2 | 12 | 2 | sh_ops (after 2, back to 1), sh_files (after 3, back to 2) |
+
+The guard fired 5 times in 41 live rounds. None of those 5 task-runs was solved afterwards. The sample is small, but
+there is no sign that the guard helps.
+
+Repeated replies: after a rollback the model gets the same messages and the same seed as before. If the seed fixed
+the reply, it would write the same answer again. None of the 5 replies after a rollback repeated an earlier reply.
+One live reply was a copy for another reason: DeepSeek alone, seed 2, kt_booking round 3 is word for word the same
+as round 2 (2,556 tokens, mean token log-probability −0.001). Its prompt was different (it had the round-2 test
+output), so the model copied its own code. Round 4 then solved it.
+
+## Test fitting
+
+For each of the 16 newly solved task-runs we compared the solving code with the best earlier round (unified diff,
+`rounds_study.py --diffs`). We looked for string or number literals that appear in the hidden tests but not in the
+task text, and read the added conditions.
+
+- No solve hard-codes a hidden test's input or expected output.
+- The only literals the scan matched are common code: shell idioms (`$dir`, `%s\n`), IPv4 constants (256,
+  4294967295), the `\001` field separator in a comment, and a variable name (`comps`).
+- One borderline case: DeepSeek alone, seed 2, sh_net round 4 adds a special branch for the full address range
+  (`0.0.0.0-255.255.255.255` → `0.0.0.0/0`). This example is in the task text itself. The same diff also fixes the
+  general block-size loop, so it is not test fitting.
+
+## Token confidence (log-probabilities)
+
+For rounds 3 and 4 the server returned the probability of every token. We used only the code tokens: the tokens of
+the last fenced code block, which is the code the tests ran. All 41 live rounds have them (all calls returned
+probabilities). Script: `stack/scripts/logprob_study.py`.
+
+**1. Does confidence predict pass or fail?** AUC = chance that a random passed attempt is more confident than a
+random failed one (0.5 = no signal, 1.0 = perfect).
+
+| score | passed (16): mean | failed (25): mean | AUC |
+|---|---|---|---|
+| mean token log-probability | −0.022 | −0.037 | 0.56 |
+| mean of the least confident line | −0.925 | −1.015 | 0.55 |
+| share of tokens below −2.3 (p < 0.1) | 0.003 | 0.004 | 0.56 |
+
+Hardly. Failed code is only a little less confident than passing code.
+
+**2. Do the least confident lines point to the bug?** For the 5 failed live rounds that a later round solved, we
+took the lines that the fix replaced or deleted, and asked how many of them were among the 5 least confident lines
+of the failed code.
+
+| setup | seed | task | round | code lines | lines the fix changed | changed lines among the 5 least confident | chance of at least one |
+|---|---|---|---|---|---|---|---|
+| DeepSeek alone | 1 | py_patcher | 3 | 508 | 41 | 4 | 0.34 |
+| DeepSeek alone | 1 | sh_ops | 3 | 402 | 218 | 5 | 0.98 |
+| DeepSeek alone | 2 | kt_booking | 3 | 275 | 71 | 3 | 0.78 |
+| DeepSeek alone | 2 | sh_net | 3 | 341 | 12 | 3 | 0.16 |
+| DS + Qwen3.8 review | 2 | py_table | 3 | 253 | 26 | 5 | 0.42 |
+
+- In all 5 rounds at least one changed line was among the 5 least confident (2.7 expected by chance).
+- 20 of these 25 least confident lines were later changed. Chance would give 5.1.
+- This is a hint, not proof. There are only 5 rounds, and sh_ops changed more than half of its lines. If it holds,
+  pointing the model at its least confident lines could help a retry.
+
+## Server and runs
+
+| run | start | end | load samples | samples with DeepSeek shared | max prompt tokens | capped | server rejected | live reply equal to an earlier one | token probabilities |
+|---|---|---|---|---|---|---|---|---|---|
+| solo joined s1 | 12-09 23:35 | 12-10 01:28 | 225 | 156 | 21422 | 0 | 0 | 0 | 7 of 7 calls |
+| solo joined2 s1 | 12-10 01:28 | 12-10 01:44 | 31 | 0 | 13451 | 0 | 0 | 0 | 3 of 3 calls |
+| solo joined s2 | 12-10 01:44 | 12-10 02:04 | 40 | 0 | 10906 | 0 | 0 | 0 | 3 of 3 calls |
+| solo joined2 s2 | 12-10 02:04 | 12-10 02:42 | 76 | 0 | 13593 | 0 | 0 | 1 | 10 of 10 calls |
+| rq8 joined s1 | 12-10 02:42 | 12-10 03:33 | 101 | 0 | 18518 | 0 | 0 | 0 | 8 of 8 calls |
+| rq8 joined2 s1 | 12-10 03:33 | 12-10 03:51 | 36 | 0 | 10193 | 0 | 0 | 0 | 4 of 4 calls |
+| rq8 joined s2 | 12-10 03:51 | 12-10 05:18 | 174 | 0 | 27988 | 0 | 0 | 0 | 16 of 16 calls |
+| rq8 joined2 s2 | 12-10 05:18 | 12-10 06:02 | 88 | 0 | 12440 | 0 | 0 | 0 | 8 of 8 calls |
+
+- DeepSeek was shared with other work (another request running, or one queued) in 156 of 225 load samples (every
+  30 s) during the first run only. The other runs had the server to themselves.
+- The longest prompt was 28k tokens, far below the server's limit. No reply hit the 32k cap and the server rejected
+  no request.
+- Time for the new rounds: DeepSeek alone 3 h 7 min (23 live rounds), review setup 3 h 20 min (18 live rounds plus
+  their reviews).
+
+## Setup details
+
+- Tools (recorded in every result file): Python 3.15.2 (conda env), GNU bash 5.2.21, mawk 1.3.4, kotlinc 2.4.255-SNAPSHOT,
+  OpenJDK 21.0.10.
+- Four test decisions, made on Dec 9 before the runs (see [joined-failures.md](joined-failures.md)):
+  - py_build: test `test_plan_errors` dropped.
+  - sh_log_report: the `newline_value` check loosened (a CR may stay).
+  - py_release: the `~>1` case dropped.
+  - py_table: the test that a header line ending in `\|` is rejected stays. The task text says "cells are the parts
+    between unescaped `|` characters" and "`\|` inside a cell stands for a literal `|`", so such a line has no
+    closing pipe.
+- Baseline: N=2 is the second rescore of the stored runs (`results/joined-failures/rescored`). It matches the
+  other docs: DeepSeek alone 10 of 24, review 12 of 24.
+- Harness (burnish PR #13): `--replay-attempts 2` replays the stored rounds, `--keep-best` is the guard,
+  `--logprobs-from 3` saves token probabilities for rounds 3–4, and a task-run stops when it is solved.
+
+## Limits
+
+- **Task text changed between round 2 and round 3** (see [joined-failures.md](joined-failures.md#task-text-changes-new-runs-only)):
+  sh_log_report now shows `\n` and `\r\n` instead of real line breaks, and the six Python tasks end with
+  "Environment: Python 3.15 (CPython).". The tables above are given with and without sh_log_report. The Python line
+  states a fact the tests already assumed, so we expect no effect, but we cannot separate it.
+- **Replayed review rounds have no review in the history.** The stored runs keep only the final (revised) reply and
+  its test output, not the draft or the review. So in rounds 3–4 the review setup's model sees its earlier final
+  replies and test output, but not the earlier reviews.
+- **Two seeds, 12 tasks.** Differences of 1–2 tasks between setups are noise. Seed 1 and seed 2 differ by 3 tasks
+  within each setup.
+- **The seed does not fix the reply.** A probe with the same seed and prompt gave different replies under load. So
+  each seed is one sample, not a repeatable run.
+- **Minutes mix old and new runs.** Rounds 1–2 are the stored times (November, other server load); rounds 3–4 are
+  new. Minutes per solved task are a rough guide only.
+- **Token confidence (line level) rests on 5 rounds.**
+
+## Reproduce
+
+```
+stack/scripts/rounds-study.sh                     # the runs (uses DeepSeek on :8080 and Qwen3.8 on :8086)
+python3 stack/scripts/rounds_study.py              # all tables above, from results/rounds-study
+python3 stack/scripts/rounds_study.py --diffs DIR  # plus the diffs for the test-fitting check
+python3 stack/scripts/logprob_study.py             # token confidence
+```
+
+Result files: `results/rounds-study/*-rounds-*.json` (one per setup, task set and seed), `*-logprobs.jsonl` (token
+probabilities of rounds 3–4) and `server-load.tsv` (DeepSeek load every 30 s).

@@ -116,27 +116,27 @@ the first / within two attempts):
 
 | setup | 29 small tasks, 3 seeds: quality | pass@2 of 29 | 12 joined tasks, 2 seeds: quality | pass@1 of 12 | pass@2 of 12 (s1 / s2) | min per solved (joined) |
 |---|---|---|---|---|---|---|
-| DeepSeek + Qwen3.8 review | **0.988** | **27.0** | **0.942** | 2.0 | 6.0 (7 / 5) | 76 |
-| nav DS + driver DS | 0.971 | 25.7 | 0.923 | 2.5 | **7.0** (9 / 5) | 76 |
-| DeepSeek + DeepSeek review | 0.973 | 26.3 | 0.929 | **3.5** | **7.0** (5 / 9) | 65 |
-| DeepSeek alone | 0.938 | 24.7 | 0.920 | 1.0 | 4.5 (5 / 4) | 53 |
+| DeepSeek + Qwen3.8 review | **0.988** | **27.0** | **0.942** | 2.5 | 6.0 (7 / 5) | 76 |
+| nav DS + driver DS | 0.971 | 25.7 | 0.924 | 3.5 | **7.5** (9 / 6) | 71 |
+| DeepSeek + DeepSeek review | 0.973 | 26.3 | 0.929 | **4.5** | 7.0 (5 / 9) | 65 |
+| DeepSeek alone | 0.938 | 24.7 | 0.923 | 2.0 | 5.0 (5 / 5) | 47 |
 
 Joined tasks: 6 in stack/eval/tasks-joined, 6 in tasks-joined2, each 3 burnish tasks joined into one module or script
 with integration tests (18-71 hidden tests). Details: [pair-eval-report.md](pair-eval-report.md), "Joined tasks, seed
 1", "Joined tasks 2, seed 1" and the pooled table; seed 2 and the 2-seed ranking: [ff-study.md](ff-study.md), "Seed 2".
-Joined numbers are rescored (Dec 9) after two test fixes: [joined-failures.md](joined-failures.md).
+Joined numbers are rescored twice (Dec 9) after five test fixes: [joined-failures.md](joined-failures.md).
 
 - A second look is the one thing that clearly pays: on both sets every DeepSeek setup with a reviewer or navigator
   beats DeepSeek alone (small tasks: net +2.7 to +4.0 tasks, the review's interval excludes 0; joined, 2-seed mean:
-  +1.5 to +2.5 tasks). In joined seed 1 DeepSeek review only tied DeepSeek alone on pass@2 (5 vs 5); the second-look
-  setups had +0.05-0.07 quality and pass@1 3 vs 1 there.
+  +1.0 to +2.5 tasks). In joined seed 1 DeepSeek review only tied DeepSeek alone on pass@2 (5 vs 5); the second-look
+  setups had +0.05-0.07 quality and pass@1 3-4 vs 2 there.
 - Who looks matters less than that someone looks: the top three are within a seed's noise on each set. On joined
-  tasks the seed-1 order (pair 9, Qwen3.8 review 7, DeepSeek review 5) reversed in seed 2 (9, 5, 5 for DeepSeek
+  tasks the seed-1 order (pair 9, Qwen3.8 review 7, DeepSeek review 5) reversed in seed 2 (9, 6, 5 for DeepSeek
   review, pair, Qwen3.8 review); a setup moves by up to 4 of 12 between seeds.
 - Qwen3.8 vs DeepSeek as DeepSeek's reviewer: level on small tasks and on joined tasks. The seed-1 joined gap (7 vs 5)
   reversed in seed 2 (5 vs 9). The two DS + Qwen3.8 review compile-gate runs on the joined tasks are effectively two
-  more no-FF seeds (the gate fired twice in 24 task runs and decided no task): 7 and 7. Over four runs that setup
-  solves 6.5 of 12 (quality 0.951) vs 7.0 for DeepSeek review over two: no "fresh model catches more" effect.
+  more no-FF seeds (the gate fired twice in 24 task runs and decided no task): 8 and 7. Over four runs that setup
+  solves 6.75 of 12 (quality 0.952) vs 7.0 for DeepSeek review over two: no "fresh model catches more" effect.
 - Against KT solo (config study, Dec 6; PR #19): DeepSeek alone on KT FP8 scores 22.3 / 0.920, not better than the
   llama.cpp Q2 build (Q2 vs KT net +0.7 [-3.0, +4.3]): the 2-bit build costs a writer nothing measurable. So the
   second look's gain does not shrink, it grows: DS + Qwen3.8 review +4.7 [+2.0, +7.3] *, and five DeepSeek-writer
@@ -150,8 +150,8 @@ Joined numbers are rescored (Dec 9) after two test fixes: [joined-failures.md](j
   27.0, paired -1.3 [-3.0, +0.3], at 10.6 vs 9.5 min per solved task. A third try isn't a cheaper substitute.
 - Why review stays the default: best on the 29-task set over 3 seeds (the only setup whose gain over solo is
   significant), level with the pair on joined tasks, and its reviewer runs on Qwen3.8's GPU instead of a second KT call.
-- Settled by the 2-seed pool (Nov 30): on joined tasks pair vs review does not separate (7.0 vs 6.0-7.0 of 12, inside
-  the 4-of-12 seed swing); only DeepSeek alone is clearly last (5 and 4). So the joined tasks do not change the default.
+- Settled by the 2-seed pool (Nov 30): on joined tasks pair vs review does not separate (7.5 vs 6.0-7.0 of 12, inside
+  the 4-of-12 seed swing); only DeepSeek alone is clearly last (5 and 5). So the joined tasks do not change the default.
   Still open: without fast feedback sh_ops is solved by no setup (one FF run solved it once). The fast-feedback study is the
   next lever, mainly for Qwen writers, Kotlin and bash.
 - Fast feedback (final, Dec 1, [ff-study.md](ff-study.md)): the compile gate is the one FF practice with a

@@ -61,4 +61,6 @@ Implement `settle(csv_text: str) -> list[str]` using the functions above.
   name, and move `min(-debt, credit)` from the debtor to the creditor. Each move is one line
   `"<debtor> -> <creditor>: <format_amount(moved)>"`; return the lines in the order they were produced.
 - Any invalid input raises `ValueError`.
+
+Environment: Python 3.15 (CPython).
 """

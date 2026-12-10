@@ -1,0 +1,34 @@
+--- a/solution.kt
++++ b/solution.kt
+@@ -52,25 +52,13 @@
+         if (i < len && s[i] == 'T') {
+             i++
+             var anyTime = false
+-            if (i < len && s[i] in '0'..'9') {
++            var last = 0
++            while (i < len && s[i] in '0'..'9') {
+                 val num = digits()
+-                require(i < len && s[i] == 'H') { "expected H" }
+-                i++
+-                hours = num
+-                anyTime = true
+-            }
+-            if (i < len && s[i] in '0'..'9') {
+-                val num = digits()
+-                require(i < len && s[i] == 'M') { "expected M" }
+-                i++
+-                minutes = num
+-                anyTime = true
+-            }
+-            if (i < len && s[i] in '0'..'9') {
+-                val num = digits()
+-                require(i < len && s[i] == 'S') { "expected S" }
+-                i++
+-                seconds = num
++                val rank = if (i < len) "HMS".indexOf(s[i]) + 1 else 0
++                require(rank > last) { "bad time designator" }
++                when (rank) { 1 -> hours = num; 2 -> minutes = num; else -> seconds = num }
++                last = rank; i++
+                 anyTime = true
+             }
+             require(anyTime) { "T with no components" }
