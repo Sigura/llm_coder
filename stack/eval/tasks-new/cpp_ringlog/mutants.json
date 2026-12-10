@@ -1,0 +1,17 @@
+[
+ {
+  "step": 1,
+  "find": "        bool dropped = full();\n        if (dropped) pop_front();",
+  "replace": "        bool dropped = full();\n        if (dropped) { pop_front(); dropped = false; }"
+ },
+ {
+  "step": 2,
+  "find": "        Iter& operator++() { ++i_; return *this; }\n        Iter operator++(int) { Iter t = *this; ++i_; return t; }",
+  "replace": "        Iter& operator++() { ++i_; return *this; }\n        Iter operator++(int) { ++i_; return *this; }"
+ },
+ {
+  "step": 3,
+  "find": "            void skip() { while (it_ != end_ && it_->level < min_) ++it_; }",
+  "replace": "            void skip() { while (it_ != end_ && it_->level <= min_ && it_->level != Level::Error) ++it_; }"
+ }
+]

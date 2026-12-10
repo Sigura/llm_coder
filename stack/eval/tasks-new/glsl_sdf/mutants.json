@@ -1,0 +1,5 @@
+[
+ {"step": 1, "find": "    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;", "replace": "    return max(q.x, q.y) - r;"},
+ {"step": 2, "find": "    return mix(db, da, h) - k * h * (1.0 - h);", "replace": "    return mix(da, db, h) - k * h * (1.0 - h);"},
+ {"step": 3, "find": "    float c = clamp(0.5 - d, 0.0, 1.0);", "replace": "    float c = clamp(-d, 0.0, 1.0);"}
+]

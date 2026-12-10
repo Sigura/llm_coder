@@ -1,0 +1,154 @@
+#!/usr/bin/env bash
+# Follow-ups to the rounds study (docs/rounds-study.md, docs/tasks-new.md). Usage: rounds-next.sh STUDY...
+#   small:   continue the stored 29-task runs (KT solo, 3 attempts; DS + Qwen3.8 review, 2 attempts) to 4 rounds.
+#   visible: the stored 2-attempt joined runs of the rounds study to 4 rounds, rounds 3-4 seeing only the visible half
+#            of the tests (stack/eval/visible-split.json).
+#   pointer: round 3 of the same runs twice, without (ctl) and with (ptr) a sentence naming the five least confident
+#            lines of the round-2 code (scored first, stack/scripts/pointer_study.py).
+#   pilot:   DeepSeek alone, seed 1, 4 rounds on stack/eval/tasks-new.
+# Stored attempts are replayed (re-tested with the current tests), the rest call the model; no keep-best guard.
+# Studies and runs go one at a time. A finished run (result file present) is skipped. With AFTER=DIR:N the script
+# first waits until DIR holds N result files (the previous job's runs). DeepSeek's load is sampled every 30 s into
+# each study's server-load.tsv.
+set -euo pipefail
+
+(( $# )) || { echo "usage: rounds-next.sh small|visible|pointer|pilot ..." >&2; exit 1; }
+HERE=$(cd "$(dirname "$0")" && pwd)
+REPO=$(cd "$HERE/../.." && pwd)
+LLM_ROOT=$(grep '^LLM_ROOT=' "$HERE/../config/global.env" | cut -d= -f2- | tr -d "'\"")
+[[ $LLM_ROOT = /* ]] || LLM_ROOT="$REPO/$LLM_ROOT"
+EVAL=${EVAL:-$HOME/burnish/eval/coding}
+STORED=$EVAL/results
+DS_URL=${DS_URL:-http://172.17.0.1:8080}
+Q8_URL=${Q8_URL:-http://172.17.0.1:8086}
+DS_KEY=$LLM_ROOT/secrets/deepseek-v4.1-flash-1017.key
+Q8_KEY=$LLM_ROOT/secrets/qwen3.8-27b.key
+JOINED=$REPO/stack/eval
+
+# the stored 2-attempt joined runs the rounds study continued: setup|set|seed|file
+ROUNDS_STORED=(
+    "solo|joined|1|20261126-102206-deepseek-v4.1-flash-joined-s1.json"
+    "solo|joined2|1|20261126-201830-deepseek-v4.1-flash-joined2-s1.json"
+    "solo|joined|2|20261128-214748-deepseek-v4.1-flash-joined-s2.json"
+    "solo|joined2|2|20261129-083408-deepseek-v4.1-flash-joined2-s2.json"
+    "rq8|joined|1|20261126-145845-deepseek-v4.1-flash-review-qwen3.8-27b-joined-s1.json"
+    "rq8|joined2|1|20261126-235607-deepseek-v4.1-flash-review-qwen3.8-27b-joined2-s1.json"
+    "rq8|joined|2|20261130-163738-deepseek-v4.1-flash-review-qwen3.8-27b-joined-s2.json"
+    "rq8|joined2|2|20261130-225420-deepseek-v4.1-flash-review-qwen3.8-27b-joined2-s2.json"
+)
+
+# label|setup|task dir|langs|seed|stored result or -|replayed attempts|attempts|extra flags (space separated)
+plan() {
+    RUNS=()
+    local s r setup set seed file
+    case $1 in
+    small)
+        OUT=$REPO/results/rounds-small
+        for s in "1|20261205-190022-deepseek-v4.1-flash-kt-solo-a3-s1.json" \
+                 "2|20261205-235233-deepseek-v4.1-flash-kt-solo-a3-s2.json" \
+                 "3|20261206-050313-deepseek-v4.1-flash-kt-solo-a3-s3.json"; do
+            RUNS+=("rounds-small-solo-s${s%%|*}|solo|$EVAL/tasks|python,bash,kotlin|${s%%|*}|${s#*|}|3|4|--logprobs-from 3")
+        done
+        for s in "1|20261123-233357-deepseek-v4.1-flash-review-qwen3.8-27b-s1.json" \
+                 "2|20261124-031048-deepseek-v4.1-flash-review-qwen3.8-27b-s2.json" \
+                 "3|20261124-080655-deepseek-v4.1-flash-review-qwen3.8-27b-s3.json"; do
+            RUNS+=("rounds-small-rq8-s${s%%|*}|rq8|$EVAL/tasks|python,bash,kotlin|${s%%|*}|${s#*|}|2|4|--logprobs-from 3")
+        done
+        ;;
+    visible)
+        OUT=$REPO/results/rounds-visible
+        for r in "${ROUNDS_STORED[@]}"; do
+            IFS='|' read -r setup set seed file <<<"$r"
+            RUNS+=("rounds-visible-$setup-$set-s$seed|$setup|$JOINED/tasks-$set|python,bash,kotlin|$seed|$file|2|4|--visible-tests $JOINED/visible-split.json")
+        done
+        ;;
+    pointer)
+        OUT=$REPO/results/pointer-study
+        for r in "${ROUNDS_STORED[@]}"; do
+            IFS='|' read -r setup set seed file <<<"$r"
+            RUNS+=("rounds-pointer-ctl-$setup-$set-s$seed|$setup|$JOINED/tasks-$set|python,bash,kotlin|$seed|$file|2|3|")
+            RUNS+=("rounds-pointer-ptr-$setup-$set-s$seed|$setup|$JOINED/tasks-$set|python,bash,kotlin|$seed|$file|2|3|--feedback-extra $OUT/pointers-$setup-$set-s$seed.json")
+        done
+        ;;
+    pilot)
+        OUT=$REPO/results/tasks-new-pilot
+        RUNS=("tasks-new-pilot-solo-s1|solo|$JOINED/tasks-new|javascript,c,cpp,glsl|1|-|0|4|--logprobs-from 1")
+        ;;
+    *) echo "unknown study: $1" >&2; exit 1 ;;
+    esac
+}
+
+if [[ -n ${AFTER:-} ]]; then
+    echo "== waiting until ${AFTER%:*} holds ${AFTER##*:} result files ($(date '+%F %T'))"
+    until (( $(find "${AFTER%:*}" -maxdepth 1 -name '2*.json' 2>/dev/null | wc -l) >= ${AFTER##*:} )); do
+        sleep 60
+    done
+fi
+
+echo "== checks"
+for f in "$EVAL/run_coding_eval.py" "$DS_KEY" "$Q8_KEY"; do [[ -e $f ]] || { echo "missing: $f" >&2; exit 1; }; done
+for flag in --replay-attempts --visible-tests --feedback-extra; do
+    grep -q -- "$flag" "$EVAL/run_coding_eval.py" || { echo "burnish lacks $flag" >&2; exit 1; }
+done
+for u in "$DS_URL" "$Q8_URL"; do
+    curl -s -m 10 -o /dev/null "$u/v1/models" || { echo "server not reachable: $u" >&2; exit 1; }
+done
+for study in "$@"; do
+    plan "$study"
+    for run in "${RUNS[@]}"; do
+        IFS='|' read -r _ _ _ _ _ stored _ <<<"$run"
+        [[ $stored = - || -f $STORED/$stored ]] || { echo "missing stored run: $STORED/$stored" >&2; exit 1; }
+    done
+done
+
+SAMPLER=
+trap '[[ -n $SAMPLER ]] && kill $SAMPLER 2>/dev/null' EXIT
+sample_load() {
+    [[ -s $1/server-load.tsv ]] || printf 'time\tds_running\tds_queued\n' > "$1/server-load.tsv"
+    while true; do
+        m=$(curl -s -m 10 "$DS_URL/metrics" || true)
+        run=$(awk '/^sglang:num_running_reqs/ {print $2; exit}' <<<"$m")
+        que=$(awk '/^sglang:num_queue_reqs/ {print $2; exit}' <<<"$m")
+        printf '%s\t%s\t%s\n' "$(date '+%F %T')" "${run:-NA}" "${que:-NA}" >> "$1/server-load.tsv"
+        sleep 30
+    done
+}
+
+for study in "$@"; do
+    plan "$study"
+    mkdir -p "$OUT"
+    [[ -n $SAMPLER ]] && kill "$SAMPLER" 2>/dev/null
+    sample_load "$OUT" &
+    SAMPLER=$!
+    echo "== study $study ($(date '+%F %T'))"
+    if [[ $study = pointer ]]; then
+        for r in "${ROUNDS_STORED[@]}"; do
+            IFS='|' read -r setup set seed _ <<<"$r"
+            out=$OUT/pointers-$setup-$set-s$seed.json
+            [[ -s $out ]] && continue
+            src=$(compgen -G "$REPO/results/rounds-study/2*-rounds-$setup-$set-s$seed.json")
+            echo "== scoring round 2 of $src ($(date '+%F %T'))"
+            python3 "$HERE/pointer_study.py" build "$src" "$out"
+        done
+    fi
+    for run in "${RUNS[@]}"; do
+        IFS='|' read -r label setup task_dir langs seed stored replay attempts extra <<<"$run"
+        if compgen -G "$OUT/2*-$label.json" > /dev/null; then
+            echo "== $label: done, skipped"
+            continue
+        fi
+        review=() replay_args=() extra_args=()
+        [[ $setup = rq8 ]] && review=(--review-url "$Q8_URL" --review-model qwen3.8-27b --review-key-file "$Q8_KEY"
+                                     --review-max-tokens 600 --review-temperature 0.2)
+        [[ $stored != - ]] && replay_args=(--replay-first "$STORED/$stored" --replay-attempts "$replay")
+        [[ -n $extra ]] && read -ra extra_args <<<"$extra"
+        echo "== $label from $stored, $replay replayed ($(date '+%F %T'))"
+        cmd=(python3 run_coding_eval.py --url "$DS_URL" --model deepseek-v4.1-flash --key-file "$DS_KEY"
+             --label "$label" --task-dir "$task_dir" --langs "$langs"
+             --attempts "$attempts" --seed "$seed" --temperature 1.0 --top-p 1.0 --max-tokens 32768 --no-think
+             "${review[@]}" "${replay_args[@]}" "${extra_args[@]}"
+             --meta study="rounds-$study" --meta engine=kt --meta build=fp8 --out-dir "$OUT")
+        (cd "$EVAL" && "${cmd[@]}")
+    done
+done
+echo "== all runs done ($(date '+%F %T'))"

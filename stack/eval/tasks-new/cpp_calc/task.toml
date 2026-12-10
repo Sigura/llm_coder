@@ -1,0 +1,89 @@
+lang = "cpp"
+file = "calc.hpp"
+prompt = '''
+Write `calc.hpp`, a header-only C++ calculator module. It is compiled as C++20 with g++ 13:
+`g++ -std=c++20 -O0 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all test_s1.cpp`
+(and the same for `test_s2.cpp` and `test_s3.cpp`, one test program per step); each includes `calc.hpp`. A warning,
+a sanitizer error or a crash fails a test. Use only the standard library. Put everything in `namespace calc`. The
+module is built in three steps; each step uses the earlier ones. The tests check each step on its own.
+
+All errors are thrown as this type (define it exactly so):
+
+```cpp
+struct Error : std::runtime_error {
+    std::size_t pos;
+    Error(const std::string& msg, std::size_t pos) : std::runtime_error(msg), pos(pos) {}
+};
+```
+
+`what()` is the message given below, and `pos` is a 0-based index into the input.
+
+## Step 1: tokenizer
+
+```cpp
+enum class Kind { Number, Name, Op, LParen, RParen, End };
+struct Token { Kind kind; std::string text; std::size_t pos; };
+std::vector<Token> tokenize(std::string_view src);
+```
+
+- Spaces and tabs between tokens are skipped.
+- A number is one or more digits, optionally followed by `.` and one or more digits (`12`, `3.25`). A `.` that is
+  not followed by a digit is not part of the number.
+- A name is a letter or `_`, followed by letters, digits and `_`.
+- `+ - * / ^ =` are `Op` tokens; `(` and `)` are `LParen` and `RParen`.
+- `text` is the token's text in the source and `pos` the index of its first character.
+- The list always ends with one `End` token whose `text` is empty and whose `pos` is `src.size()`.
+- Any other character throws `Error("unexpected character 'c'", pos)`, with that character in place of `c`.
+
+## Step 2: parser
+
+```cpp
+struct Node;  // define it as you like
+std::unique_ptr<Node> parse(std::string_view src);
+std::string to_string(const Node& n);
+```
+
+`parse` tokenizes `src` and parses one line with this grammar (lowest precedence first):
+
+```
+line    := Name '=' expr End      (an assignment: only when the line starts with a name followed by '=')
+         | expr End
+expr    := term (('+' | '-') term)*          left associative
+term    := unary (('*' | '/') unary)*        left associative
+unary   := '-' unary | power
+power   := primary ('^' unary)?              right associative: 2^3^2 is 2^(3^2); -2^2 is -(2^2); 2^-1 is allowed
+primary := Number | Name | '(' expr ')'
+```
+
+`to_string` writes the tree fully bracketed: a number as its source text, a name as itself, a binary operation as
+`(<left> <op> <right>)`, a negation as `(-<operand>)`, an assignment as `(<name> = <expr>)`. For example
+`1 + 2*-x` gives `(1 + (2 * (-x)))`.
+
+Errors, at the first token that does not fit:
+- where a `)` is needed but another token is found: `Error("expected ')'", pos of that token)`;
+- any other token that does not fit: `Error("unexpected 'tok'", pos)` with the token's text in place of `tok`, or
+  `Error("unexpected end of input", pos)` when it is the `End` token.
+Tokenizer errors from step 1 come out of `parse` unchanged.
+
+## Step 3: evaluator
+
+```cpp
+class Calc {
+public:
+    double eval(std::string_view line);
+    std::optional<double> get(const std::string& name) const;
+};
+```
+
+- `eval` parses the line (step 2) and computes it with `double`. A number's value is its text read as a decimal
+  number. `^` is `std::pow`.
+- An assignment computes the expression, stores it in the variable, and returns it. A variable keeps its value for
+  later `eval` calls on the same `Calc`. `get` returns a variable's value, or no value when it was never assigned.
+- A name that is not a variable throws `Error("unknown variable 'x'", pos of the name)`, with the name in place of
+  `x`.
+- Division by zero throws `Error("division by zero", pos of the '/')`.
+- A `+ - * / ^` whose result is not finite (infinite or NaN) throws `Error("result is not finite", pos of that
+  operator)`.
+- The left operand is computed before the right one, and the first error is thrown.
+- When `eval` throws, no variable changes.
+'''

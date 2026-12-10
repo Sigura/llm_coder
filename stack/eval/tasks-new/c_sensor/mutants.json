@@ -1,0 +1,5 @@
+[
+ {"step": 1, "find": "    if (rc == I2C_OK) *val = (uint16_t)(buf[0] << 8 | buf[1]);", "replace": "    if (rc == I2C_OK) *val = (uint16_t)(buf[1] << 8 | buf[0]);"},
+ {"step": 2, "find": "        if (attempt == 3) return SENSOR_EBUSY;", "replace": "        if (attempt == 2) return SENSOR_EBUSY;"},
+ {"step": 3, "find": "    int32_t m = twice >= 0 ? (twice + 1) / 2 : -((-twice + 1) / 2);", "replace": "    int32_t m = (twice + 1) / 2;"}
+]

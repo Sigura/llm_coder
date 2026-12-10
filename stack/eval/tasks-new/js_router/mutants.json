@@ -1,0 +1,5 @@
+[
+ {"step": 1, "find": "      if (names.has(name)) throw new TypeError(`duplicate parameter ${name}`);\n", "replace": ""},
+ {"step": 2, "find": "if (a.tail !== b.tail) return !a.tail;", "replace": "if (a.tail !== b.tail) return a.tail;"},
+ {"step": 3, "find": "        if (called) return Promise.reject(new Error(\"next() called twice\"));\n", "replace": ""}
+]

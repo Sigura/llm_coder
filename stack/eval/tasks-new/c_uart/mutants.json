@@ -1,0 +1,5 @@
+[
+ {"step": 1, "find": "    if (i >= r->count) return false;\n", "replace": "    if (i > r->count) return false;\n"},
+ {"step": 2, "find": "if (!ring_push(&rx, b)) overruns++;", "replace": "ring_push(&rx, b);"},
+ {"step": 3, "find": "now_ms - last_byte_ms >= PROTO_TIMEOUT_MS", "replace": "now_ms - last_byte_ms > PROTO_TIMEOUT_MS"}
+]

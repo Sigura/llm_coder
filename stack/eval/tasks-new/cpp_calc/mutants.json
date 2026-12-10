@@ -1,0 +1,17 @@
+[
+ {
+  "step": 1,
+  "find": "            if (i < src.size() && src[i] == '.' && digit(i + 1)) for (++i; digit(i);) ++i;",
+  "replace": "            if (i < src.size() && src[i] == '.') for (++i; digit(i);) ++i;"
+ },
+ {
+  "step": 2,
+  "find": "        return make('^', \"^\", pos, std::move(n), unary());",
+  "replace": "        return make('^', \"^\", pos, std::move(n), primary());"
+ },
+ {
+  "step": 3,
+  "find": "        if (n.op == '/' && b == 0) throw Error(\"division by zero\", n.pos);",
+  "replace": "        if (n.op == '/' && b == 0) throw Error(\"division by zero\", n.a->pos);"
+ }
+]

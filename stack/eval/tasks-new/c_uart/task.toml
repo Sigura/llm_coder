@@ -1,0 +1,129 @@
+lang = "c"
+file = "uart.c"
+prompt = '''
+Write `uart.c`, a small UART driver in C. It is compiled as C17 with gcc 13:
+`gcc -std=c17 -O0 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all uart.c test.c`.
+A warning, a sanitizer error or a crash fails a test. Do not write `main`. There is no real hardware: the tests
+implement the register functions below as a fake device.
+
+`uart.c` must `#include "fixture_uart.h"`. That header is given (do not write it):
+
+```c
+#ifndef FIXTURE_UART_H
+#define FIXTURE_UART_H
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+/* ---- fake UART registers (implemented by the tests) ---- */
+enum { UART_STATUS = 0, UART_DATA = 1, UART_CTRL = 2 };
+#define UART_RXNE (1u << 0) /* STATUS: a received byte waits in DATA */
+#define UART_TXE  (1u << 1) /* STATUS: DATA can take a byte to send */
+#define UART_RXIE (1u << 0) /* CTRL: interrupt when RXNE is set */
+#define UART_TXIE (1u << 1) /* CTRL: interrupt when TXE is set */
+uint32_t uart_reg_read(int reg);
+void uart_reg_write(int reg, uint32_t value);
+
+/* ---- step 1: ring buffer ---- */
+typedef struct {
+    uint8_t *data;
+    size_t cap;
+    size_t head;
+    size_t count;
+} ring_t;
+void ring_init(ring_t *r, uint8_t *storage, size_t cap);
+bool ring_push(ring_t *r, uint8_t b);
+bool ring_pop(ring_t *r, uint8_t *out);
+bool ring_peek(const ring_t *r, size_t i, uint8_t *out);
+size_t ring_count(const ring_t *r);
+size_t ring_free(const ring_t *r);
+
+/* ---- step 2: UART driver ---- */
+#define UART_RX_CAP 32
+#define UART_TX_CAP 80
+void uart_init(void);
+void uart_isr(void);
+bool uart_write(const uint8_t *buf, size_t n);
+size_t uart_read(uint8_t *buf, size_t max);
+unsigned uart_overruns(void);
+
+/* ---- step 3: line protocol ---- */
+enum {
+    PROTO_NONE = 0,
+    PROTO_LINE = 1,
+    PROTO_ERR_CHECKSUM = -1,
+    PROTO_ERR_FORMAT = -2,
+    PROTO_ERR_OVERFLOW = -3,
+    PROTO_ERR_TIMEOUT = -4
+};
+#define PROTO_MAX_PAYLOAD 64
+#define PROTO_TIMEOUT_MS 100
+void proto_init(void);
+bool proto_send(const char *payload);
+int proto_poll(char *out, size_t out_size, uint32_t now_ms);
+
+#endif
+```
+
+The module is built in three steps; each step uses the earlier ones. The tests check each step on its own.
+
+## Step 1: ring buffer
+
+A FIFO of bytes over the caller's `storage` of `cap` bytes (`cap` >= 1). Use only `storage` for the bytes; the
+fields of `ring_t` are yours to use.
+
+- `ring_init`: sets up an empty ring.
+- `ring_push`: appends a byte. Returns `false` and changes nothing when the ring is full.
+- `ring_pop`: removes the oldest byte into `*out`. Returns `false` and leaves `*out` alone when the ring is empty.
+- `ring_peek`: copies the `i`-th oldest byte (0 = oldest) into `*out` without removing it. Returns `false` when
+  `i >= ring_count(r)`.
+- `ring_count`: bytes stored. `ring_free`: `cap - ring_count`.
+
+## Step 2: UART driver
+
+The driver keeps one receive ring of `UART_RX_CAP` bytes and one transmit ring of `UART_TX_CAP` bytes (step 1), in
+static storage. It talks to the device only through `uart_reg_read` and `uart_reg_write`.
+
+The fake device behaves like this: reading `UART_DATA` returns the received byte and clears `UART_RXNE`; writing
+`UART_DATA` sends its low 8 bits and clears `UART_TXE`. The device sets these bits again on its own later. `CTRL` reads
+back what was last written.
+
+- `uart_init`: empties both rings, sets the overrun count to 0 and writes `UART_CTRL` = `UART_RXIE`.
+- `uart_isr`: the interrupt handler; the tests call it. First, while `STATUS` has `UART_RXNE`, read `UART_DATA` and
+  push its low 8 bits into the receive ring; when that ring is full the byte is dropped and the overrun count goes up
+  by one. Then, if `STATUS` has `UART_TXE` and the transmit ring is not empty, pop one byte and write it to
+  `UART_DATA` (one byte per call). Finally, if the transmit ring is empty, clear `UART_TXIE` in `UART_CTRL`
+  (read, change, write; keep the other bits).
+- `uart_write`: all or nothing. If the transmit ring has fewer than `n` free bytes, return `false` and change
+  nothing. Else push all `n` bytes, set `UART_TXIE` in `UART_CTRL` (read, change, write; keep the other bits) and
+  return `true`. It does not write `UART_DATA` itself. `n` = 0 returns `true` and changes nothing.
+- `uart_read`: pops up to `max` bytes from the receive ring into `buf`, oldest first; returns how many.
+- `uart_overruns`: the overrun count.
+
+## Step 3: line protocol
+
+A frame is one line: `<payload>*<checksum>\n`. The payload is 1 to `PROTO_MAX_PAYLOAD` bytes, each a printable
+ASCII byte from 0x20 to 0x7E other than `*`. The checksum is the XOR of all payload bytes, written as exactly two
+hexadecimal digits.
+
+- `proto_init`: calls `uart_init` and clears the protocol's state.
+- `proto_send`: if the payload is valid, sends the frame with one `uart_write` call, the checksum in uppercase
+  digits, and returns what `uart_write` returned. An invalid payload returns `false` and sends nothing.
+- `proto_poll(out, out_size, now_ms)`: reads bytes with `uart_read` one at a time into the protocol's line buffer
+  and stops after a `\n` or when there are no more bytes. So it handles at most one line per call, and bytes after
+  that line stay in the receive ring for the next call. A partial line stays in the line buffer between calls.
+  `out_size` is at least `PROTO_MAX_PAYLOAD + 1`. Return values:
+  - `PROTO_LINE` when a complete line (ending in `\n`) is a valid frame: the payload is copied to `out` with a
+    terminating NUL. A `\r` right before the `\n` is allowed and ignored. Both uppercase and lowercase hex digits
+    are accepted.
+  - `PROTO_ERR_FORMAT` when a complete line is not of the form above: no `*`, more than one `*`, not exactly two hex
+    digits after it, an empty or invalid payload.
+  - `PROTO_ERR_CHECKSUM` when the form is right but the checksum does not match.
+  - `PROTO_ERR_OVERFLOW` when a line is longer than `PROTO_MAX_PAYLOAD + 4` bytes before its `\n` (a trailing `\r`
+    counted). Its bytes are dropped up to and including the next `\n`, and the error is returned when that `\n`
+    arrives.
+  - `PROTO_ERR_TIMEOUT` when no complete line is buffered, part of a line is buffered, and
+    `now_ms - (now_ms of the call that read its last byte) >= PROTO_TIMEOUT_MS`. The partial line is dropped.
+  - `PROTO_NONE` otherwise.
+  After an error, the line that caused it is gone, and `out` is not used.
+'''

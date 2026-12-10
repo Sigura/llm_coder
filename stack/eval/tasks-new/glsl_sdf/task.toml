@@ -1,0 +1,51 @@
+lang = "glsl"
+file = "shader.frag"
+prompt = '''
+Write `shader.frag`, a GLSL fragment shader for `#version 330 core` (it must start with that line). The tests
+compile it (with glslangValidator when available, and with the driver) and draw it over a 64 x 64 pixel image with
+OpenGL 4.5 core on Mesa llvmpipe. They read back chosen pixels as 8-bit RGBA and compare each channel with a
+tolerance of 2 of 255.
+
+Inputs and output:
+
+```glsl
+uniform int uMode;        // what to draw, see below
+uniform vec2 uShift;      // used by modes 6 and 7
+out vec4 fragColor;
+```
+
+Use `p = gl_FragCoord.xy`, the pixel position in pixels (pixel centers are at x + 0.5, y + 0.5; the origin is the
+bottom-left corner). All shapes are given in pixels. Alpha is always 1. A mode not listed below draws black.
+
+The shader is built in three steps; each step uses the earlier ones. The tests check each step on its own.
+
+## Step 1: distance functions
+
+A signed distance is the Euclidean distance from `p` to the shape's outline: negative inside, positive outside,
+exact on both sides. Modes 1 to 5 show a distance `d` as the gray value `0.5 + d / 64.0` in red, green and blue.
+
+- Mode 1: a circle with center (32, 32) and radius 20.
+- Mode 2: a rounded box with center (32, 32), half size (20, 12) and corner radius 4. It is the set of points within
+  distance 4 of the sharp box with center (32, 32) and half size (16, 8). So its straight edges lie at x = 12, x = 52,
+  y = 20 and y = 44, and its corners are quarter circles of radius 4.
+
+## Step 2: combining shapes
+
+These modes use two shapes: A, a circle with center (24, 32) and radius 14, and B, a rounded box with center
+(40, 32), half size (12, 8) and corner radius 2 (in the sense of step 1). Let `da` and `db` be their distances.
+
+- Mode 3, union: `d = min(da, db)`.
+- Mode 4, cut (B with A cut out): `d = max(db, -da)`.
+- Mode 5, smooth union with `k = 8.0`: `h = clamp(0.5 + 0.5 * (db - da) / k, 0.0, 1.0)`,
+  `d = mix(db, da, h) - k * h * (1.0 - h)`.
+
+## Step 3: a small scene
+
+The scene shape is the smooth union of mode 5, evaluated at `p - uShift` (so `uShift` moves the scene). Let `d` be its
+distance there. Colors are plain RGB values written as they are, with no gamma step.
+
+- Mode 6: background (0.1, 0.1, 0.15), shape color (0.95, 0.6, 0.2). The coverage is
+  `c = clamp(0.5 - d, 0.0, 1.0)`, a soft edge one pixel wide. The color is `mix(background, shape color, c)`.
+- Mode 7: the color of mode 6, then a white outline on top: `o = clamp(2.0 - abs(d), 0.0, 1.0)` and the color is
+  `mix(mode 6 color, vec3(1.0), o)`.
+'''
