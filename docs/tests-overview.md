@@ -58,6 +58,7 @@ A one-seed gap of 1–3 tasks proves nothing. That's why most results below use 
 | 13 | **Checks compare against real tests or literal task examples**, never against output a model predicted | model-predicted expected output | a model judging "is my code or my expectation wrong?" was right on 4 of 10 cases in one run and 9 of 17 overall; it let real bugs through |
 | 14 | **The driver (the model that writes the file) decides the score** | weak driver with a strong planner | every pair with DeepSeek writing scores 23–26 of 29. Every pair with Qwen3.6 writing scores worse than Qwen3.8 alone (9–14 vs 15.7) |
 | 15 | **KT reads prompts under 2,048 tokens on the CPU** (`KT_GPU_STREAM_PREFILL=2048`) | wrapper default 512: every prompt of 512+ tokens copies all experts to GPU 0 first | time to the first token, median: 512–1,023 tokens 30 → 8 s, 1,024–1,535 30 → 12.5 s, 1,536–2,047 30 → 18 s; 2,048+ unchanged at ~31 s. About 2/3 of salve's prompts are in the faster range |
+| 16 | **Two more rounds with test feedback** (4 instead of 2) on the 12 joined tasks ([rounds-study.md](rounds-study.md)) | the stored 2-round runs | solved per seed: DeepSeek alone 5.0 → 9.5, DS + Qwen3.8 review 6.0 → 9.5. DeepSeek alone with 4 rounds beats review with 2 (9.5 vs 6.0) at 34 vs 76 min per solved task. Most of the gain comes in round 3. No test fitting in the 16 new solves. The keep-best guard fired 5 times and never led to a solve |
 
 ## Useless or worse (don't use)
 

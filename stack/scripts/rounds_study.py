@@ -23,6 +23,7 @@ FAILURES = os.path.join(ROOT, "results", "joined-failures", "failures.csv")
 SETUPS = {"solo": "DeepSeek alone", "rq8": "DS + Qwen3.8 review"}
 LABEL = re.compile(r"^(?P<end>\d{8}-\d{6})-rounds-(?P<setup>solo|rq8)-(?P<set>joined2?)-s(?P<seed>\d)\.json$")
 NS = (2, 3, 4)
+CHANGED_TASK = "sh_log_report"
 
 
 def load_runs():
@@ -80,6 +81,21 @@ def per_seed_table(pool):
                   + " | ".join(f"{mean(s[n] for s, _, _ in rows):.1f}" for n in NS) + " | "
                   + " | ".join(f"{mean(q[n] for _, q, _ in rows):.3f}" for n in NS) + " | "
                   + " | ".join(f"{mean(ms[n]):.0f}" if ms[n] else "—" for n in (2, 4)) + " |")
+
+
+def task_grid(pool):
+    cols = [(setup, seed) for setup in SETUPS for seed in sorted(pool.get(setup, {}))]
+    by = {(setup, seed): {r["id"]: r for r in pool[setup][seed]} for setup, seed in cols}
+    tasks = sorted({t for d in by.values() for t in d})
+    print("\nRound in which each task-run was first solved (— = not solved in 4 rounds):\n\n| task | "
+          + " | ".join(f"{SETUPS[s]} s{seed}" for s, seed in cols) + " |\n|---" + "|---" * len(cols) + "|")
+    for t in tasks:
+        cells = []
+        for col in cols:
+            r = by[col].get(t)
+            rnd = solved_round(r) if r else None
+            cells.append("—" if rnd is None else (f"**{rnd}**" if rnd > 2 else str(rnd)))
+        print(f"| {t} | " + " | ".join(cells) + " |")
 
 
 def guard_table(pool):
@@ -156,14 +172,17 @@ def load_and_context(runs):
                 if row["ds_running"] != "NA":
                     samples.append((datetime.strptime(row["time"], "%Y-%m-%d %H:%M:%S"),
                                     float(row["ds_running"]), float(row["ds_queued"])))
-    print("\n| run | start | end | load samples | shared samples | max prompt tokens | capped or rejected | "
-          "logprobs |\n|---|---|---|---|---|---|---|---|")
+    print("\n| run | start | end | load samples | shared samples | max prompt tokens | capped | server rejected | "
+          "live reply equal to an earlier one | logprobs |\n|---|---|---|---|---|---|---|---|---|---|")
     for run in runs:
         inside = [s for s in samples if run["start"] <= s[0] <= run["stop"]]
         shared = [s for s in inside if s[1] >= 2 or s[2] >= 1]
         atts = [a for r in run["data"]["results"] for a in r["attempts"] if not a.get("replayed")]
         maxp = max((a.get("prompt_tokens") or 0 for a in atts), default=0)
         capped = sum(1 for a in atts if a.get("capped"))
+        rejected = sum(1 for a in atts if a.get("output", "").startswith("server rejected the request"))
+        repeats = sum(1 for r in run["data"]["results"] for i, a in enumerate(r["attempts"])
+                      if not a.get("replayed") and any(a["reply"] == b["reply"] for b in r["attempts"][:i]))
         lp = os.path.splitext(run["path"])[0] + "-logprobs.jsonl"
         if os.path.exists(lp):
             with open(lp) as f:
@@ -172,7 +191,7 @@ def load_and_context(runs):
         else:
             lps = "no file"
         print(f"| {run['setup']} {run['set']} s{run['seed']} | {run['start']:%m-%d %H:%M} | {run['stop']:%m-%d %H:%M} | "
-              f"{len(inside)} | {len(shared)} | {maxp} | {capped} | {lps} |")
+              f"{len(inside)} | {len(shared)} | {maxp} | {capped} | {rejected} | {repeats} | {lps} |")
 
 
 def main():
@@ -186,6 +205,10 @@ def main():
         raise SystemExit(f"no rounds-study results in {RESULTS}")
     pool = pooled(runs)
     per_seed_table(pool)
+    print(f"\nWithout {CHANGED_TASK} (its task text changed between round 2 and 3):\n")
+    per_seed_table({setup: {seed: [r for r in rs if r["id"] != CHANGED_TASK] for seed, rs in seeds.items()}
+                    for setup, seeds in pool.items()})
+    task_grid(pool)
     guard_table(pool)
     newly_solved(pool, args.diffs)
     load_and_context(runs)

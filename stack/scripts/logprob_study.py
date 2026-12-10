@@ -52,20 +52,41 @@ def code_lines(reply, tokens):
     """Lines of the last fenced block with their token logprobs, or (None, reason).
     tokens: [[text, logprob], ...] of the call that produced reply; their text must start with the reply
     (the end-of-sequence token comes after it)."""
-    text = "".join(t for t, _ in tokens)
-    if not text.startswith(reply):
+    # the stored reply has the think tags removed (the model can still think under --no-think); the tokens keep them
+    tokens = [(t.replace("<think>", "").replace("</think>", ""), lp) for t, lp in tokens]
+    starts, pos, i = [], 0, 0
+    while i < len(tokens) and pos < len(reply):
+        tok = tokens[i][0]
+        if "�" not in tok:
+            if not reply.startswith(tok, pos):
+                return None, "token text does not match the reply"
+            starts.append(pos)
+            pos += len(tok)
+            i += 1
+            continue
+        # byte tokens of a split multi-byte character decode to U+FFFD each: the run covers the reply characters up
+        # to where the next whole token matches
+        j = i
+        while j < len(tokens) and "�" in tokens[j][0]:
+            j += 1
+        nxt = tokens[j][0] if j < len(tokens) else ""
+        end = reply.find(nxt, pos + 1) if nxt and j < len(tokens) else len(reply)
+        if end < 0 or end - pos > 4 * (j - i):
+            return None, "token text does not match the reply"
+        starts.extend([pos] * (j - i))
+        pos, i = end, j
+    if pos < len(reply):
         return None, "token text does not match the reply"
     reply_clean = re.sub(r"<think>.*?</think>", lambda m: " " * len(m[0]), reply, flags=re.S)
     blocks = list(FENCE.finditer(reply_clean))
     if not blocks:
         return None, "no fenced code block"
     start, end = blocks[-1].span(1)
-    lines, pos = {}, 0
-    for tok, lp in tokens:
+    lines = {}
+    for pos, (_, lp) in zip(starts, tokens):
         if start <= pos < end:
             line_no = reply.count("\n", start, pos)
             lines.setdefault(line_no, []).append(lp)
-        pos += len(tok)
     src = reply[start:end].split("\n")
     # a token is counted on the line it starts in; blank lines carry only whitespace tokens and are left out
     scored = {n: lps for n, lps in lines.items() if n < len(src) and src[n].strip()}
