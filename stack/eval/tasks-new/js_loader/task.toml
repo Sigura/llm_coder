@@ -15,7 +15,7 @@ least 1 or `ttlMs` is not a number greater than 0.
   every method first removes it when it meets it.
 - `get(key)`: the value, or `undefined` when absent. A hit makes the entry the most recently used.
 - `set(key, value)`: stores the value, sets its time to `now()` and makes it the most recently used. If the cache
-  then holds more than `maxSize` entries, it first removes all expired entries and then, while still over the limit,
+  then holds more than `maxSize` entries (expired ones not yet removed count too), it first removes all expired entries and then, while still over the limit,
   the least recently used entry. Returns `this`.
 - `has(key)`: `true` or `false`. It does not change which entry is most recently used.
 - `delete(key)`: `true` when a live entry was removed, else `false`.

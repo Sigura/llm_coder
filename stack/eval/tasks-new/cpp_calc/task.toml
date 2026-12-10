@@ -60,7 +60,8 @@ primary := Number | Name | '(' expr ')'
 `1 + 2*-x` gives `(1 + (2 * (-x)))`.
 
 Errors, at the first token that does not fit:
-- where a `)` is needed but another token is found: `Error("expected ')'", pos of that token)`;
+- where a `)` is needed but another token is found (also when it is the `End` token):
+  `Error("expected ')'", pos of that token)`;
 - any other token that does not fit: `Error("unexpected 'tok'", pos)` with the token's text in place of `tok`, or
   `Error("unexpected end of input", pos)` when it is the `End` token.
 Tokenizer errors from step 1 come out of `parse` unchanged.
@@ -76,7 +77,7 @@ public:
 ```
 
 - `eval` parses the line (step 2) and computes it with `double`. A number's value is its text read as a decimal
-  number. `^` is `std::pow`.
+  number (the tests use only numbers that fit in a `double`). `^` is `std::pow`.
 - An assignment computes the expression, stores it in the variable, and returns it. A variable keeps its value for
   later `eval` calls on the same `Calc`. `get` returns a variable's value, or no value when it was never assigned.
 - A name that is not a variable throws `Error("unknown variable 'x'", pos of the name)`, with the name in place of

@@ -91,7 +91,7 @@ back what was last written.
 - `uart_init`: empties both rings, sets the overrun count to 0 and writes `UART_CTRL` = `UART_RXIE`.
 - `uart_isr`: the interrupt handler; the tests call it. First, while `STATUS` has `UART_RXNE`, read `UART_DATA` and
   push its low 8 bits into the receive ring; when that ring is full the byte is dropped and the overrun count goes up
-  by one. Then, if `STATUS` has `UART_TXE` and the transmit ring is not empty, pop one byte and write it to
+  by one. Then, reading `STATUS` again, if it has `UART_TXE` and the transmit ring is not empty, pop one byte and write it to
   `UART_DATA` (one byte per call). Finally, if the transmit ring is empty, clear `UART_TXIE` in `UART_CTRL`
   (read, change, write; keep the other bits).
 - `uart_write`: all or nothing. If the transmit ring has fewer than `n` free bytes, return `false` and change
@@ -123,7 +123,9 @@ hexadecimal digits.
     counted). Its bytes are dropped up to and including the next `\n`, and the error is returned when that `\n`
     arrives.
   - `PROTO_ERR_TIMEOUT` when no complete line is buffered, part of a line is buffered, and
-    `now_ms - (now_ms of the call that read its last byte) >= PROTO_TIMEOUT_MS`. The partial line is dropped.
+    `now_ms - (now_ms of the call that read its last byte) >= PROTO_TIMEOUT_MS` (unsigned 32-bit subtraction).
+    The partial line is dropped. The bytes of an overlong line that is being dropped do not count as a partial
+    line: that line ends only with its `\n`.
   - `PROTO_NONE` otherwise.
   After an error, the line that caused it is gone, and `out` is not used.
 '''
