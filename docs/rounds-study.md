@@ -311,6 +311,48 @@ Limits:
   rounds and ran no new round.
 - **Minutes mix old and new runs**, as above.
 
+## A2: only half of the tests as feedback
+
+Question: do rounds 3 and 4 still help when the model sees only half of the hidden tests? And do their fixes also pass
+the other half, which the model never sees?
+
+How: the same 8 runs as the joined-task study above (2 setups, 2 seeds, joined and joined2). Rounds 1-2 are replayed
+as before. Before round 3, each task's hidden tests are split into a visible half and a held-out half
+(`stack/scripts/visible_split.py`; split in `stack/eval/visible-split.json`). From round 3 the model gets
+only the visible half's output, and a task-run stops when the visible half passes. Scoring still uses all tests, and
+also each half alone. Job `llm_coder-job-20261210-114705` (Dec 10 14:07 to 19:15), resumed as
+`llm_coder-job-20261210-195144` (19:51 to Dec 11 00:39).
+
+Solved = tasks of 12 that pass all tests. Quality = share of tests passed by the best round so far, mean over the 12
+tasks.
+
+| setup | seed | solved N=2 | solved N=3 | solved N=4 | solved N=4, all tests as feedback (above) | held-out quality N=2 | held-out quality N=4 | visible quality N=2 | visible quality N=4 |
+|---|---|---|---|---|---|---|---|---|---|
+| DeepSeek alone | 1 | 5 | 8 | 10 | 11 | 0.879 | 0.966 | 0.929 | 0.980 |
+| DeepSeek alone | 2 | 5 | 7 | 8 | 8 | 0.932 | 0.958 | 0.942 | 0.984 |
+| DeepSeek alone | mean | 5.0 | 7.5 | 9.0 | 9.5 | 0.906 | 0.962 | 0.935 | 0.982 |
+| DS + Qwen3.8 review | 1 | 7 | 10 | 10 | 11 | 0.964 | 0.979 | 0.958 | 0.982 |
+| DS + Qwen3.8 review | 2 | 5 | 8 | 9 | 8 | 0.932 | 0.971 | 0.913 | 0.966 |
+| DS + Qwen3.8 review | mean | 6.0 | 9.0 | 9.5 | 9.5 | 0.948 | 0.975 | 0.935 | 0.974 |
+
+In plain words:
+- The extra rounds help about as much with half the tests as with all of them: DeepSeek alone 5.0 → 9.0 (9.5 with
+  all tests), the review setup 6.0 → 9.5 (9.5). A difference of 0.5 task is noise.
+- The fixes carry over to tests the model never saw. Held-out quality rises about as much as visible quality
+  (DeepSeek alone 0.906 → 0.962, review 0.948 → 0.975). So rounds 3-4 fix real bugs; they do not fit the shown tests.
+- 12 of the 16 round-3/4 solves above happen again with the visible half only.
+- The cost of hiding tests: 4 task-runs passed the whole visible half but not the held-out half (review s1
+  py_splitter 0.90, review s2 py_patcher 0.93, DeepSeek alone s1 py_table 0.90, DeepSeek alone s2 kt_booking 0.89,
+  held-out share). The run stops there because the visible half passes, so these count as not solved.
+
+Limits:
+- **Uneven halves for two bash tasks.** A bash loop's checks stay in one half, so sh_files splits 37/20 and sh_net
+  40/20 tests.
+- **One DeepSeek restart.** At 19:15 the DeepSeek server was killed during review joined s1 (cause not confirmed). The
+  run resumed from its partial file; the task cut mid-reply was run again from its start.
+- **Two seeds, 12 tasks.** Differences of 1-2 tasks are noise.
+- Same as above: the replayed review rounds have no review in the history, and minutes mix old and new runs.
+
 ## Reproduce
 
 ```
