@@ -259,8 +259,8 @@ Question: on the 29 small tasks (python, bash, kotlin), is the review setup stil
 get 4 rounds?
 
 How: the same idea as above, on the stored small-task runs, 3 seeds each. DeepSeek alone already had 3 stored
-rounds (KT FP8, Dec 5-6), so only round 4 is new. The review setup had 2 stored rounds (Nov 23-24), so rounds 3 and 4
-are new. A task-run stops when it is solved. Job `llm_coder-job-20261210-105609`, Dec 10 10:56 to 14:07.
+rounds (KT FP8, Dec 5-6), so only round 4 is new. The review setup had 2 stored rounds (KT FP8, Nov 23-24), so rounds 3 and 4
+are new. A task-run stops when it is solved. Stored rounds are tested again with today's tests. Job `llm_coder-job-20261210-105609`, Dec 10 10:56 to 14:07.
 
 Solved = tasks of 29 that pass all hidden tests in the first N rounds. Quality = share of hidden tests passed by
 the best round so far, mean over the 29 tasks.
@@ -294,8 +294,16 @@ In plain words:
 - Seeds differ by 1-2 tasks within each setup, as large as the gap between the setups at N=4.
 
 Limits:
-- **Different servers for old and new rounds (review setup).** Its stored rounds 1-2 ran on llama.cpp Q2 (Nov
-  23-24). Its new rounds 3-4 ran on KT FP8. DeepSeek alone ran all rounds on KT FP8.
+- **Old and new rounds ran weeks apart.** All rounds ran on DeepSeek KT FP8 on :8080. The review's stored rounds
+  ran on the server started Nov 22 23:30 (`llm/logs/kt-serve-20261122-2330.log`, model
+  `deepseek-v4.1-flash-1017-fp8`, port 8080, requests through Nov 23 23:00 to Nov 24 13:00). The KT wrapper got
+  patches since then, so it is the same model and weights, not the same server build.
+- **N=2 for the review setup is 27.3 here, 27.0 in [config-study.md](config-study.md).** The difference is one
+  task-run: py_e_flatten, review seed 2. The stored run passed round 1 under the old 5 tests and stopped. On Nov 26
+  a sixth hidden test was added (burnish 37e229e: `test_more_conflicts`, `flatten({}) == {}`). Under that test round 1
+  fails, so the rescored file counts it as unsolved. A1 replays round 1 (it fails the same way), then runs round 2
+  live on Dec 10, and that round passes. So this is a changed test, not a test that varies between runs. It is also
+  the only live round inside N=2.
 - **DeepSeek was shared.** During solo seed 1 (10:58-11:20) my scorer check also used DeepSeek. Across A1, most load
   samples saw another request running or queued. This changes the minutes, not which tasks pass.
 - **The replayed review rounds have no review in the history**, the same as on the joined tasks above.
