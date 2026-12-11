@@ -1,0 +1,4 @@
+{
+ "kt_cache_render": "Check these 5 lines of your previous file first, the ones you were least sure about when writing it: line 10: `// LinkedHashMap with accessOrder = true tracks recency automatically.`; line 116: `var j = i + 1`; line 148: `} else tokens.add(Token.Op(\"!\", i)).also { i += 1 }`; line 176: `// reads a number starting at firstDigit index; returns value and next index`; line 188: `val text = input.substring(start, j)`.",
+ "sh_ops": "Check these 5 lines of your previous file first, the ones you were least sure about when writing it: line 250: `local -a code_list=()`; line 331: `*)`; line 350: `# Match basenames via awk for literal prefix handling`; line 359: `line = $0`; line 361: `base = line`."
+}

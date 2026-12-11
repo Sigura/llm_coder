@@ -23,7 +23,8 @@ Runs: Dec 9 23:35 to Dec 10 06:02, job `llm_coder-job-20261209-233552`.
 - **The keep-best guard never helped.** It fired 5 times and none of those task-runs was solved later.
 - **No test fitting**: none of the 16 new solves hard-codes a test input or output.
 - **Token confidence says little about pass or fail** (AUC 0.55–0.56), but the lines a later fix changed were often
-  among the least confident lines (small sample).
+  among the least confident lines (small sample). Naming those lines in the round-3 feedback did not help (A3:
+  8 of 26 solved with the pointer, 11 without).
 
 ## Solved and quality, before and after
 
@@ -353,6 +354,48 @@ Limits:
 - **Two seeds, 12 tasks.** Differences of 1-2 tasks are noise.
 - Same as above: the replayed review rounds have no review in the history, and minutes mix old and new runs.
 
+## A3: pointing the model at its least confident lines
+
+Question: the token-confidence section found that the lines a later fix changed were often among the 5 least
+confident lines. Does round 3 solve more if the feedback names those lines?
+
+How: the same 8 runs (2 setups, 2 seeds, joined and joined2), rounds 1-2 replayed, one live round 3. Round 2 had no
+stored token probabilities, so DeepSeek scored each failed round-2 reply afterwards, in the context the writer had
+(`stack/scripts/score_logprobs.py`, `pointer_study.py build`). The 5 lines of the last code block with the lowest
+mean token log-probability go into the round-3 feedback, after the test output: "Check these 5 lines of your previous
+file first, the ones you were least sure about when writing it: line 12: `...`; ...". Each run is done twice: once
+without the pointer (control) and once with it. Job `llm_coder-job-20261211-074804` (Dec 11 07:48 to 15:08; DeepSeek
+was not restarted during it).
+
+Counted: task-runs that still failed after round 2 (26), and how many round 3 solved.
+
+| setup | seed | task-runs | solved in round 3 without pointer | with pointer |
+|---|---|---|---|---|
+| DeepSeek alone | 1 | 7 | 1 (sh_net) | 3 (py_patcher, py_release, sh_net) |
+| DeepSeek alone | 2 | 7 | 3 (kt_cache_render, sh_files, sh_net) | 1 (sh_net) |
+| DS + Qwen3.8 review | 1 | 5 | 3 (py_release, sh_log_report, py_splitter) | 4 (py_release, sh_log_report, py_splitter, sh_files) |
+| DS + Qwen3.8 review | 2 | 7 | 4 (py_patcher, py_release, py_scheduler, sh_files) | 0 (-) |
+| all | | 26 | 11 | 8 |
+
+In plain words:
+- The pointer does not help. Without it round 3 solved 11 of 26, with it 8 of 26. The original round 3 of the
+  rounds study (also without pointer) solved 11 of the same 26.
+- Pairs: 5 task-runs were solved both ways, 12 neither way, 6 only without the pointer and 3 only with it. 6 against
+  3 is noise (sign test p ≈ 0.5), and the seeds go both ways (DeepSeek alone s1 +2, s2 −2).
+- The one large gap, review s2 (4 against 0), is three near misses in one run: py_patcher 28/29, py_release 27/28,
+  py_scheduler 26/28 tests with the pointer.
+- So the hint from the token-confidence section does not turn into more solves. Low-confidence lines may sit near the
+  bug, but naming them does not make the model fix it.
+
+Limits:
+- **One live round 3 per arm, 26 task-runs.** A different sample changes 1-3 solves per setup and seed, as large as
+  the differences here.
+- **Round 2 scored afterwards.** Its probabilities come from scoring the stored reply, not from the call that wrote
+  it. For the review setup, round 2 is scored as the writer's direct output (the review is not in the context).
+- **Lines include comments,** the same measure as the token-confidence section; a comment line can be among the 5.
+- **Scorer fix during the run.** The first try stopped on py_table (em dashes split over byte tokens); fixed before
+  the runs (commit 5d8de21), so all 16 runs used the same pointers.
+
 ## Reproduce
 
 ```
@@ -360,6 +403,8 @@ stack/scripts/rounds-study.sh                     # the runs (uses DeepSeek on :
 python3 stack/scripts/rounds_study.py              # all tables above, from results/rounds-study
 python3 stack/scripts/rounds_study.py --diffs DIR  # plus the diffs for the test-fitting check
 python3 stack/scripts/logprob_study.py             # token confidence
+stack/scripts/rounds-next.sh small visible pointer  # A1, A2, A3 (results/rounds-small, rounds-visible, pointer-study)
+python3 results/rounds-small/table.py              # A1 table; the same for rounds-visible (A2) and pointer-study (A3)
 ```
 
 Result files: `results/rounds-study/*-rounds-*.json` (one per setup, task set and seed), `*-logprobs.jsonl` (token

@@ -1,0 +1,4 @@
+{
+ "py_table": "Check these 5 lines of your previous file first, the ones you were least sure about when writing it: line 74: `# for the trailing partial line. A cluster is a non-zero-width char plus any`; line 82: `i += 1`; line 162: `def _line_wrapped(line):`; line 169: `k = len(line) - 2`; line 170: `bs = 0`.",
+ "sh_files": "Check these 5 lines of your previous file first, the ones you were least sure about when writing it: line 52: `tq = divrem(r \"0\", U);`; line 71: `# normalize: strip trailing slashes (but keep \"/\" if root)`; line 81: `if(dir==\"/\") {`; line 99: `out=prevsize;`; line 119: `local sz`."
+}

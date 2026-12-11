@@ -1,0 +1,7 @@
+{
+ "py_patcher": "Check these 5 lines of your previous file first, the ones you were least sure about when writing it: line 173: `# literal '$' (unquoted, not an expansion) -> subject to field splitting`; line 221: `old_seen = 0`; line 236: `# end of diff / hunk (nothing more)`; line 239: `# still require more context lines`; line 325: `i = 1`.",
+ "py_release": "Check these 5 lines of your previous file first, the ones you were least sure about when writing it: line 82: `s = f\"{self.major}.{self.minor}.{self.patch}\"`; line 277: `seen_any = False`; line 280: `return (\"any\",)`; line 322: `return (\"any\",)`; line 365: `return True`.",
+ "py_scheduler": "Check these 5 lines of your previous file first, the ones you were least sure about when writing it: line 10: `}`; line 18: `]`; line 190: `while pos < n:`; line 192: `pos += 1`; line 195: `if s[pos] == \" \":`.",
+ "sh_log_report": "Check these 5 lines of your previous file first, the ones you were least sure about when writing it: line 15: `# ---------------------------------------------------------------- Part 1/4: combined-log parser`; line 46: `function readquoted(s,   n,i,esc,c,out) {`; line 225: `if (action==\"column\") {`; line 276: `if (action==\"dump\") {`; line 337: `out=\"\"`.",
+ "sh_ops": "Check these 5 lines of your previous file first, the ones you were least sure about when writing it: line 33: `local tmp sorted`; line 38: `# Emit NUL-delimited records:`; line 146: `local rec needed_ok`; line 165: `local have`; line 184: `local _usage_rc=64`."
+}
