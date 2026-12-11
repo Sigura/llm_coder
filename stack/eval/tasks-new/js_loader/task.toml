@@ -1,0 +1,56 @@
+lang = "javascript"
+file = "loader.js"
+prompt = '''
+Write a CommonJS module `loader.js` for Node.js 22. Use only Node's built-in modules. Export `TtlCache`,
+`memoizeAsync` and `BatchLoader` with `module.exports = { TtlCache, memoizeAsync, BatchLoader }`. The module is
+built in three steps; each step uses the earlier ones. The tests check each step on its own.
+
+## Step 1: a cache with a size limit and an expiry time
+
+`new TtlCache({ maxSize, ttlMs, now })`. `now` is a function that returns the current time in milliseconds; it
+defaults to `Date.now`. The tests pass a fake clock. Throw a `RangeError` when `maxSize` is not an integer of at
+least 1 or `ttlMs` is not a number greater than 0.
+
+- An entry expires when `now() - (time of its last set) >= ttlMs`. An expired entry counts as absent everywhere:
+  every method first removes it when it meets it.
+- `get(key)`: the value, or `undefined` when absent. A hit makes the entry the most recently used.
+- `set(key, value)`: stores the value, sets its time to `now()` and makes it the most recently used. If the cache
+  then holds more than `maxSize` entries (expired ones not yet removed count too), it first removes all expired entries and then, while still over the limit,
+  the least recently used entry. Returns `this`.
+- `has(key)`: `true` or `false`. It does not change which entry is most recently used.
+- `delete(key)`: `true` when a live entry was removed, else `false`.
+- `size` (a getter): the number of live entries at `now()`.
+
+Keys are compared like `Map` keys.
+
+## Step 2: an async memoize that shares one pending call per key
+
+`memoizeAsync(fn, { cache })` returns `load(key)`, which always returns a Promise. `cache` is a `TtlCache`.
+
+- If `cache` has a live value for `key`, `load` resolves to it without calling `fn`.
+- Else, if a call of `fn` for `key` is still pending, `load` returns a Promise for that same call's result. `fn` is
+  not called again.
+- Else it calls `fn(key)`. When the call resolves, the value is stored in `cache` and every waiting `load` resolves
+  to it. When it rejects (or `fn` throws), nothing is stored and every waiting `load` rejects with that error.
+- Once a call has settled it is no longer pending: a later `load` for the same key checks the cache again and, on a
+  miss, calls `fn` again.
+
+## Step 3: a batch loader
+
+`new BatchLoader(batchFn, { cache, maxBatch })`. `cache` is a `TtlCache`; `maxBatch` defaults to `Infinity`.
+`batchFn(keys)` returns a Promise of an array with one result per key, in the same order.
+
+`load(key)` returns a Promise:
+
+- A key with a live value in `cache` resolves to it at once; it does not go into a batch.
+- A key already waiting in the current batch, or in a batch that was sent and has not settled, shares that result.
+  It is not sent again.
+- Other keys are queued. The first key queued into an empty queue schedules the send with `process.nextTick`, so
+  every key queued before that callback runs goes into the same batch.
+- When the callback runs it takes the whole queue, in the order the keys were first queued, and calls `batchFn` once
+  per chunk of at most `maxBatch` keys (consecutive keys, in that order). All chunks are sent in the same callback.
+- A result that is an instance of `Error` rejects the loads of that key with it and is not cached. Every other
+  result resolves them and is stored in `cache`.
+- If `batchFn` rejects or throws, every load of that chunk rejects with that error. If the array has a different
+  length than the chunk, every load of that chunk rejects with an `Error`.
+'''

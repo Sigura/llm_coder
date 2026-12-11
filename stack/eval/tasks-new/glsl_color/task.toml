@@ -1,0 +1,58 @@
+lang = "glsl"
+file = "shader.frag"
+prompt = '''
+Write `shader.frag`, a GLSL fragment shader for `#version 330 core` (it must start with that line). The tests
+compile it (with glslangValidator when available, and with the driver) and draw it over a 64 x 64 pixel image with
+OpenGL 4.5 core on Mesa llvmpipe. They read back chosen pixels as 8-bit RGBA and compare each channel with a
+tolerance of 2 of 255.
+
+Inputs and output:
+
+```glsl
+uniform int uMode;        // what to draw, see below
+uniform vec3 uColorA;     // used by mode 5
+uniform vec3 uColorB;     // used by mode 5
+uniform vec3 uBg;         // used by mode 6
+out vec4 fragColor;
+```
+
+Let `x = (gl_FragCoord.x - 0.5) / 63.0` and `y = (gl_FragCoord.y - 0.5) / 63.0`, so both go from 0 at the
+bottom-left pixel to 1 at the top-right pixel. Write the result of each mode to `fragColor.rgb`; alpha is always 1.
+A mode not listed below draws black.
+
+The shader is built in three steps; each step uses the earlier ones. The tests check each step on its own.
+
+## Step 1: sRGB to linear and back
+
+Use the exact piecewise sRGB formulas, per channel:
+
+- sRGB to linear: `c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4)`.
+- linear to sRGB: `c <= 0.0031308 ? c * 12.92 : 1.055 * pow(c, 1.0 / 2.4) - 0.055`.
+
+- Mode 1: the sRGB color (x, y, 0.5) converted to linear.
+- Mode 2: the linear color (x, y, 0.5) converted to sRGB.
+
+## Step 2: RGB to HSV and back
+
+HSV has hue `h` in [0, 1) (a full turn is 1, not 360), saturation `s` and value `v` in [0, 1].
+
+- RGB to HSV: `v = max(r, g, b)`, `delta = v - min(r, g, b)`, `s = (v == 0) ? 0 : delta / v`. If `delta == 0`
+  then `h = 0`. Otherwise, with the first matching case: if `v == r`, `h = (g - b) / delta`; else if `v == g`,
+  `h = 2 + (b - r) / delta`; else `h = 4 + (r - g) / delta`. Then `h = h / 6`, and if `h < 0` add 1.
+- HSV to RGB: the inverse: `h = 0` is red, `h = 1/3` green, `h = 2/3` blue, `s = 0` gives gray `v`, and `v` is
+  the largest channel. Any correct formula is fine, for example
+  `rgb = v * mix(vec3(1.0), clamp(abs(mod(h * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0), s)`.
+
+- Mode 3: the RGB color (x, y, 0.25) converted to HSV, written as (h, s, v).
+- Mode 4: the HSV color (x, y, 0.8) converted to RGB.
+
+## Step 3: a hue gradient with gamma-correct blending
+
+All colors in this step are sRGB-encoded, as they would be shown on a screen. Blending happens in linear space:
+convert the inputs to linear (step 1), mix there, and convert the result back to sRGB.
+
+- Mode 5: a horizontal gradient from `uColorA` at x = 0 to `uColorB` at x = 1: the linear mix of the two with weight
+  `x`.
+- Mode 6: the hue color `hsv_to_rgb(x, 1, 1)` (step 2, read as sRGB) laid over the background `uBg` with coverage
+  `y`: the linear mix of `uBg` and the hue color with weight `y`.
+'''

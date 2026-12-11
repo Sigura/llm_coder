@@ -1,0 +1,112 @@
+lang = "c"
+file = "sensor.c"
+prompt = '''
+Write `sensor.c`, a small temperature sensor driver in C. It is compiled as C17 with gcc 13:
+`gcc -std=c17 -O0 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all sensor.c test.c`.
+A warning, a sanitizer error or a crash fails a test. Do not write `main`. There is no real hardware: the tests
+implement the bus functions below as a fake bus with fake devices.
+
+`sensor.c` must `#include "fixture_i2c.h"`. That header is given (do not write it):
+
+```c
+#ifndef FIXTURE_I2C_H
+#define FIXTURE_I2C_H
+#include <stddef.h>
+#include <stdint.h>
+
+/* ---- fake I2C bus (implemented by the tests) ---- */
+#define I2C_OK 0
+#define I2C_NACK (-1) /* no device answered */
+#define I2C_BUSY (-2) /* bus busy, try again later */
+/* other negative values: other bus errors */
+int i2c_write(uint8_t addr, const uint8_t *data, size_t len);
+int i2c_write_read(uint8_t addr, const uint8_t *wdata, size_t wlen, uint8_t *rdata, size_t rlen);
+void delay_ms(unsigned ms);
+
+/* ---- step 1: register access ---- */
+int reg_read(uint8_t addr, uint8_t reg, uint8_t *val);
+int reg_write(uint8_t addr, uint8_t reg, uint8_t val);
+int reg_read16(uint8_t addr, uint8_t reg, uint16_t *val);
+
+/* ---- step 2: retries and error codes ---- */
+#define SENSOR_OK 0
+#define SENSOR_EIO (-5)
+#define SENSOR_EBUSY (-16)
+#define SENSOR_ENODEV (-19)
+#define SENSOR_EVERIFY (-22)
+#define SENSOR_ENODATA (-61)
+int sensor_read(uint8_t addr, uint8_t reg, uint8_t *val);
+int sensor_write(uint8_t addr, uint8_t reg, uint8_t val);
+int sensor_read16(uint8_t addr, uint8_t reg, uint16_t *val);
+int sensor_write_verify(uint8_t addr, uint8_t reg, uint8_t val);
+
+/* ---- step 3: temperature reader ---- */
+#define TMP_ADDR 0x48
+#define TMP_REG_TEMP 0x00
+#define TMP_REG_CONFIG 0x01
+#define TMP_REG_ID 0x0F
+#define TMP_ID 0xA5
+#define TMP_CONFIG_START 0x60
+#define TMP_AVG_N 4
+typedef struct {
+    int32_t samples[TMP_AVG_N];
+    int count;
+    int next;
+} temp_t;
+int temp_init(temp_t *t);
+int temp_read(temp_t *t, int32_t *milli_c);
+int temp_average(const temp_t *t, int32_t *milli_c);
+int32_t milli_c_to_milli_f(int32_t milli_c);
+
+#endif
+```
+
+The module is built in three steps; each step uses the earlier ones. The tests check each step on its own.
+
+## Step 1: register access
+
+Each function makes exactly one bus call and returns that call's result unchanged (`I2C_OK` or the negative error).
+On an error the output value is left alone.
+
+- `reg_read`: `i2c_write_read(addr, {reg}, 1, val, 1)`.
+- `reg_write`: `i2c_write(addr, {reg, val}, 2)`.
+- `reg_read16`: `i2c_write_read(addr, {reg}, 1, buf, 2)`. The device sends the high byte first; `*val` is
+  `buf[0] << 8 | buf[1]`.
+
+## Step 2: retries and error codes
+
+`sensor_read`, `sensor_write` and `sensor_read16` call the matching step 1 function and handle its result:
+
+- `I2C_OK`: return `SENSOR_OK`.
+- `I2C_BUSY`: try again, up to 3 more times (4 tries in all). Before the 2nd, 3rd and 4th try call `delay_ms` with
+  1, 2 and 4. If the 4th try is still busy, return `SENSOR_EBUSY`. Any other result of a later try is handled as
+  described here.
+- `I2C_NACK`: return `SENSOR_ENODEV` at once, no retry.
+- any other negative value: return `SENSOR_EIO` at once, no retry.
+
+`delay_ms` is called only before a retry.
+
+`sensor_write_verify`: `sensor_write`, then `sensor_read` of the same register. Return the first error. If the value
+read back is not `val`, return `SENSOR_EVERIFY`. Else `SENSOR_OK`.
+
+## Step 3: temperature reader
+
+The sensor TMP-X sits at `TMP_ADDR`. Register `TMP_REG_ID` holds `TMP_ID`. Register `TMP_REG_TEMP` is 16 bits
+(read it with `sensor_read16`): the upper 12 bits are a two's complement number in units of 1/16 degree Celsius;
+the lower 4 bits are not used. For example 0x1910 is 0x191 = 401, which is 25.0625 degrees.
+
+All functions return `SENSOR_OK` or a negative `SENSOR_` code. The first error is returned at once.
+
+- `temp_init`: reads `TMP_REG_ID` with `sensor_read`; if it is not `TMP_ID`, return `SENSOR_ENODEV`. Then writes
+  `TMP_CONFIG_START` to `TMP_REG_CONFIG` with `sensor_write_verify`. Then empties the average window
+  (`count` = 0, `next` = 0).
+- `temp_read`: reads the temperature and stores it in `*milli_c` in thousandths of a degree Celsius. One step of
+  1/16 degree is 62.5 thousandths, so round to the nearest integer, halves away from zero (401 gives 25063, -401
+  gives -25063). A successful reading also goes into the average window: the window keeps the last `TMP_AVG_N`
+  readings, in `samples[next]` with `next` moving on by one modulo `TMP_AVG_N`, and `count` up to `TMP_AVG_N`. A
+  failed read does not touch the window or `*milli_c`.
+- `temp_average`: the mean of the readings in the window, using C integer division (it truncates toward zero).
+  Returns `SENSOR_ENODATA` and leaves `*milli_c` alone when the window is empty.
+- `milli_c_to_milli_f`: degrees Fahrenheit in thousandths: `milli_c * 9 / 5 + 32000` with C integer division. It
+  does not overflow for any `milli_c` from -1000000 to 1000000.
+'''

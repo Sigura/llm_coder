@@ -1,0 +1,17 @@
+[
+ {
+  "step": 1,
+  "find": "    return mix(1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, c * 12.92, lessThanEqual(c, vec3(0.0031308)));",
+  "replace": "    return pow(c, vec3(1.0 / 2.2));"
+ },
+ {
+  "step": 2,
+  "find": "        if (h < 0.0) h += 1.0;",
+  "replace": ""
+ },
+ {
+  "step": 3,
+  "find": "    else if (uMode == 5) col = toSrgb(mix(toLinear(uColorA), toLinear(uColorB), x));",
+  "replace": "    else if (uMode == 5) col = mix(uColorA, uColorB, x);"
+ }
+]

@@ -1,0 +1,4 @@
+{
+ "py_splitter": "Check these 5 lines of your previous file first, the ones you were least sure about when writing it: line 150: `if i >= n:`; line 161: `break`; line 163: `break`; line 233: `_ASCII_DIGITS = re.compile(r\"[0-9]+\")`; line 241: `for col in (\"payer\", \"amount\", \"split\"):`.",
+ "sh_files": "Check these 5 lines of your previous file first, the ones you were least sure about when writing it: line 114: `# All record interchange uses NUL-separated fields within NUL-separated records,`; line 118: `# control char unlikely in names. Since we can't fully avoid field ambiguity with`; line 212: `# skip COUNT`; line 412: `do_tree`; line 425: `# Blank line separating tree from duplicate info.`."
+}

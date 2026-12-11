@@ -23,7 +23,8 @@ Runs: Dec 9 23:35 to Dec 10 06:02, job `llm_coder-job-20261209-233552`.
 - **The keep-best guard never helped.** It fired 5 times and none of those task-runs was solved later.
 - **No test fitting**: none of the 16 new solves hard-codes a test input or output.
 - **Token confidence says little about pass or fail** (AUC 0.55–0.56), but the lines a later fix changed were often
-  among the least confident lines (small sample).
+  among the least confident lines (small sample). Naming those lines in the round-3 feedback did not help (A3:
+  8 of 26 solved with the pointer, 11 without).
 
 ## Solved and quality, before and after
 
@@ -253,6 +254,148 @@ of the failed code.
   new. Minutes per solved task are a rough guide only.
 - **Token confidence (line level) rests on 5 rounds.**
 
+## A1: the 29 small tasks, 4 rounds
+
+Question: on the 29 small tasks (python, bash, kotlin), is the review setup still ahead of DeepSeek alone when both
+get 4 rounds?
+
+How: the same idea as above, on the stored small-task runs, 3 seeds each. DeepSeek alone already had 3 stored
+rounds (KT FP8, Dec 5-6), so only round 4 is new. The review setup had 2 stored rounds (KT FP8, Nov 23-24), so rounds 3 and 4
+are new. A task-run stops when it is solved. Stored rounds are tested again with today's tests. Job `llm_coder-job-20261210-105609`, Dec 10 10:56 to 14:07.
+
+Solved = tasks of 29 that pass all hidden tests in the first N rounds. Quality = share of hidden tests passed by
+the best round so far, mean over the 29 tasks.
+
+| setup | seed | solved N=2 | solved N=3 | solved N=4 | quality N=2 | quality N=3 | quality N=4 | live rounds | minutes per solved task N=4 |
+|---|---|---|---|---|---|---|---|---|---|
+| DeepSeek alone | 1 | 21 | 25 | 26 | 0.911 | 0.957 | 0.959 | 4 | 9.3 |
+| DeepSeek alone | 2 | 23 | 26 | 27 | 0.934 | 0.964 | 0.990 | 3 | 11.6 |
+| DeepSeek alone | 3 | 23 | 26 | 28 | 0.915 | 0.988 | 0.997 | 3 | 11.5 |
+| DeepSeek alone | mean | 22.3 | 25.7 | 27.0 | 0.920 | 0.970 | 0.982 | 10 | 10.8 |
+| DS + Qwen3.8 review | 1 | 29 | 29 | 29 | 1.000 | 1.000 | 1.000 | 0 | 8.9 |
+| DS + Qwen3.8 review | 2 | 27 | 27 | 28 | 0.992 | 0.992 | 0.994 | 5 | 9.4 |
+| DS + Qwen3.8 review | 3 | 26 | 28 | 28 | 0.979 | 0.996 | 0.996 | 4 | 12.9 |
+| DS + Qwen3.8 review | mean | 27.3 | 28.0 | 28.3 | 0.990 | 0.996 | 0.997 | 9 | 10.4 |
+
+Paired gain of the review over DeepSeek alone: per task, the difference in solve rate over the 3 seeds, summed over
+the 29 tasks. The interval is a 95% bootstrap over tasks.
+
+| N | solved: review - alone | quality: review - alone |
+|---|---|---|
+| 2 | +5.0 [+2.3, +7.7] | +2.0 [+0.7, +3.9] |
+| 3 | +2.3 [+0.3, +4.3] | +0.8 [+0.2, +1.5] |
+| 4 | +1.3 [-0.7, +3.3] | +0.4 [-0.0, +1.0] |
+
+In plain words:
+- With 2 rounds the review setup is clearly ahead: 5 tasks of 29.
+- DeepSeek alone catches up in rounds 3 and 4: 22.3 → 27.0. The review setup goes 27.3 → 28.3.
+- With 4 rounds the review setup is still ahead by about 1 task of 29, but the interval includes 0. This is noise,
+  not a win.
+- Minutes per solved task are about equal at N=4 (10.8 vs 10.4).
+- Seeds differ by 1-2 tasks within each setup, as large as the gap between the setups at N=4.
+
+Limits:
+- **Old and new rounds ran weeks apart.** All rounds ran on DeepSeek KT FP8 on :8080. The review's stored rounds
+  ran on the server started Nov 22 23:30 (`llm/logs/kt-serve-20261122-2330.log`, model
+  `deepseek-v4.1-flash-1017-fp8`, port 8080, requests through Nov 23 23:00 to Nov 24 13:00). The KT wrapper got
+  patches since then, so it is the same model and weights, not the same server build.
+- **N=2 for the review setup is 27.3 here, 27.0 in [config-study.md](config-study.md).** The difference is one
+  task-run: py_e_flatten, review seed 2. The stored run passed round 1 under the old 5 tests and stopped. On Nov 26
+  a sixth hidden test was added (burnish 37e229e: `test_more_conflicts`, `flatten({}) == {}`). Under that test round 1
+  fails, so the rescored file counts it as unsolved. A1 replays round 1 (it fails the same way), then runs round 2
+  live on Dec 10, and that round passes. So this is a changed test, not a test that varies between runs. It is also
+  the only live round inside N=2.
+- **DeepSeek was shared.** During solo seed 1 (10:58-11:20) my scorer check also used DeepSeek. Across A1, most load
+  samples saw another request running or queued. This changes the minutes, not which tasks pass.
+- **The replayed review rounds have no review in the history**, the same as on the joined tasks above.
+- **Few live rounds**: 10 for DeepSeek alone, 9 for the review setup. Review seed 1 solved everything in its stored
+  rounds and ran no new round.
+- **Minutes mix old and new runs**, as above.
+
+## A2: only half of the tests as feedback
+
+Question: do rounds 3 and 4 still help when the model sees only half of the hidden tests? And do their fixes also pass
+the other half, which the model never sees?
+
+How: the same 8 runs as the joined-task study above (2 setups, 2 seeds, joined and joined2). Rounds 1-2 are replayed
+as before. Before round 3, each task's hidden tests are split into a visible half and a held-out half
+(`stack/scripts/visible_split.py`; split in `stack/eval/visible-split.json`). From round 3 the model gets
+only the visible half's output, and a task-run stops when the visible half passes. Scoring still uses all tests, and
+also each half alone. Job `llm_coder-job-20261210-114705` (Dec 10 14:07 to 19:15), resumed as
+`llm_coder-job-20261210-195144` (19:51 to Dec 11 00:39).
+
+Solved = tasks of 12 that pass all tests. Quality = share of tests passed by the best round so far, mean over the 12
+tasks.
+
+| setup | seed | solved N=2 | solved N=3 | solved N=4 | solved N=4, all tests as feedback (above) | held-out quality N=2 | held-out quality N=4 | visible quality N=2 | visible quality N=4 |
+|---|---|---|---|---|---|---|---|---|---|
+| DeepSeek alone | 1 | 5 | 8 | 10 | 11 | 0.879 | 0.966 | 0.929 | 0.980 |
+| DeepSeek alone | 2 | 5 | 7 | 8 | 8 | 0.932 | 0.958 | 0.942 | 0.984 |
+| DeepSeek alone | mean | 5.0 | 7.5 | 9.0 | 9.5 | 0.906 | 0.962 | 0.935 | 0.982 |
+| DS + Qwen3.8 review | 1 | 7 | 10 | 10 | 11 | 0.964 | 0.979 | 0.958 | 0.982 |
+| DS + Qwen3.8 review | 2 | 5 | 8 | 9 | 8 | 0.932 | 0.971 | 0.913 | 0.966 |
+| DS + Qwen3.8 review | mean | 6.0 | 9.0 | 9.5 | 9.5 | 0.948 | 0.975 | 0.935 | 0.974 |
+
+In plain words:
+- The extra rounds help about as much with half the tests as with all of them: DeepSeek alone 5.0 → 9.0 (9.5 with
+  all tests), the review setup 6.0 → 9.5 (9.5). A difference of 0.5 task is noise.
+- The fixes carry over to tests the model never saw. Held-out quality rises about as much as visible quality
+  (DeepSeek alone 0.906 → 0.962, review 0.948 → 0.975). So rounds 3-4 fix real bugs; they do not fit the shown tests.
+- 12 of the 16 round-3/4 solves above happen again with the visible half only.
+- The cost of hiding tests: 4 task-runs passed the whole visible half but not the held-out half (review s1
+  py_splitter 0.90, review s2 py_patcher 0.93, DeepSeek alone s1 py_table 0.90, DeepSeek alone s2 kt_booking 0.89,
+  held-out share). The run stops there because the visible half passes, so these count as not solved.
+
+Limits:
+- **Uneven halves for two bash tasks.** A bash loop's checks stay in one half, so sh_files splits 37/20 and sh_net
+  40/20 tests.
+- **One DeepSeek restart.** At 19:15 the DeepSeek server was killed during review joined s1 (cause not confirmed). The
+  run resumed from its partial file; the task cut mid-reply was run again from its start.
+- **Two seeds, 12 tasks.** Differences of 1-2 tasks are noise.
+- Same as above: the replayed review rounds have no review in the history, and minutes mix old and new runs.
+
+## A3: pointing the model at its least confident lines
+
+Question: the token-confidence section found that the lines a later fix changed were often among the 5 least
+confident lines. Does round 3 solve more if the feedback names those lines?
+
+How: the same 8 runs (2 setups, 2 seeds, joined and joined2), rounds 1-2 replayed, one live round 3. Round 2 had no
+stored token probabilities, so DeepSeek scored each failed round-2 reply afterwards, in the context the writer had
+(`stack/scripts/score_logprobs.py`, `pointer_study.py build`). The 5 lines of the last code block with the lowest
+mean token log-probability go into the round-3 feedback, after the test output: "Check these 5 lines of your previous
+file first, the ones you were least sure about when writing it: line 12: `...`; ...". Each run is done twice: once
+without the pointer (control) and once with it. Job `llm_coder-job-20261211-074804` (Dec 11 07:48 to 15:08; DeepSeek
+was not restarted during it).
+
+Counted: task-runs that still failed after round 2 (26), and how many round 3 solved.
+
+| setup | seed | task-runs | solved in round 3 without pointer | with pointer |
+|---|---|---|---|---|
+| DeepSeek alone | 1 | 7 | 1 (sh_net) | 3 (py_patcher, py_release, sh_net) |
+| DeepSeek alone | 2 | 7 | 3 (kt_cache_render, sh_files, sh_net) | 1 (sh_net) |
+| DS + Qwen3.8 review | 1 | 5 | 3 (py_release, sh_log_report, py_splitter) | 4 (py_release, sh_log_report, py_splitter, sh_files) |
+| DS + Qwen3.8 review | 2 | 7 | 4 (py_patcher, py_release, py_scheduler, sh_files) | 0 (-) |
+| all | | 26 | 11 | 8 |
+
+In plain words:
+- The pointer does not help. Without it round 3 solved 11 of 26, with it 8 of 26. The original round 3 of the
+  rounds study (also without pointer) solved 11 of the same 26.
+- Pairs: 5 task-runs were solved both ways, 12 neither way, 6 only without the pointer and 3 only with it. 6 against
+  3 is noise (sign test p ≈ 0.5), and the seeds go both ways (DeepSeek alone s1 +2, s2 −2).
+- The one large gap, review s2 (4 against 0), is three near misses in one run: py_patcher 28/29, py_release 27/28,
+  py_scheduler 26/28 tests with the pointer.
+- So the hint from the token-confidence section does not turn into more solves. Low-confidence lines may sit near the
+  bug, but naming them does not make the model fix it.
+
+Limits:
+- **One live round 3 per arm, 26 task-runs.** A different sample changes 1-3 solves per setup and seed, as large as
+  the differences here.
+- **Round 2 scored afterwards.** Its probabilities come from scoring the stored reply, not from the call that wrote
+  it. For the review setup, round 2 is scored as the writer's direct output (the review is not in the context).
+- **Lines include comments,** the same measure as the token-confidence section; a comment line can be among the 5.
+- **Scorer fix during the run.** The first try stopped on py_table (em dashes split over byte tokens); fixed before
+  the runs (commit 5d8de21), so all 16 runs used the same pointers.
+
 ## Reproduce
 
 ```
@@ -260,6 +403,8 @@ stack/scripts/rounds-study.sh                     # the runs (uses DeepSeek on :
 python3 stack/scripts/rounds_study.py              # all tables above, from results/rounds-study
 python3 stack/scripts/rounds_study.py --diffs DIR  # plus the diffs for the test-fitting check
 python3 stack/scripts/logprob_study.py             # token confidence
+stack/scripts/rounds-next.sh small visible pointer  # A1, A2, A3 (results/rounds-small, rounds-visible, pointer-study)
+python3 results/rounds-small/table.py              # A1 table; the same for rounds-visible (A2) and pointer-study (A3)
 ```
 
 Result files: `results/rounds-study/*-rounds-*.json` (one per setup, task set and seed), `*-logprobs.jsonl` (token

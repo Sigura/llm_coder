@@ -1,0 +1,69 @@
+lang = "javascript"
+file = "router.js"
+prompt = '''
+Write a CommonJS module `router.js` for Node.js 22. Use only Node's built-in modules. Export `parsePattern`,
+`matchPath` and `Router` with `module.exports = { parsePattern, matchPath, Router }`. The module is built in three
+steps; each step uses the earlier ones. The tests check each step on its own.
+
+## Step 1: parse a path pattern
+
+`parsePattern(pattern)` returns `{ segments, tail }`.
+
+- A pattern is a string that starts with `/`. Split it on `/`; empty pieces are ignored, so `/a//b/` has the
+  segments `a` and `b`, and `/` has no segments.
+- A piece that starts with `:` is a parameter. Its name is the rest of the piece and must match
+  `[A-Za-z_][A-Za-z0-9_]*`. It becomes `{ type: "param", name }`.
+- A piece that is exactly `*` is the tail. It is allowed only as the last piece. It is not put in `segments`;
+  instead `tail` is `true`. Without it, `tail` is `false`.
+- Every other piece is a literal and becomes `{ type: "literal", value }`.
+- Throw a `TypeError` when: the pattern is not a string or does not start with `/`; a parameter name is invalid
+  (this includes an empty name, as in `/:`); `*` is not the last piece; a piece contains `*` together with other
+  characters; the same parameter name appears twice.
+
+## Step 2: match a path
+
+`matchPath(patterns, path)` takes an array of pattern strings and a path string. It parses every pattern with
+`parsePattern` (its errors propagate) and returns `{ pattern, params }` for the best matching pattern, or `null` when
+none matches. `pattern` is the original pattern string.
+
+- The path is split into pieces like a pattern (empty pieces ignored). Pieces are compared as they are: no decoding,
+  case-sensitive.
+- A pattern without a tail matches when the path has exactly as many pieces as the pattern has segments. A pattern
+  with a tail matches when the path has at least as many pieces as the pattern has segments.
+- A literal segment matches a piece equal to its value. A parameter segment matches any piece.
+- `params` maps each parameter name to its piece. With a tail, `params["*"]` is the remaining pieces joined with
+  `/` (the empty string when none remain). Without a tail there is no `"*"` key.
+- Priority, when more than one pattern matches: compare the two patterns segment by segment from the left. At the
+  first position where one has a literal and the other a parameter, the literal wins. If there is no such position,
+  a pattern without a tail wins over one with a tail; then, if both have a tail, the one with more segments wins;
+  then the one that comes first in `patterns` wins.
+
+## Step 3: a router
+
+`class Router` with:
+
+- `use(fn)`: adds a middleware `fn(req, ctx, next)`. Middlewares run for every request, in the order they were
+  added.
+- `add(method, pattern, handler)`: adds a route. `pattern` is parsed at once (a `TypeError` is thrown here).
+  `handler(req, ctx)` returns a value or a Promise of one.
+- `async handle(req)`: `req` is `{ method, path }`. Returns a response `{ status, body }`.
+
+How `handle` works:
+
+- Methods are compared after `toUpperCase()`.
+- The route is chosen with the rules of step 2 among the routes with the request's method; for a tie, the route
+  added first wins. `ctx` is `{ params, state: {} }`, with the params of that match.
+- If no route of this method matches but a route of another method matches the path, the final step answers
+  `{ status: 405, body: "method not allowed" }`. If no route matches the path at all, it answers
+  `{ status: 404, body: "not found" }`. In both cases `ctx.params` is `{}`.
+- Otherwise the final step calls the handler and answers `{ status: 200, body: <the handler's value> }`.
+- The middlewares and then the final step form a chain. `next()` runs the rest of the chain and returns a Promise
+  of its response. A middleware returns (or resolves to) the response to pass on: usually the one from `next()`,
+  possibly changed. It may also return its own response without calling `next()`; then the rest of the chain does
+  not run. Calling `next()` a second time in the same middleware rejects with an `Error` whose message is
+  `next() called twice`.
+- Errors: when a handler or a middleware throws or rejects, the error goes back up the chain: an awaiting `next()`
+  rejects with it, and a middleware may catch it and return a response. If it reaches `handle`, the response is
+  `{ status: err.status, body: err.message }` when `err.status` is an integer from 400 to 599, otherwise
+  `{ status: 500, body: err.message }`. `handle` never rejects.
+'''

@@ -1,0 +1,58 @@
+lang = "cpp"
+file = "ringlog.hpp"
+prompt = '''
+Write `ringlog.hpp`, a header-only C++ module. It is compiled as C++20 with g++ 13:
+`g++ -std=c++20 -O0 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all test_s1.cpp`
+(and the same for `test_s2.cpp` and `test_s3.cpp`, one test program per step); each includes `ringlog.hpp`. A warning, a sanitizer error or a crash fails a test. Use only the standard
+library. Put everything in `namespace ringlog`. The module is built in three steps; each step uses the earlier ones.
+The tests check each step on its own.
+
+## Step 1: a fixed-size ring buffer
+
+`template <class T, std::size_t N> class Ring`. `N` is at least 1 (check it with a `static_assert`). `T` is default
+constructible, copyable and movable. The elements live inside the object (no heap allocation).
+
+- `bool push(const T& v)` and `bool push(T&& v)`: append `v` as the newest element. When the ring is full, the
+  oldest element is dropped first. Return `true` when an element was dropped, else `false`.
+- `void pop_front()`: remove the oldest element. Throws `std::out_of_range` when empty.
+- `T& front()`, `T& back()` (and `const` versions): the oldest and the newest element. Throw `std::out_of_range`
+  when empty.
+- `T& operator[](std::size_t i)` (and `const`): the `i`-th oldest element, 0 = oldest; no check.
+- `T& at(std::size_t i)` (and `const`): like `operator[]`, but throws `std::out_of_range` when `i >= size()`.
+- `std::size_t size() const`, `bool empty() const`, `bool full() const`, `void clear()`, and
+  `static constexpr std::size_t capacity()` which returns `N`.
+
+## Step 2: iterators
+
+`Ring` gets `iterator` and `const_iterator` types and `begin()`, `end()` (both `const` and non-`const`), `cbegin()`
+and `cend()`. They go from the oldest element to the newest, so a range-for visits the elements in that order.
+
+- Both iterator types satisfy `std::forward_iterator`. Dereferencing an `iterator` gives `T&`, a `const_iterator`
+  gives `const T&`. An `iterator` converts to a `const_iterator`.
+- Writing through an `iterator` changes the element in the ring.
+- Iterators work with standard algorithms, for example `std::find`, `std::distance`, `std::accumulate`, and
+  `std::vector<T>(r.begin(), r.end())`.
+- An iterator stays valid until the ring is changed by `push`, `pop_front` or `clear`.
+
+## Step 3: a log with levels and a filter view
+
+```cpp
+enum class Level { Debug, Info, Warn, Error };
+struct Entry { Level level; std::string text; std::uint64_t seq; };
+template <std::size_t N> class Log;
+```
+
+`Log<N>` keeps the newest `N` entries in a `Ring<Entry, N>`.
+
+- `void write(Level level, std::string text)`: adds an entry. `seq` counts the writes of this log: 1 for the first
+  write, then 2, 3 and so on.
+- `std::uint64_t dropped() const`: how many entries were dropped because the log was full.
+- `begin()` and `end()` (`const`): iterate all kept entries, oldest first, as `const Entry&`. `size()` is how many
+  are kept.
+- `filter(Level min) const`: returns a view of the entries with `level >= min` (in the order of the enum above),
+  oldest first. The view does not copy entries: iterating it gives `const Entry&` references to the same `Entry`
+  objects that iterating the log gives. The view holds a reference to the log, so entries written after the view
+  was made show up when it is iterated again. The view has `begin()` and `end()` and works in a range-for and with
+  `std::ranges::distance`.
+- `std::size_t count(Level min) const`: how many kept entries have `level >= min`.
+'''

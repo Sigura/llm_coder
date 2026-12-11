@@ -1,0 +1,5 @@
+[
+ {"step": 1, "find": "  has(key) {\n    return this.live(key) !== null;\n  }", "replace": "  has(key) {\n    return this.get(key) !== undefined;\n  }"},
+ {"step": 2, "find": "(e) => { pending.delete(key); throw e; }", "replace": "(e) => { throw e; }"},
+ {"step": 3, "find": "results[i] instanceof Error ? ws[i].reject(results[i]) : ws[i].resolve(results[i])", "replace": "ws[i].resolve(results[i])"}
+]
