@@ -57,6 +57,37 @@ def context(result: dict, run: dict, upto: int) -> list[dict]:
     return msgs
 
 
+def align(full: str, texts: list[str]) -> list[tuple[int, int]]:
+    """Character span in full of each token. The server may put its own BOS in front of the text's. Byte-level
+    tokens that split a UTF-8 character (an em dash in 3 tokens) come back as U+FFFD: such a run of tokens is matched
+    to the non-ASCII text up to the next whole token, and its first token gets the whole span."""
+    for skip in range(3):
+        spans, p, i = [(0, 0)] * skip, 0, skip
+        while i < len(texts):
+            if "\ufffd" not in texts[i]:
+                if not full.startswith(texts[i], p):
+                    break
+                spans.append((p, p + len(texts[i])))
+                p += len(texts[i])
+                i += 1
+                continue
+            j = i
+            while j < len(texts) and "\ufffd" in texts[j]:
+                j += 1
+            pat = "".join("[^\\x00-\\x7f]+?" if part[0] == "\ufffd" else re.escape(part)
+                          for part in re.split("(\ufffd+)", "".join(texts[i:j])) if part)
+            nxt = texts[j] if j < len(texts) else ""
+            m = re.compile(pat + (f"(?={re.escape(nxt)})" if nxt else "$")).match(full, p)
+            if not m:
+                break
+            spans += [(p, m.end())] + [(m.end(), m.end())] * (j - i - 1)
+            p, i = m.end(), j
+        else:
+            if p == len(full):
+                return spans
+    raise SystemExit("token text does not line up with the rendered text")
+
+
 def score(enc, msgs: list[dict], reply: str, key: str) -> list[list]:
     full = enc.encode_messages(msgs + [{"role": "assistant", "content": reply}], thinking_mode="chat")
     start = full.rfind(reply)
@@ -69,17 +100,13 @@ def score(enc, msgs: list[dict], reply: str, key: str) -> list[list]:
     with urllib.request.urlopen(req, timeout=3600) as resp:
         meta = json.load(resp)["meta_info"]
     toks = meta["input_token_logprobs"]
-    pos, out = 0, []
-    text = "".join(t[2] for t in toks)
-    # the server may add its own BOS in front of the text's: align from the end, where the reply sits
-    offset = len(full) - len(text)
-    for lp, _, t in toks:
-        p = pos + offset
-        if start <= p < start + len(reply) and lp is not None:
-            out.append([t, lp])
-        pos += len(t)
+    spans = align(full, [t for _, _, t in toks])
+    out = []
+    for (lp, _, _), (a, b) in zip(toks, spans):
+        if start <= a < start + len(reply) and lp is not None:
+            out.append([full[a:b], lp])
     if "".join(t for t, _ in out) != reply[:sum(len(t) for t, _ in out)] or not out:
-        raise SystemExit(f"token text does not line up with the reply (offset {offset})")
+        raise SystemExit("token text does not line up with the reply")
     return out
 
 
