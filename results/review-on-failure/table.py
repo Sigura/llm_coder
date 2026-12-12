@@ -10,6 +10,7 @@ import os
 import re
 import sys
 from datetime import datetime
+from math import comb
 from statistics import mean
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -140,6 +141,29 @@ def main():
                 rnd = solved_round(other) if other else None
                 cells.append("?" if other is None else ("—" if rnd is None else str(rnd)))
             print(f"| {s} | {seed} | {r['id']} | " + " | ".join(cells) + " |")
+
+    print("\nThe same task-runs (same rounds 1-2), solved in rounds 3-4: pairs (both / neither / only first / only "
+          "second; two-sided sign test on the discordant pairs):\n")
+    print("| tasks | comparison | task-runs | both | neither | only first | only second | sign test p |"
+          "\n|---|---|---|---|---|---|---|---|")
+    for group, sets in GROUPS.items():
+        live = [(s, seed, r["id"]) for (a, s, seed), run in sorted(runs.items()) if a == "r1" and s in sets
+                for r in run["results"] if len(r["attempts"]) >= 3]
+
+        def won(arm, key):
+            s, seed, task = key
+            r = next(x for x in runs[(arm, s, seed)]["results"] if x["id"] == task)
+            return solved_round(r) is not None and solved_round(r) <= 4
+
+        for name, x, y in (("on failure 1 vs stored solo", "r1", "solo"), ("on failure 2 vs stored solo", "r2", "solo"),
+                           ("on failure 1 vs on failure 2 (noise)", "r1", "r2")):
+            a, b = [won(x, k) for k in live], [won(y, k) for k in live]
+            both = sum(p and q for p, q in zip(a, b))
+            neither = sum(not p and not q for p, q in zip(a, b))
+            oa, ob = sum(p and not q for p, q in zip(a, b)), sum(q and not p for p, q in zip(a, b))
+            n, k = oa + ob, min(oa, ob)
+            p = min(1.0, 2 * sum(comb(n, i) for i in range(k + 1)) / 2 ** n) if n else 1.0
+            print(f"| {group} | {name} | {len(live)} | {both} | {neither} | {oa} | {ob} | {p:.2f} |")
 
     if args.diffs:
         for (arm, s, seed), run in sorted(runs.items()):

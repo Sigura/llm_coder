@@ -22,7 +22,9 @@ LABEL = re.compile(r"^(?P<end>\d{8}-\d{6})-reviewer-marks-(?P<arm>ctl|mrk)-(?P<s
                    r"-r(?P<k>\d)\.json$")
 ARMS = {"ctl": "control", "mrk": "marks"}
 FENCE = re.compile(r"```[^\n]*\n(.*?)```", re.S)
-LINE_REF = re.compile(r"\b(?:lines?\s*)?(\d+)(?:\s*[-–]\s*(\d+))?")
+NUM = re.compile(r"(\d+)(?:\s*[-–]\s*(\d+))?")
+LEAD = re.compile(r"\s*[-*•]?\s*(?:lines?)?\s*:?\s*((?:\d+(?:\s*[-–]\s*\d+)?\s*(?:,|and)?\s*)+):", re.I)
+IN_TEXT = re.compile(r"\blines?\s+(\d+)(?:\s*[-–]\s*(\d+))?", re.I)
 
 
 def read(path):
@@ -56,13 +58,18 @@ def code(reply):
 
 
 def referenced(verdict):
-    """Line numbers a review names at the start of its defect lines ("12: ..." / "line 12-14: ...")."""
-    out = set()
+    """Line numbers a review names: at the start of a defect line ("12: ...", "line: 12, 14: ...", "line 12-14: ...")
+    or as "line N" in its text."""
+    pairs = []
     for row in verdict.splitlines():
-        head = row.split(":", 1)[0] if ":" in row else ""
-        for a, b in LINE_REF.findall(head):
-            a = int(a)
-            out.update(range(a, int(b) + 1) if b and int(b) >= a and int(b) - a < 50 else [a])
+        m = LEAD.match(row)
+        if m:
+            pairs += NUM.findall(m[1])
+        pairs += IN_TEXT.findall(row)
+    out = set()
+    for a, b in pairs:
+        a = int(a)
+        out.update(range(a, int(b) + 1) if b and int(b) >= a and int(b) - a < 50 else [a])
     return out
 
 
@@ -148,6 +155,17 @@ def main():
         both, neither, oa, ob, p = pairs([a1[t] for t in common] + [a2[t] for t in common],
                                          [b1[t] for t in common] + [b2[t] for t in common])
         print(f"| control vs marks, both samples | {2 * len(common)} | {both} | {neither} | {oa} | {ob} | {p:.2f} |")
+        ahead_c = sum(a1[t] + a2[t] > b1[t] + b2[t] for t in common)
+        ahead_m = sum(b1[t] + b2[t] > a1[t] + a2[t] for t in common)
+        print(f"\nPer draft, solves summed over both samples (independent drafts): control ahead {ahead_c}, marks ahead "
+              f"{ahead_m}, tied {len(common) - ahead_c - ahead_m}; sign test p = {sign_test(ahead_c, ahead_m):.2f}")
+        print("\n| arm | solved drafts kept solved (4 drafts x 2 samples) | unsolved drafts solved (20 x 2) |"
+              "\n|---|---|---|")
+        for name, x, y in (("control", a1, a2), ("marks", b1, b2)):
+            kept = sum(v[t] for v in (x, y) for t in common if drafts[t]["passed"])
+            new = sum(v[t] for v in (x, y) for t in common if not drafts[t]["passed"])
+            n_solved = sum(1 for t in common if drafts[t]["passed"])
+            print(f"| {name} | {kept} of {2 * n_solved} | {new} of {2 * (len(common) - n_solved)} |")
 
     print("\nUse of the marked lines (the same five lines per draft are counted in both arms):\n")
     print("| arm | sample | reviews | verdict OK | reviews naming a marked line | marked lines named "
