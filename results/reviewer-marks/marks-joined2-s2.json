@@ -1,0 +1,8 @@
+{
+ "kt_booking": "The writer was least sure about these 5 lines when writing the file. Check them first, then the rest: line 16: `fun readNumber(): Long? {`; line 44: `val timeStart = i`; line 127: `var s = start`; line 205: `init {`; line 216: `if (elapsed >= 0) {`.",
+ "py_build": "The writer was least sure about these 5 lines when writing the file. Check them first, then the rest: line 8: `def _strip_comments(text):`; line 281: `reach[n] = set()  # placeholder to avoid reentrance; we'll do stack`; line 283: `visited = {n}`; line 386: `if not rules:`; line 413: `def expand_dep(dep):`.",
+ "py_splitter": "The writer was least sure about these 5 lines when writing the file. Check them first, then the rest: line 8: `m = re.fullmatch(`; line 17: `digits = int_part.replace(\",\", \"\")`; line 62: `if field or record:`; line 213: `raise ValueError(\"no records\")`; line 230: `names = []`.",
+ "py_table": "The writer was least sure about these 5 lines when writing the file. Check them first, then the rest: line 73: `if not pieces:`; line 86: `cur = \"\"  # current line content (a string)`; line 175: `else:`; line 249: `alldata = [header] + rows`; line 282: `def render_group(cells):`.",
+ "sh_files": "The writer was least sure about these 5 lines when writing the file. Check them first, then the rest: line 52: `fi`; line 91: `}`; line 217: `local tmp`; line 243: `local -a glist=()`; line 302: `tree_recurse() {`.",
+ "sh_net": "The writer was least sure about these 5 lines when writing the file. Check them first, then the rest: line 26: `valid_prefix() {`; line 91: `format_range() {`; line 207: `}`; line 270: `local any_rules=0`; line 322: `local i j`."
+}
