@@ -6,13 +6,19 @@
 #   pointer: round 3 of the same runs twice, without (ctl) and with (ptr) a sentence naming the five least confident
 #            lines of the round-2 code (scored first, stack/scripts/pointer_study.py).
 #   pilot:   DeepSeek alone, seed 1, 4 rounds on stack/eval/tasks-new.
+#   onfail:  (B2) DeepSeek alone rounds 1-2 replayed, then two live rounds in which Qwen3.8 first reviews the failed
+#            file with the test output (--review-when test-fail); 12 harder tasks s1-2 and 29 small tasks s1-3,
+#            two samples (sample 2 with seed + 100).
+#   marks:   (B1) the round-1 draft of DeepSeek alone on the 12 harder tasks (s1-2) goes to one Qwen3.8 review and one
+#            DeepSeek revision, without (ctl) and with (mrk) the writer's five least confident draft lines named at
+#            the end of the reviewer's input (scored first, stack/scripts/reviewer_study.py); two samples per arm.
 # Stored attempts are replayed (re-tested with the current tests), the rest call the model; no keep-best guard.
 # Studies and runs go one at a time. A finished run (result file present) is skipped. With AFTER=DIR:N the script
 # first waits until DIR holds N result files (the previous job's runs). DeepSeek's load is sampled every 30 s into
 # each study's server-load.tsv.
 set -euo pipefail
 
-(( $# )) || { echo "usage: rounds-next.sh small|visible|pointer|pilot ..." >&2; exit 1; }
+(( $# )) || { echo "usage: rounds-next.sh small|visible|pointer|pilot|onfail|marks ..." >&2; exit 1; }
 HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$HERE/../.." && pwd)
 LLM_ROOT=$(grep '^LLM_ROOT=' "$HERE/../config/global.env" | cut -d= -f2- | tr -d "'\"")
@@ -35,6 +41,13 @@ ROUNDS_STORED=(
     "rq8|joined2|1|20261126-235607-deepseek-v4.1-flash-review-qwen3.8-27b-joined2-s1.json"
     "rq8|joined|2|20261130-163738-deepseek-v4.1-flash-review-qwen3.8-27b-joined-s2.json"
     "rq8|joined2|2|20261130-225420-deepseek-v4.1-flash-review-qwen3.8-27b-joined2-s2.json"
+)
+
+# the stored solo runs of the 29 small tasks (3 attempts): setup|set|seed|file
+SMALL_SOLO=(
+    "solo|small|1|20261205-190022-deepseek-v4.1-flash-kt-solo-a3-s1.json"
+    "solo|small|2|20261205-235233-deepseek-v4.1-flash-kt-solo-a3-s2.json"
+    "solo|small|3|20261206-050313-deepseek-v4.1-flash-kt-solo-a3-s3.json"
 )
 
 # label|setup|task dir|langs|seed|stored result or -|replayed attempts|attempts|extra flags (space separated)
@@ -70,6 +83,32 @@ plan() {
             RUNS+=("rounds-pointer-ptr-$setup-$set-s$seed|$setup|$JOINED/tasks-$set|python,bash,kotlin|$seed|$file|2|3|--feedback-extra $OUT/pointers-$setup-$set-s$seed.json")
         done
         ;;
+    onfail)
+        OUT=$REPO/results/review-on-failure
+        for r in "${ROUNDS_STORED[@]}" "${SMALL_SOLO[@]}"; do
+            IFS='|' read -r setup set seed file <<<"$r"
+            [[ $setup = solo ]] || continue
+            dir=$JOINED/tasks-$set
+            [[ $set = small ]] && dir=$EVAL/tasks
+            for k in 1 2; do
+                RUNS+=("review-on-failure-$set-s$seed-r$k|rq8|$dir|python,bash,kotlin|$((seed + 100 * (k - 1)))|$file|2|4|--review-when test-fail")
+            done
+        done
+        ;;
+    marks)
+        OUT=$REPO/results/reviewer-marks
+        for r in "${ROUNDS_STORED[@]}"; do
+            IFS='|' read -r setup set seed file <<<"$r"
+            [[ $setup = solo ]] || continue
+            for k in 1 2; do
+                for arm in ctl mrk; do
+                    extra="--replay-draft"
+                    [[ $arm = mrk ]] && extra+=" --review-extra $OUT/marks-$set-s$seed.json"
+                    RUNS+=("reviewer-marks-$arm-$set-s$seed-r$k|rq8|$JOINED/tasks-$set|python,bash,kotlin|$((seed + 100 * (k - 1)))|$file|0|1|$extra")
+                done
+            done
+        done
+        ;;
     pilot)
         OUT=$REPO/results/tasks-new-pilot
         RUNS=("tasks-new-pilot-solo-s1|solo|$JOINED/tasks-new|javascript,c,cpp,glsl|1|-|0|4|--logprobs-from 1 --test-report")
@@ -87,7 +126,7 @@ fi
 
 echo "== checks"
 for f in "$EVAL/run_coding_eval.py" "$DS_KEY" "$Q8_KEY"; do [[ -e $f ]] || { echo "missing: $f" >&2; exit 1; }; done
-for flag in --replay-attempts --visible-tests --feedback-extra; do
+for flag in --replay-attempts --visible-tests --feedback-extra --replay-draft --review-extra; do
     grep -q -- "$flag" "$EVAL/run_coding_eval.py" || { echo "burnish lacks $flag" >&2; exit 1; }
 done
 for u in "$DS_URL" "$Q8_URL"; do
@@ -129,6 +168,15 @@ for study in "$@"; do
             src=$(compgen -G "$REPO/results/rounds-study/2*-rounds-$setup-$set-s$seed.json")
             echo "== scoring round 2 of $src ($(date '+%F %T'))"
             python3 "$HERE/pointer_study.py" build "$src" "$out"
+        done
+    fi
+    if [[ $study = marks ]]; then
+        for r in "${ROUNDS_STORED[@]}"; do
+            IFS='|' read -r setup set seed file <<<"$r"
+            out=$OUT/marks-$set-s$seed.json
+            [[ $setup = solo && ! -s $out ]] || continue
+            echo "== scoring the round-1 drafts of $file ($(date '+%F %T'))"
+            python3 "$HERE/reviewer_study.py" marks "$STORED/$file" "$out"
         done
     fi
     for run in "${RUNS[@]}"; do

@@ -97,6 +97,7 @@ A one-seed gap of 1–3 tasks proves nothing. That's why most results below use 
 | Qwen3-Coder-Next with custom RCO quant | Qwen3.8 | better quant fidelity (KLD 0.1210 vs 0.1324) but no task gain for 2x the cards | not worth it |
 | Qwen4-35B-A3B (Dec 5) | Qwen3.8-27B | pass@2 16.0 (Q4) and 14.7 (Q6) vs 15.7: a tie. Faster decode (40 / 55–60 vs 31), Q6 needs 2 cards | tie: Qwen3.8 stays, Qwen4 kept ready |
 | New 3090 Ti in the DeepSeek pair (Nov 15) | two 4090s | decode 12.8–12.9 vs 12.8–13.0 | no effect (the cheaper card costs nothing) |
+| Reviewer only after a failed round (DeepSeek alone in rounds 1-2, Qwen3.8 sees the failed file and test output in rounds 3-4; [rounds-study.md](rounds-study.md) B2) | stored 4-round solo and review | solved at N=4, two samples: harder 9.5 / 8.0 vs 9.5 solo and 9.5 review; small 27.0 / 26.0 vs 27.0 solo and 28.3 review. Costs what solo costs (30-37 vs 34 min per solved on the harder tasks) | no gain over solo; review before the tests stays ahead on the small tasks |
 
 ## Tests by area
 
@@ -234,5 +235,9 @@ here one to one. Details: `llm/engines/alt/kt-wrapper/docs/optimizations.md`.
   task, but the simulation used the hidden tests as the trigger, so it's an upper bound.
 - **Host hangs** (Nov 13–22) and the Nov 20 power cost split (C2 vs undervolting): unresolved.
 - **The 2.5x slower llama.cpp 2-card prefill on Dec 7** vs Nov 19 with the same settings: unexplained.
+- **The writer's least confident lines for the reviewer** ([rounds-study.md](rounds-study.md) B1): on 24 round-1
+  drafts, review + revision solved 6 of 24 with the marks and 3 of 24 without, in both samples; 6 drafts better with
+  marks, none worse (p = 0.03). Mostly marks keep solved drafts solved (7 vs 3 of 8). Small; not yet tried in a full
+  multi-round setup.
 - **Statistical power**: about 100 tasks would be needed to resolve 3-point differences; more tasks help more than
   more seeds.

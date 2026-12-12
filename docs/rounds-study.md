@@ -396,6 +396,194 @@ Limits:
 - **Scorer fix during the run.** The first try stopped on py_table (em dashes split over byte tokens); fixed before
   the runs (commit 5d8de21), so all 16 runs used the same pointers.
 
+## B1: the writer's least confident lines for the reviewer
+
+Question: the reviewer reads a first draft before any test has run. Does it help to tell it which lines the writer
+was least sure about?
+
+How: the drafts are the stored round-1 replies of DeepSeek alone on the 12 harder tasks, seeds 1 and 2 (24 drafts).
+DeepSeek scored each draft afterwards in the context it had when writing it (`stack/scripts/score_logprobs.py`,
+`reviewer_study.py marks`). The marks are the 5 lines of the last code block with the lowest mean token
+log-probability. Blank lines and lines holding only a comment are left out (unlike A3). Both arms start from the same
+draft:
+- Control: Qwen3.8 reviews the draft (task text and numbered code, as in the review setup), DeepSeek revises, then
+  the hidden tests run.
+- Marks: the same, with one sentence at the end of the reviewer's input: "The writer was least sure about these 5
+  lines when writing the file. Check them first, then the rest: line 12: `...`; ...". The writer's revision prompt is
+  the same in both arms; the writer does not see the marks.
+
+No test output reaches any model. Each arm ran twice per draft; sample 2 uses seed + 100, so the reviewer
+(temperature 0.2) does not repeat sample 1 word for word. Harness: burnish `--replay-draft` (the stored draft is the
+first reply of a live attempt) and `--review-extra` (the marks sentence). Job `llm_coder-job-20261211-220346`, Dec 12
+02:47 to 09:17 (after B2). DeepSeek was not restarted during B1. Results: `results/reviewer-marks/`.
+
+Solved of the 6 tasks in each set and seed. The draft column is the stored round 1, as re-tested in the rounds study.
+
+| set | seed | draft | control 1 | control 2 | marks 1 | marks 2 |
+|---|---|---|---|---|---|---|
+| joined | 1 | 0 | 1 | 0 | 1 | 0 |
+| joined | 2 | 1 | 1 | 0 | 2 | 1 |
+| joined2 | 1 | 2 | 1 | 2 | 2 | 4 |
+| joined2 | 2 | 1 | 0 | 1 | 1 | 1 |
+| all (24 drafts) | | 4 | 3 | 3 | 6 | 6 |
+
+Pairs per draft (sign test on the discordant pairs):
+
+| comparison | pairs | both | neither | only first | only second | sign test p |
+|---|---|---|---|---|---|---|
+| control vs marks, sample 1 | 24 | 3 | 18 | 0 | 3 | 0.25 |
+| control vs marks, sample 2 | 24 | 3 | 18 | 0 | 3 | 0.25 |
+| control 1 vs control 2 (noise) | 24 | 1 | 19 | 2 | 2 | 1.00 |
+| marks 1 vs marks 2 (noise) | 24 | 4 | 16 | 2 | 2 | 1.00 |
+
+Per draft, solves summed over both samples: marks ahead on 6 drafts, control ahead on 0, tied on 18 (sign test
+p = 0.03). Where the solves come from:
+
+| arm | solved drafts still solved after the review (4 drafts × 2 samples) | unsolved drafts solved (20 × 2) |
+|---|---|---|
+| control | 3 of 8 | 3 of 40 |
+| marks | 7 of 8 | 5 of 40 |
+
+How often the reviewer used the marks (the same 5 lines per draft are counted in both arms; a review "names" a line
+when a defect line starts with it, a range covers it, or the text says "line N"):
+
+| arm | sample | reviews | verdict OK | reviews naming a marked line | marked lines named | revisions changing a marked line | marked lines changed (of 120) |
+|---|---|---|---|---|---|---|---|
+| control | 1 | 24 | 0 | 2 | 2 | 18 | 40 |
+| control | 2 | 24 | 0 | 2 | 2 | 20 | 40 |
+| marks | 1 | 24 | 0 | 14 | 17 | 22 | 46 |
+| marks | 2 | 24 | 0 | 12 | 21 | 21 | 47 |
+
+Minutes (review + revision; the drafts' own time not counted): control 102 and 94, marks 97 and 92. The reviewer's
+share is 3-6 minutes per arm and sample.
+
+In plain words:
+- With the marks the review step ends with 6 of 24 solved in both samples, without them 3 of 24 in both. The draft
+  alone had 4.
+- The difference goes one way only: 6 drafts do better with the marks, none do better without. The noise between two
+  samples of the same arm is 2 against 2. So this is more than noise, but it rests on 6 drafts.
+- Most of it is not new solves. The review step often breaks a draft that already passed: without marks 3 of 8 stay
+  solved, with marks 7 of 8. New solves are 5 against 3 of 40, which is noise.
+- The reviewer does use the marks: about half of its reviews name a marked line (14 and 12 of 24), against 2 of 24
+  without them. Revisions change the marked lines about as often in both arms, because DeepSeek rewrites large parts
+  of the file either way (about 80 changed lines per revision).
+- Why marks protect solved drafts is not clear from this data. Reviews with marks are not shorter (4.2 defect lines
+  against 3.6).
+- The review step itself barely helps a round-1 draft on these tasks: control ends below the draft (3 against 4).
+  The review setup's lead on the small tasks (A1) does not show here.
+
+Limits:
+- **24 drafts, 6 discordant ones.** p = 0.03 comes from 6 against 0; one or two drafts the other way would make it
+  noise. One task set (the harder 12 tasks), one writer, one reviewer.
+- **The marks come from a second scoring call.** On this server the scored log-probabilities are not exactly
+  repeatable: a trial scoring of joined seed 1 before the job picked the same 5 lines for 3 of 6 drafts and 4 of
+  the 5 for the other 3. All runs used the marks in `results/reviewer-marks/marks-*.json`.
+- **"Names a marked line" is a text match.** A range like "lines 285-290" counts for a mark on 287.
+- Server load: samples with more than one request or a queue: 3 of 49 in one run (control, joined2 seed 2, sample
+  1), none in the others. No request was rejected. Tools: Python 3.15.2, kotlinc 2.4.255-SNAPSHOT (JRE 21.0.10).
+
+## B2: the reviewer joins only after a failed round
+
+Question: DeepSeek works alone for rounds 1 and 2. Where tests still fail, Qwen3.8 joins for rounds 3 and 4. Do we
+get the solved count of the review setup at the cost of solo?
+
+What the reviewer sees in the normal review setup (the stored "DS + Qwen3.8 review" runs): in every round, before
+the tests, it gets the task text and the writer's file with line numbers. It never sees test output, also not from
+round 2 on. In B2 the reviewer sees the task text, the failed file and the failing test output. So B2 differs from
+the review setup in two ways: when the reviewer comes in (after tests, not before) and what it reads (also the
+test output).
+
+How: rounds 1-2 of DeepSeek alone are replayed from the stored runs (re-tested with today's tests). Then up to two
+live rounds. In a live round, Qwen3.8 first reviews the last failed file with its test output (burnish
+`--review-when test-fail`). DeepSeek then gets the usual test output plus the reviewer's comments and writes the next
+file. Tests run after each round; a task-run stops when all pass. Task sets: the 12 harder tasks (seeds 1-2) and the
+29 small tasks (seeds 1-3). The live part ran twice; sample 2 uses seed + 100. Job
+`llm_coder-job-20261211-190446` (Dec 11 19:04), resumed as `llm_coder-job-20261211-220346` after a DeepSeek crash;
+done Dec 12 02:25. Results: `results/review-on-failure/`.
+
+Compared with the stored four-round runs: DeepSeek alone (harder: `results/rounds-study`, small: A1) and DS +
+Qwen3.8 review (the same files). No new runs for those.
+
+Solved (mean over seeds) and minutes. Minutes cover the whole pipeline: rounds 1-2 (their stored times), review and
+rounds 3-4. "Reviewed" counts the task-runs that needed the reviewer at all.
+
+| tasks | setup | solved N=2 | N=3 | N=4 | quality N=4 | reviewed | reviewer min | min per solved N=4 |
+|---|---|---|---|---|---|---|---|---|
+| 12 harder | DeepSeek alone (stored) | 5.0 | 7.5 | 9.5 | 0.985 | — | — | 33.9 |
+| 12 harder | DS + Qwen3.8 review (stored) | 6.0 | 9.0 | 9.5 | 0.983 | 24 of 24 | — | 57.6 |
+| 12 harder | review on failure, sample 1 | 5.0 | 7.0 | 9.5 | 0.964 | 14 of 24 | 4.7 | 30.0 |
+| 12 harder | review on failure, sample 2 | 5.0 | 6.5 | 8.0 | 0.960 | 14 of 24 | 4.1 | 37.0 |
+| 29 small | DeepSeek alone (stored) | 22.3 | 25.7 | 27.0 | 0.982 | — | — | 10.8 |
+| 29 small | DS + Qwen3.8 review (stored) | 27.3 | 28.0 | 28.3 | 0.997 | 87 of 87 | — | 10.4 |
+| 29 small | review on failure, sample 1 | 22.3 | 25.7 | 27.0 | 0.989 | 20 of 87 | 2.7 | 9.6 |
+| 29 small | review on failure, sample 2 | 22.3 | 25.0 | 26.0 | 0.974 | 20 of 87 | 2.6 | 9.8 |
+
+Per seed (solved at N=3 / N=4):
+
+| tasks | seed | solo (stored) | review (stored) | on failure, sample 1 | on failure, sample 2 |
+|---|---|---|---|---|---|
+| 12 harder | 1 | 9 / 11 | 11 / 11 | 7 / 9 | 6 / 8 |
+| 12 harder | 2 | 6 / 8 | 7 / 8 | 7 / 10 | 7 / 8 |
+| 29 small | 1 | 25 / 26 | 29 / 29 | 25 / 27 | 24 / 25 |
+| 29 small | 2 | 26 / 27 | 27 / 28 | 25 / 27 | 24 / 26 |
+| 29 small | 3 | 26 / 28 | 28 / 28 | 27 / 27 | 27 / 27 |
+
+Paired gain of review on failure (both samples) over each stored setup, as in A1 (sum over tasks of the difference
+in solve rate; 95% bootstrap interval over tasks; * = excludes 0):
+
+| tasks | N | solved: on failure − solo | solved: on failure − review | quality: on failure − solo | quality: on failure − review |
+|---|---|---|---|---|---|
+| 12 harder | 3 | −0.8 [−2.5, +0.8] | −2.2 [−4.0, −0.2] * | −0.3 [−0.7, +0.0] | −0.3 [−0.7, +0.1] |
+| 12 harder | 4 | −0.8 [−2.5, +1.0] | −0.8 [−2.8, +1.2] | −0.3 [−0.7, +0.0] | −0.3 [−0.7, +0.0] |
+| 29 small | 3 | −0.3 [−1.5, +0.8] | −2.7 [−5.0, −0.5] * | −0.2 [−0.5, +0.1] | −1.0 [−1.9, −0.3] * |
+| 29 small | 4 | −0.5 [−2.2, +1.0] | −1.8 [−4.0, +0.2] | −0.0 [−0.5, +0.5] | −0.4 [−0.9, −0.1] * |
+
+The same task-runs, with the same rounds 1-2, solved in rounds 3-4 (pairs; sign test on the discordant pairs). The
+stored solo rounds 3-4 are the solo arm:
+
+| tasks | comparison | task-runs | both | neither | only first | only second | sign test p |
+|---|---|---|---|---|---|---|---|
+| harder | on failure 1 vs solo | 14 | 6 | 2 | 3 | 3 | 1.00 |
+| harder | on failure 2 vs solo | 14 | 4 | 3 | 2 | 5 | 0.45 |
+| harder | on failure 1 vs on failure 2 (noise) | 14 | 5 | 4 | 4 | 1 | 0.38 |
+| small | on failure 1 vs solo | 20 | 12 | 4 | 2 | 2 | 1.00 |
+| small | on failure 2 vs solo | 20 | 9 | 4 | 2 | 5 | 0.45 |
+| small | on failure 1 vs on failure 2 (noise) | 20 | 10 | 5 | 4 | 1 | 0.38 |
+
+In plain words:
+- The cost is that of solo. The reviewer was needed in 14 of 24 harder task-runs and 20 of 87 small ones. Its own
+  time is small: 4-5 minutes per sample on the harder tasks, under 3 on the small. Minutes per solved task: 30 and
+  37 against 34 for solo and 58 for the review setup on the harder tasks; 9.6 and 9.8 against 10.8 and 10.4 on the
+  small ones.
+- The solved count is that of solo, not more. Of the task-runs that failed round 2, review on failure solved 23 and
+  17 of 34 in rounds 3-4 (sample 1, sample 2), solo solved 23 of the same 34.
+- On the small tasks it does not reach the review setup. Review alone is ahead from round 2 on (27.3 against 22.3),
+  because it catches defects before the first tests run. Rounds 3-4 with a reviewer do not make up that gap:
+  −1.8 [−4.0, +0.2] at N=4, and the quality gap excludes 0.
+- On the harder tasks all three end at 9.5 of 12 in the better sample. Differences are noise.
+- The two samples differ by 1.5 tasks per seed on the harder tasks (9.5 against 8.0). Sample 1 vs sample 2 on the
+  same task-runs: 4 against 1. That is the noise level of one sample.
+
+Test fitting: for all 40 task-runs solved in round 3 or 4 we wrote the diff against the best earlier round
+(`table.py --diffs DIR`), scanned the added lines for string and number literals that occur in the hidden tests but
+not in the task text, and read every added comparison and `case` branch. No change writes
+a test input or an expected output into the code. The literals the scan found are common code: 256 (IPv4), `%s\n`
+(shell printf). The `1024` branch in sh_files, seed 2, is the rule from the task text ("If that integer is 1024 and U
+is not T, print the next unit").
+
+Limits:
+- **Two samples, noise of 1-3 tasks.** A difference of one or two tasks is noise.
+- **Keep-best guard differs.** The stored harder-task runs (solo and review) used `--keep-best`; B2 did not. The
+  stored small-task runs (A1) did not either. On the small tasks the comparison is clean on this point.
+- **Stored arms ran on other days.** The solo and review rounds 3-4 ran Dec 10; B2 ran Dec 11-12. Same server build
+  (KT FP8), different load.
+- **DeepSeek restarted once.** It crashed on Dec 11 21:54 (CUDA out of memory on GPU 0, with another process holding
+  1.4 GB there) during harder joined seed 2, sample 1. The run resumed at 22:03 with 5 of 6 tasks done.
+- **Server load.** DeepSeek's load was sampled every 30 s. Samples with more than one request or a queue: 12 of 45
+  (joined s2 sample 1), 16 of 54 (joined2 s1 sample 1), 54 of 138 (joined s1 sample 2), 7 of 43 (joined2 s1 sample 2),
+  25 of 113 (small s2 sample 1); none in the other runs. These raise minutes, not solves.
+- Tools: Python 3.15.2, kotlinc 2.4.255-SNAPSHOT (JRE 21.0.10), as in the earlier runs. No request was rejected.
+
 ## Reproduce
 
 ```
@@ -405,6 +593,9 @@ python3 stack/scripts/rounds_study.py --diffs DIR  # plus the diffs for the test
 python3 stack/scripts/logprob_study.py             # token confidence
 stack/scripts/rounds-next.sh small visible pointer  # A1, A2, A3 (results/rounds-small, rounds-visible, pointer-study)
 python3 results/rounds-small/table.py              # A1 table; the same for rounds-visible (A2) and pointer-study (A3)
+stack/scripts/rounds-next.sh onfail marks           # B2, then B1 (scores the marks first; needs burnish --replay-draft)
+python3 results/review-on-failure/table.py --diffs DIR  # B2 tables, plus the diffs for the test-fitting check
+python3 results/reviewer-marks/table.py            # B1 tables
 ```
 
 Result files: `results/rounds-study/*-rounds-*.json` (one per setup, task set and seed), `*-logprobs.jsonl` (token
