@@ -12,13 +12,18 @@
 #   marks:   (B1) the round-1 draft of DeepSeek alone on the 12 harder tasks (s1-2) goes to one Qwen3.8 review and one
 #            DeepSeek revision, without (ctl) and with (mrk) the writer's five least confident draft lines named at
 #            the end of the reviewer's input (scored first, stack/scripts/reviewer_study.py); two samples per arm.
+#   full:    (B3) the DS + Qwen3.8 review setup fresh over 4 rounds, without (ctl) and with (mrk) the writer's five
+#            least confident lines of each live draft named to the reviewer (--review-marks 5, from the draft call's
+#            own logprobs, requested in both arms; --test-draft tests each draft a review leads to revise); 12 harder
+#            tasks s1-2 and 29 small tasks s1-3. FULL_SAMPLES (default "1 2", sample 2 with seed + 100) and FULL_SETS
+#            (default "joined joined2 small") pick the cut.
 # Stored attempts are replayed (re-tested with the current tests), the rest call the model; no keep-best guard.
 # Studies and runs go one at a time. A finished run (result file present) is skipped. With AFTER=DIR:N the script
 # first waits until DIR holds N result files (the previous job's runs). DeepSeek's load is sampled every 30 s into
 # each study's server-load.tsv.
 set -euo pipefail
 
-(( $# )) || { echo "usage: rounds-next.sh small|visible|pointer|pilot|onfail|marks ..." >&2; exit 1; }
+(( $# )) || { echo "usage: rounds-next.sh small|visible|pointer|pilot|onfail|marks|full ..." >&2; exit 1; }
 HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$HERE/../.." && pwd)
 LLM_ROOT=$(grep '^LLM_ROOT=' "$HERE/../config/global.env" | cut -d= -f2- | tr -d "'\"")
@@ -109,6 +114,22 @@ plan() {
             done
         done
         ;;
+    full)
+        OUT=$REPO/results/review-marks-full
+        for k in ${FULL_SAMPLES:-1 2}; do
+            for set in ${FULL_SETS:-joined joined2 small}; do
+                dir=$JOINED/tasks-$set seeds="1 2"
+                [[ $set = small ]] && dir=$EVAL/tasks seeds="1 2 3"
+                for seed in $seeds; do
+                    for arm in ctl mrk; do
+                        extra="--logprobs-from 1 --test-draft"
+                        [[ $arm = mrk ]] && extra+=" --review-marks 5"
+                        RUNS+=("review-marks-full-$arm-$set-s$seed-r$k|rq8|$dir|python,bash,kotlin|$((seed + 100 * (k - 1)))|-|0|4|$extra")
+                    done
+                done
+            done
+        done
+        ;;
     pilot)
         OUT=$REPO/results/tasks-new-pilot
         RUNS=("tasks-new-pilot-solo-s1|solo|$JOINED/tasks-new|javascript,c,cpp,glsl|1|-|0|4|--logprobs-from 1 --test-report")
@@ -126,7 +147,7 @@ fi
 
 echo "== checks"
 for f in "$EVAL/run_coding_eval.py" "$DS_KEY" "$Q8_KEY"; do [[ -e $f ]] || { echo "missing: $f" >&2; exit 1; }; done
-for flag in --replay-attempts --visible-tests --feedback-extra --replay-draft --review-extra; do
+for flag in --replay-attempts --visible-tests --feedback-extra --replay-draft --review-extra --review-marks --test-draft; do
     grep -q -- "$flag" "$EVAL/run_coding_eval.py" || { echo "burnish lacks $flag" >&2; exit 1; }
 done
 for u in "$DS_URL" "$Q8_URL"; do
