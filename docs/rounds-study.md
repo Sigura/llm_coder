@@ -584,6 +584,108 @@ Limits:
   25 of 113 (small s2 sample 1); none in the other runs. These raise minutes, not solves.
 - Tools: Python 3.15.2, kotlinc 2.4.255-SNAPSHOT (JRE 21.0.10), as in the earlier runs. No request was rejected.
 
+## B3: the marks in the full review setup, 4 rounds
+
+Question: B1 found that the writer's 5 least confident lines, named to the reviewer, helped one review of a round-1
+draft. Does that gain hold in the full DS + Qwen3.8 review setup over 4 rounds?
+
+How: both arms run the review setup fresh: in every round DeepSeek writes the file, Qwen3.8 reviews it (task text
+and numbered code, no test output), DeepSeek revises, then the hidden tests run; up to 4 rounds, no keep-best guard.
+In the marks arm the reviewer's input ends with the B1 sentence, built from the token log-probabilities of that
+round's own writer call (burnish `--review-marks 5`; same measure as B1: lowest mean log-probability over the last
+code block, blank and comment-only lines left out). The writer never sees the marks. Both arms request the
+log-probabilities, so the control's would-be marks are known too, and both test each draft before its revision
+(`--test-draft`, not shown to any model) to count drafts the review broke. The marks were found for all 60 drafts of
+the marks arm.
+
+Task set: the 12 harder tasks, seeds 1-2, one sample per arm (cut A: the full design with the 29 small tasks and two
+samples would have taken about 100 hours). Job `llm_coder-job-20261212-102009`, Dec 12 10:20 to Dec 13 09:18. Results:
+`results/review-marks-full/`.
+
+Solved of the 6 tasks per set and seed, by round 2 / by round 4, and minutes over all rounds:
+
+| set | seed | control | marks | minutes control | minutes marks |
+|---|---|---|---|---|---|
+| joined | 1 | 2 / 5 | 4 / 4 | 187 | 139 |
+| joined | 2 | 2 / 5 | 3 / 4 | 249 | 245 |
+| joined2 | 1 | 2 / 3 | 4 / 6 | 154 | 95 |
+| joined2 | 2 | 3 / 6 | 3 / 6 | 129 | 169 |
+
+All 24 task-runs:
+
+| arm | solved N=1 | solved N=2 | solved N=4 | quality N=4 | reviews | minutes | min per solved N=4 |
+|---|---|---|---|---|---|---|---|
+| control | 5 | 9 | 19 | 0.977 | 63 | 718 | 37.8 |
+| marks | 5 | 14 | 20 | 0.987 | 60 | 648 | 32.4 |
+
+For scale, the stored review setup on the same tasks (with keep-best) had 6.0 at N=2 and 9.5 at N=4 per seed; here
+control has 4.5 and 9.5, marks 7.0 and 10.0.
+
+Paired gain of the marks, as in A1 (sum over tasks of marks − control in solve rate over seeds; 95% bootstrap
+interval over tasks; * = excludes 0):
+
+| N | solved | quality |
+|---|---|---|
+| 2 | +2.5 [+0.0, +5.0] | +0.2 [−0.5, +0.8] |
+| 4 | +0.5 [−1.5, +2.5] | +0.1 [−0.2, +0.5] |
+
+The same task-run (task and seed) in both arms (sign test on the discordant pairs):
+
+| N | pairs | both | neither | only control | only marks | sign test p |
+|---|---|---|---|---|---|---|
+| 2 | 24 | 7 | 8 | 2 | 7 | 0.18 |
+| 4 | 24 | 17 | 2 | 2 | 3 | 1.00 |
+
+What the reviews did over all rounds. The draft is tested before the revision; no review answered OK on a passing
+draft:
+
+| arm | reviews | OK on a failing draft | passing draft revised | of these broken | failing draft revised | of these fixed |
+|---|---|---|---|---|---|---|
+| control | 63 | 2 | 16 | 1 | 45 | 4 |
+| marks | 60 | 0 | 19 | 2 | 41 | 3 |
+
+Use of the marked lines (control: the 5 lines the same writer call would have marked; "names" as in B1):
+
+| arm | reviews with a defect | naming a marked line | marked lines named | revisions changing a marked line |
+|---|---|---|---|---|
+| control | 61 | 15 | 20 | 32 |
+| marks | 60 | 30 | 53 | 38 |
+
+In plain words:
+- After 4 rounds the marks change nothing: 20 against 19 of 24 solved. That is noise.
+- They may speed things up: by round 2, 14 against 9 solved; 7 task-runs were solved by round 2 only with the
+  marks, 2 only without. The interval only just touches 0 (+2.5 [+0.0, +5.0]) and the sign test gives p = 0.18, so
+  this is a hint, not a result. It rests on one sample per arm, and the noise between two samples of one setup was
+  4 against 1 task-runs in B2.
+- Minutes per solved task are lower with the marks (32 against 38), probably because earlier solves end task-runs
+  sooner. Both joined seed 2 runs, the two longest, had other load on DeepSeek (see limits), so this is soft.
+- B1's mechanism does not show up here. In B1 the review broke 5 of 8 solved drafts without marks and 1 of 8 with
+  them. In the full setup the review almost never breaks a passing draft in either arm: 1 of 16 without, 2 of 19
+  with. Over 4 rounds the reviews rarely fix a failing draft directly (4 of 45, 3 of 41). The tests and the next
+  round do most of the work.
+- The reviewer does use the marks: half its reviews name a marked line, against a quarter without them. The control
+  share is higher than in B1 (2 of 24), perhaps because over several rounds the defects left are more often on the
+  least confident lines.
+- Test fitting: none. For all 16 task-runs solved in round 3 or 4 we wrote the diff against the best earlier round,
+  scanned the added lines for literals that occur in the hidden tests but not in the task text, and read the added
+  comparisons and `case` branches. The literals found are common code: 16 and 24 (IPv4 byte shifts), powers of 1024
+  (the task's units) and 13/17/53/63/64 in comments about integer size (sh_files), 10 and 12 (`substr` positions in
+  a timestamp, sh_ops), 100000 (a digit-count estimate, py_splitter). One py_table revision added
+  `print(wrap("ab 日本語", 4))`, a test input, to its demo `__main__` block. It only prints and is never reached by
+  the tests.
+
+Limits:
+- **One sample per arm, 24 task-runs.** A difference of one or two tasks is noise. There is no control-vs-control
+  noise measure for B3 itself; the noise numbers come from B1 and B2.
+- **Only the harder tasks.** The small tasks were cut for time. On them the review setup already solves about 27 of
+  29 at N=2 (A1), so there is little room left.
+- **Keep-best differs from the stored review runs.** Those used `--keep-best`; B3 did not, in either arm. The
+  comparison is between the two fresh arms.
+- **Server load.** DeepSeek's load was sampled every 30 s. Samples with more than one request or a queue: 12 of 374
+  (control joined s1), 110 of 497 (control joined s2), 195 of 490 (marks joined s2), 16 of 339 (marks joined2 s2),
+  none in the others. These raise minutes, not solves. DeepSeek did not restart; no request was rejected.
+- Tools: Python 3.15.2, kotlinc 2.4.255-SNAPSHOT (JRE 21.0.10), as in the earlier runs.
+
 ## Reproduce
 
 ```
@@ -596,6 +698,8 @@ python3 results/rounds-small/table.py              # A1 table; the same for roun
 stack/scripts/rounds-next.sh onfail marks           # B2, then B1 (scores the marks first; needs burnish --replay-draft)
 python3 results/review-on-failure/table.py --diffs DIR  # B2 tables, plus the diffs for the test-fitting check
 python3 results/reviewer-marks/table.py            # B1 tables
+FULL_SAMPLES=1 FULL_SETS="joined joined2" stack/scripts/rounds-next.sh full  # B3 (burnish --review-marks, --test-draft)
+python3 results/review-marks-full/table.py --diffs DIR  # B3 tables, plus the diffs for the test-fitting check
 ```
 
 Result files: `results/rounds-study/*-rounds-*.json` (one per setup, task set and seed), `*-logprobs.jsonl` (token
