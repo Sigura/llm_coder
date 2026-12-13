@@ -85,7 +85,6 @@ What the project's OpenCode gets:
 | review after each turn | `LLM_REVIEWER` + devbox's gate plugin | Qwen3.8 gets the task and the diff, answers `OK` or `path:line: problem -> fix`; the coder fixes, at most twice per message |
 | syntax check after each edit | gate plugin | `bash -n` + shellcheck, Python's compiler, JSON |
 | project check after each turn | gate plugin | the project's `scripts/check.sh`, if it has one (5 min at most); failures go back to the model |
-| writer rules | `LLM_CONFIG_DIR` | `stack/devbox/opencode/AGENTS.md` (a copy of `stack/eval/writer-rules2.txt`) |
 | `researcher` subagent | `LLM_CONFIG_DIR` | `stack/devbox/opencode/agent/researcher.md`: read-only lookups on Qwen3.8 (edits denied, read-only bash) |
 | `/review` | `LLM_CONFIG_DIR` + `LLM_TOOLS_DIR` | `llm-review.sh` on demand |
 | your Claude setup | devbox | `~/.claude/CLAUDE.md`, the project's `CLAUDE.md` and `~/.claude/skills` load; `~/.claude/agents` and Claude's hooks don't (the gate replaces the hooks), and skills that call Claude-only tools (sub-agents, `code-review`) don't work as written |
@@ -193,6 +192,11 @@ llm/engines/alt/kt-wrapper/.venv/bin/python stack/scripts/kt_placement_from_dump
   [DeepSeek token-generation study](docs/deepseek-tg-study-2026-11-13.md),
   [two-model setup](docs/two-model-2026-11-13.md),
   [speed comparison of models and engines](docs/speed-comparison-2026-11-21.md).
+- [docs/rounds-study.md](docs/rounds-study.md): more rounds and the reviewer follow-ups A1-B3; best scenario on top.
+  4 rounds bring DeepSeek alone level with the review (A1); the fixes are real (A2); A3, B2, B3: no gain.
+- [docs/joined-failures.md](docs/joined-failures.md) (why the harder tasks fail) and
+  [docs/tasks-new.md](docs/tasks-new.md) (new JavaScript, C, C++ and GLSL tasks).
+- [CLAUDE.md](CLAUDE.md): rules for coding agents in this repo, drawn from these results.
 - `stack/config/opencode-plan.md`, `stack/config/opencode-reviewer.md`, `stack/config/opencode-review.md`: the plan
   and reviewer prompts OpenCode gets, and the instruction to run `llm-review.sh` where the gate plugin isn't there;
-  `stack/eval/writer-rules2.txt`: the writer rules, for the eval and OpenCode alike.
+  `stack/eval/writer-rules2.txt`: the writer rules, for the eval only (they did not help DeepSeek).

@@ -9,6 +9,9 @@ task text, the stored runs were rescored again, and `stack/scripts/verify_failur
 `python3 stack/scripts/verify_failures.py --tables`. Every changed row is listed in
 [Changed rows](#changed-rows); the CSV before this pass is `git show 148c64c:results/joined-failures/failures.csv`.
 
+Later rounds ([rounds-study.md](rounds-study.md)): of the 29 rows continued to 4 rounds (solo, review), 19 pass:
+3 via the rescore, 16 new (edge case 8 of 13, logic 6 of 9, format 2 of 2). The other 31 rows were not continued.
+
 ## How the rows were made
 
 - For each row I read the task text, the final code (the last fenced block, as the harness extracts it) and the

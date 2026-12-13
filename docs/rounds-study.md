@@ -1,5 +1,12 @@
 # More rounds with test feedback (rounds study)
 
+## Best scenario so far
+
+One strong writer (DeepSeek), compile gate, test output as feedback, up to four rounds; a Qwen3.8 reviewer only
+when rounds are few (+5.0 of 29 at two rounds, +1.3 noise at four; A1). Leave out smoke runs, verdict gates,
+keep-best, review on failure (B2), confidence marks (A3, B3) and writer rules for DeepSeek. Measured separately;
+C5 runs them as one setup.
+
 Question: on the 12 harder ("joined") tasks, do more rounds with test feedback solve more tasks?
 
 How: we took the stored 2-round runs and continued every failed task-run for two more rounds (rounds 3 and 4).

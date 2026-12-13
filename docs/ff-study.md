@@ -4,6 +4,11 @@ Files: [pair-eval-winners.md](pair-eval-winners.md) (winners), [pair-eval-report
 joined tasks, practices), this file (FF). Final, 2026-12-01 15:00: all planned runs are done;
 the outcomes are checked against the expectations written before them ("Open questions and expectations").
 
+### Later runs (checked Dec 13)
+
+The gate was on only in this study's runs. All later burnish runs (Dec 5 on: config study, rounds study, A1-B3,
+pilot) had it off; none used writer rules or smoke. The devbox no longer gives them to OpenCode (Dec 13).
+
 ## Summary
 
 - **Turn the compile gate on for every writer.** bash -n (+ shellcheck -S error), python -m py_compile (+ import),
