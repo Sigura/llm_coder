@@ -2,7 +2,8 @@
 # Usage: opencode-local.sh [--auto] [opencode args...]
 # Starts OpenCode in the current directory against the local servers: DeepSeek V4.1 Flash (8080) as the default
 # model (build and plan), Qwen3.8-27B (8086) as the "fast" primary agent (Tab switches agents) and the reviewer,
-# Qwen3.6 MTP (8085) as small_model. The writer rules of the fast-feedback study (eval/writer-rules2.txt) are always on.
+# Qwen3.6 MTP (8085) as small_model. The writer rules of the fast-feedback study (eval/writer-rules2.txt) are off: they
+# did not help DeepSeek (docs/ff-study.md); a config from an earlier run loses them.
 # Also registers the router (llm-router.sh, 8090) as model "local-auto/auto"; --auto makes it the default model.
 # The default model is the KTransformers DeepSeek (deepseek-v4.1-flash-1017-fp8); OPENCODE_MAIN=deepseek-v4.1-flash-1017
 # points it at the llama.cpp config instead (same port, alias and key).
@@ -59,7 +60,7 @@ jq --arg m "local-$MODEL_ID/$ALIAS" --arg fast "$fast" --arg instr "$STACK_DIR/c
   | .plugin = ((.plugin // []) | map(select(endswith("/opencode-gate.js") | not)) + (if $gate == "" then [] else [$gate] end))
   | (if $gate == "" then . else .agent["devbox-review"] = {mode: "subagent", hidden: true, model: $fast, prompt: $reviewer,
       permission: {"*": "deny"}, description: "Qwen3.8 reviews the diff after a turn (devbox gate plugin)"} end)
-  | .instructions = ((.instructions // []) - [$rules, $instr] + [$rules]
+  | .instructions = ((.instructions // []) - [$rules, $instr]
       + (if $review == "0" or $gate != "" then [] else [$instr] end))
   | .command.review = {description: "Independent review of the changes by Qwen3.8-27B (llm-review.sh)",
       template: "Run ~/llm_coder/stack/scripts/llm-review.sh on the code changed in this session (--diff in a git repo, else the changed files) with a --task that states what the code must do. Show its output, then fix the defects you agree with. Focus: $ARGUMENTS"}' \
