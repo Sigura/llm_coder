@@ -5,6 +5,9 @@ State 2026-12-06 09:15: `solo` done (confound C and experiment 2 answered); `pla
 and the 4 joined runs running (to ~Mon Dec 7 evening); `v1` done (experiment 3 answered). Everything
 else waits for the owner's go ("Proposed queue"). Handoff: "Still running / handoff" at the end.
 
+> **Two rounds only.** With four rounds DeepSeek alone is level with the review: 27.0 vs 28.3 of 29 (+1.3
+> [−0.7, +3.3], noise), 9.5 of 12 both. See [rounds-study.md](rounds-study.md).
+
 ## Summary
 
 - **The confound is only on the 29 tasks.** DeepSeek alone on the 12 joined tasks already ran on KT FP8 without FF

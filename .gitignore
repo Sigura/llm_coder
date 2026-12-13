@@ -1,4 +1,4 @@
 /llm/
 /.devbox/
 /.devtest/
-/claude-ff.diff
+__pycache__/
