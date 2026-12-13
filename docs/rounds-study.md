@@ -740,6 +740,19 @@ Limits:
   none in the others. These raise minutes, not solves. DeepSeek did not restart; no request was rejected.
 - Tools: Python 3.15.2, kotlinc 2.4.255-SNAPSHOT (JRE 21.0.10), as in the earlier runs.
 
+## C1-C5: loop experiments (running, Dec 13)
+
+C1 fresh start, C3 regressed tests named in the feedback, C4 six rounds (with and without review), C5 the best
+scenario as one setup, C2 a probe run as feedback. Jobs `llm_coder-job-20261213-115241` (C1, C3: 35 runs) and
+`-115243` (C4, C5, C2 after the seeds 3-4 job `-114236`). All three share DeepSeek, so every run is under load.
+
+Done by 14:20, single runs, no conclusion (rule 10):
+- C1 control sample 2, harder tasks seed 1: the 4 task-runs that failed round 2 end as in the stored sample
+  (3 solved, py_release not; rounds 4, 3, 4). Solved of 6 python/bash/kotlin tasks: 0, 2, 3, 5 at N=1-4.
+- Seeds 3-4, DeepSeek alone, harder tasks seed 3: 2, 3, 4, 5 of 6 at N=1-4 (`results/rounds-seeds34`, not in
+  this branch yet).
+- C1 new arm, C3, C4, C5, C2: no finished run yet.
+
 ## Reproduce
 
 ```
@@ -755,6 +768,9 @@ python3 results/review-on-failure/table.py --diffs DIR  # B2 tables, plus the di
 python3 results/reviewer-marks/table.py            # B1 tables
 FULL_SAMPLES=1 FULL_SETS="joined joined2" stack/scripts/rounds-next.sh full  # B3 (burnish --review-marks, --test-draft)
 python3 results/review-marks-full/table.py --diffs DIR  # B3 tables, plus the diffs for the test-fitting check
+EVAL=... STORED=... stack/scripts/rounds-next.sh loop  # C1, C3 (burnish --fresh-start, --regressed-tests)
+EVAL=... STORED=... stack/scripts/rounds-next.sh six whole probe sixrev  # C4, C5, C2
+python3 results/fresh-start/table.py               # C1, C3 tables; the same for six-rounds, whole-scenario, probe-feedback
 ```
 
 Result files: `results/rounds-study/*-rounds-*.json` (one per setup, task set and seed), `*-logprobs.jsonl` (token
