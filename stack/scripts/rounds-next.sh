@@ -28,13 +28,22 @@
 #   probe:   (C2) the stored round-1 drafts of DeepSeek alone on the 12 harder tasks (s1-2); Qwen3.8 writes up to 8
 #            inputs from the task text, DeepSeek sees what its file does on them for up to 4 rounds (--probe-url, no
 #            hidden test output); two samples (sample 2 with seed + 100).
+#   repeat:  (D1) DeepSeek alone, round 1 only, four arms per seed: control, the first prompt sent twice
+#            (--repeat-prompt first), the prompt plus as many characters of unrelated filler (--pad-prompt, GFDL text),
+#            control sample 2 (seed + 100); 12 harder tasks s1-2, 8 new tasks s1-2. REPEAT_SETS (default
+#            "joined joined2 new") adds "small" for the 29 small tasks s1-3.
+#   repsmoke:the three D1 arms on one small task, round 1: checks the flags before a long queue.
+#   repshort:(D3) the 5 small tasks with the shortest prompt, seeds 1-5, round 1, control and repeat.
+#   reprev:  (D3) the B1 design (marks) with the reviewer's input sent twice (--repeat-prompt review) against control,
+#            two samples each.
 # Stored attempts are replayed (re-tested with the current tests), the rest call the model; no keep-best guard.
 # Studies and runs go one at a time. A finished run (result file present) is skipped. With AFTER=DIR:N the script
-# first waits until DIR holds N result files (the previous job's runs). SKIP=REGEX drops the runs whose label matches
-# (a study cut early). DeepSeek's load is sampled every 30 s into each study's server-load.tsv.
+# first waits until DIR holds N result files (the previous job's runs); AFTER may list several DIR:N, space separated. SKIP=REGEX
+# drops the runs whose label matches (a study cut early). DeepSeek's load is sampled every 30 s into
+# each study's server-load.tsv.
 set -euo pipefail
 
-(( $# )) || { echo "usage: rounds-next.sh small|visible|pointer|pilot|onfail|marks|full|loop|six|sixrev|whole|probe ..." >&2; exit 1; }
+(( $# )) || { echo "usage: rounds-next.sh small|visible|pointer|pilot|onfail|marks|full|loop|six|sixrev|whole|probe|repeat|repsmoke|repshort|reprev ..." >&2; exit 1; }
 HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$HERE/../.." && pwd)
 LLM_ROOT=$(grep '^LLM_ROOT=' "$HERE/../config/global.env" | cut -d= -f2- | tr -d "'\"")
@@ -198,21 +207,73 @@ plan() {
             done
         done
         ;;
+    repeat)
+        OUT=$REPO/results/prompt-repeat
+        local pad=/usr/share/common-licenses/GFDL-1.3 arm flags
+        for set in ${REPEAT_SETS:-joined joined2 new}; do
+            dir=$JOINED/tasks-$set seeds="1 2" langs=python,bash,kotlin
+            [[ $set = new ]] && langs=javascript,c,cpp,glsl
+            [[ $set = small ]] && dir=$EVAL/tasks seeds="1 2 3"
+            for seed in $seeds; do
+                for arm in ctl-r1 rep-r1 pad-r1 ctl-r2; do
+                    flags="--test-report"
+                    [[ $arm = rep-* ]] && flags+=" --repeat-prompt first"
+                    [[ $arm = pad-* ]] && flags+=" --pad-prompt $pad"
+                    s=$seed
+                    [[ $arm = *-r2 ]] && s=$((seed + 100))
+                    RUNS+=("prompt-repeat-$arm-$set-s$seed|solo|$dir|$langs|$s|-|0|1|$flags")
+                done
+            done
+        done
+        ;;
+    repsmoke)
+        OUT=$REPO/results/prompt-repeat/smoke
+        for arm in ctl rep pad; do
+            flags="--test-report --tasks py_e_config_merge"
+            [[ $arm = rep ]] && flags+=" --repeat-prompt first"
+            [[ $arm = pad ]] && flags+=" --pad-prompt /usr/share/common-licenses/GFDL-1.3"
+            RUNS+=("prompt-repeat-smoke-$arm|solo|$EVAL/tasks|python|1|-|0|1|$flags")
+        done
+        ;;
+    repshort)
+        OUT=$REPO/results/prompt-repeat
+        for seed in 1 2 3 4 5; do
+            for arm in ctl rep; do
+                flags="--test-report"
+                [[ $arm = rep ]] && flags+=" --repeat-prompt first"
+                RUNS+=("prompt-repeat-short-$arm-s$seed|solo|$OUT/short-tasks|python,bash,kotlin|$seed|-|0|1|$flags")
+            done
+        done
+        ;;
+    reprev)
+        OUT=$REPO/results/prompt-repeat
+        for r in "${ROUNDS_STORED[@]}"; do
+            IFS='|' read -r setup set seed file <<<"$r"
+            [[ $setup = solo ]] || continue
+            for k in 1 2; do
+                for arm in ctl rep; do
+                    flags="--replay-draft --test-draft"
+                    [[ $arm = rep ]] && flags+=" --repeat-prompt review"
+                    RUNS+=("prompt-repeat-review-$arm-$set-s$seed-r$k|rq8|$JOINED/tasks-$set|python,bash,kotlin|$((seed + 100 * (k - 1)))|$file|0|1|$flags")
+                done
+            done
+        done
+        ;;
     *) echo "unknown study: $1" >&2; exit 1 ;;
     esac
 }
 
-if [[ -n ${AFTER:-} ]]; then
-    echo "== waiting until ${AFTER%:*} holds ${AFTER##*:} result files ($(date '+%F %T'))"
-    until (( $(find "${AFTER%:*}" -maxdepth 1 -name '2*.json' 2>/dev/null | wc -l) >= ${AFTER##*:} )); do
+for after in ${AFTER:-}; do
+    echo "== waiting until ${after%:*} holds ${after##*:} result files ($(date '+%F %T'))"
+    until (( $(find "${after%:*}" -maxdepth 1 -name '2*.json' 2>/dev/null | wc -l) >= ${after##*:} )); do
         sleep 60
     done
-fi
+done
 
 echo "== checks"
 for f in "$EVAL/run_coding_eval.py" "$DS_KEY" "$Q8_KEY"; do [[ -e $f ]] || { echo "missing: $f" >&2; exit 1; }; done
 for flag in --replay-attempts --visible-tests --feedback-extra --replay-draft --review-extra --review-marks --test-draft \
-            --fresh-start --regressed-tests --probe-url; do
+            --fresh-start --regressed-tests --probe-url --repeat-prompt --pad-prompt; do
     grep -q -- "$flag" "$EVAL/run_coding_eval.py" || { echo "burnish lacks $flag" >&2; exit 1; }
 done
 for u in "$DS_URL" "$Q8_URL"; do
@@ -254,6 +315,13 @@ for study in "$@"; do
             src=$(compgen -G "$REPO/results/rounds-study/2*-rounds-$setup-$set-s$seed.json")
             echo "== scoring round 2 of $src ($(date '+%F %T'))"
             python3 "$HERE/pointer_study.py" build "$src" "$out"
+        done
+    fi
+    if [[ $study = repshort && ! -d $OUT/short-tasks ]]; then
+        # the 5 shortest round-1 prompts of the stored small solo run s1 (prompt_tokens)
+        mkdir -p "$OUT/short-tasks"
+        for t in py_e_config_merge py_e_duration sh_e_ext_count py_e_flatten py_e_logstats; do
+            ln -s "$EVAL/tasks/$t" "$OUT/short-tasks/$t"
         done
     fi
     if [[ $study = marks ]]; then
