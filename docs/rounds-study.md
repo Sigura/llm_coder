@@ -4,7 +4,7 @@
 
 One strong writer (DeepSeek), compile gate, test output as feedback, up to four rounds; a Qwen3.8 reviewer only
 when rounds are few (+5.0 of 29 at two rounds, +1.3 noise at four; A1). Leave out smoke runs, verdict gates,
-keep-best, review on failure (B2), confidence marks (A3, B3) and writer rules for DeepSeek. Measured separately;
+keep-best, a stop on the first repeated failure (No-progress stop), review on failure (B2), confidence marks (A3, B3) and writer rules for DeepSeek. Measured separately;
 C5 runs them as one setup.
 
 Question: on the 12 harder ("joined") tasks, do more rounds with test feedback solve more tasks?
@@ -160,6 +160,53 @@ the reply, it would write the same answer again. None of the 5 replies after a r
 One live reply was a copy for another reason: DeepSeek alone, seed 2, kt_booking round 3 is word for word the same
 as round 2 (2,556 tokens, mean token log-probability −0.001). Its prompt was different (it had the round-2 test
 output), so the model copied its own code. Round 4 then solved it.
+
+## No-progress stop (replay, Dec 13)
+
+Question: if a task-run stopped as soon as a failing round left the same test output as the round before, how many
+rounds would it save, and would it cut any run that solved later?
+
+How: replayed on the stored runs, with no new model calls: this study, A1 (29 small tasks, 3 seeds) and A2 (half
+the tests visible; the model's own feedback, `visible_output`, is compared). The stop can fire after round 2, 3 or 4.
+"Same" is checked three ways: **exact** text; **normalised** (temp dir names, line numbers, times and hex addresses
+blanked); **failing tests** (the same set of `FAIL <name>` lines). Saved = rounds after the stop that did run. Lost =
+the task-run was solved in one of those rounds. Script: `results/no-progress/replay.py` (`--list` for each stop).
+
+| tasks | setup | seed | rounds run | exact: saved / lost | normalised: saved / lost | failing tests: saved / lost |
+|---|---|---|---|---|---|---|
+| 12 hard, all tests | DeepSeek alone | 1 | 32 | 1 / 1 | 3 / 2 | 3 / 2 |
+| 12 hard, all tests | DeepSeek alone | 2 | 35 | 6 / 3 | 8 / 3 | 8 / 3 |
+| 12 hard, all tests | DS + Qwen3.8 review | 1 | 27 | 3 / 1 | 3 / 1 | 3 / 1 |
+| 12 hard, all tests | DS + Qwen3.8 review | 2 | 34 | 0 / 0 | 1 / 1 | 5 / 2 |
+| 12 hard, half visible (A2) | DeepSeek alone | 1 | 31 | 0 / 0 | 0 / 0 | 0 / 0 |
+| 12 hard, half visible (A2) | DeepSeek alone | 2 | 32 | 1 / 1 | 1 / 1 | 1 / 1 |
+| 12 hard, half visible (A2) | DS + Qwen3.8 review | 1 | 26 | 1 / 0 | 1 / 0 | 1 / 0 |
+| 12 hard, half visible (A2) | DS + Qwen3.8 review | 2 | 31 | 0 / 0 | 0 / 0 | 2 / 2 |
+| 29 small (A1) | DeepSeek alone | 1 | 51 | 6 / 1 | 8 / 2 | 10 / 3 |
+| 29 small (A1) | DeepSeek alone | 2 | 51 | 2 / 1 | 5 / 2 | 7 / 3 |
+| 29 small (A1) | DeepSeek alone | 3 | 52 | 1 / 1 | 5 / 3 | 5 / 3 |
+| 29 small (A1) | DS + Qwen3.8 review | 1 | 36 | 0 / 0 | 0 / 0 | 0 / 0 |
+| 29 small (A1) | DS + Qwen3.8 review | 2 | 43 | 0 / 0 | 2 / 0 | 2 / 0 |
+| 29 small (A1) | DS + Qwen3.8 review | 3 | 44 | 2 / 2 | 2 / 2 | 4 / 2 |
+| all | both | all | 525 | 23 / 11 | 39 / 17 | 51 / 22 |
+
+In plain words:
+- **The rule would cut solves.** Exact comparison: 17 stops, 11 of them in task-runs that were solved later. It saves
+  23 of 525 rounds (4%) and loses 11 solves. Looser comparisons stop more often and lose more (17 and 22 solves).
+- Most stops come after round 2 (12 of 17 exact). The same output twice did not mean the model was stuck: in 11
+  of 17 cases the next round or the one after it passed.
+- Example: DeepSeek alone, seed 2, kt_booking. Round 3 copied round 2's code word for word, so the output was the
+  same, and round 4 solved it. sh_retry (A1, all 3 DeepSeek-alone seeds) and sh_net were also solved after a
+  repeat.
+- Of the five task-runs that never improved (above), exact comparison stops only 2 (review s1 sh_ops, DeepSeek alone
+  s2 sh_files), saving 3 rounds.
+- Verdict: don't stop on the first repeat. The four-round cap alone is better here. Without a stop, ~4% more rounds
+  run; with it, solves are lost on every task set (0-3 per seed).
+
+Limits: rounds 1-2 (1-3 for A1 DeepSeek alone) are stored rounds, tested again with today's tests, so their output can
+differ from what the model saw at the time. The keep-best guard (this study only) rolled 5 conversations back. After
+a rollback the model saw the best round's output, but the replay compares with the round just before. One stored
+pass of runs, no seeds 3-4 on the hard tasks.
 
 ## Test fitting
 
@@ -701,6 +748,7 @@ python3 stack/scripts/rounds_study.py              # all tables above, from resu
 python3 stack/scripts/rounds_study.py --diffs DIR  # plus the diffs for the test-fitting check
 python3 stack/scripts/logprob_study.py             # token confidence
 stack/scripts/rounds-next.sh small visible pointer  # A1, A2, A3 (results/rounds-small, rounds-visible, pointer-study)
+python3 results/no-progress/replay.py --list       # no-progress stop replay, all stored 4-round runs
 python3 results/rounds-small/table.py              # A1 table; the same for rounds-visible (A2) and pointer-study (A3)
 stack/scripts/rounds-next.sh onfail marks           # B2, then B1 (scores the marks first; needs burnish --replay-draft)
 python3 results/review-on-failure/table.py --diffs DIR  # B2 tables, plus the diffs for the test-fitting check

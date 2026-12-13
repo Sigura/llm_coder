@@ -228,7 +228,7 @@ here one to one. Details: `llm/engines/alt/kt-wrapper/docs/optimizations.md`.
 ### 8. More rounds and the reviewer (Dec 9 – 13)
 
 Follow-ups to the rounds study, on DeepSeek V4.1 Flash (KT) with Qwen3.8 as the reviewer. Details:
-[rounds-study](rounds-study.md), sections A1 to B3.
+[rounds-study](rounds-study.md), sections A1 to B3 and No-progress stop.
 
 | Study | What was tried | Result | Verdict |
 |---|---|---|---|
@@ -238,6 +238,7 @@ Follow-ups to the rounds study, on DeepSeek V4.1 Flash (KT) with Qwen3.8 as the 
 | B1 | the reviewer told the writer's 5 least confident lines, one review of a round-1 draft | 6 vs 3 of 24 in both samples; mostly kept solved drafts solved (7 vs 3 of 8) | small gain in one review step |
 | B2 | the reviewer joins only after a failed round | 9.5 / 8.0 of 12 vs 9.5 solo; 27.0 / 26.0 of 29 vs 27.0 solo | no gain over solo, at solo's cost |
 | B3 | B1's marks in the full review setup, 4 rounds (one sample) | 20 vs 19 of 24 by round 4; 14 vs 9 by round 2 (+2.5 [+0.0, +5.0]) | no gain by round 4; maybe faster, not shown |
+| NP | stop a task-run at the first round that repeats the last failing output (replay of all stored 4-round runs, no new calls) | exact match: 23 of 525 rounds saved, 11 later solves lost; looser matches lose 17-22 | not adopted |
 
 ## Open questions and untested
 
@@ -250,8 +251,8 @@ Follow-ups to the rounds study, on DeepSeek V4.1 Flash (KT) with Qwen3.8 as the 
 - The remaining config-study experiments (IQ3_S reviewer, Qwen-only best setup, long context, sampling, given vs
   hidden tests, OpenCode loop): planned, waiting for the owner's go.
 - **Rounds-study follow-ups** ([rounds-study](rounds-study.md)): more seeds (3-4) for solo and review at 4 rounds on
-  the 12 hard tasks, where 1-2 tasks is noise at 2 seeds; a no-progress stop rule (stop when a round leaves the same
-  failure); a replication with Claude as the writer, since the four-attempt cap in ~/.claude rests on DeepSeek only.
+  the 12 hard tasks, where 1-2 tasks is noise at 2 seeds; a replication with Claude as the writer, since the four-attempt cap in ~/.claude rests on DeepSeek only. A no-progress stop (stop at the first repeated
+  failure) was replayed: it saves 4% of rounds and loses 11 solves, so it is not adopted.
 - **Escalation** (Qwen3.8 first, DeepSeek only when it fails): simulated at 27.7 of 29 and 6.6 vs 9.5 min per solved
   task, but the simulation used the hidden tests as the trigger, so it's an upper bound.
 - **Host hangs** (Nov 13–22) and the Nov 20 power cost split (C2 vs undervolting): unresolved.

@@ -27,7 +27,8 @@ Drawn from this stand's results; sources in brackets (docs/).
 ## Tried, no gain
 
 Model verdict as a gate; reviewer only after a failed round (B2); keep-best guard; token confidence as pass/fail;
-least confident lines for the writer (A3) or reviewer (B3); smoke run with a predicted output (ff-study).
+least confident lines for the writer (A3) or reviewer (B3); smoke run with a predicted output (ff-study);
+stop at the first repeated failure (11 solves lost: rounds-study).
 
 ## Owner's rules
 
