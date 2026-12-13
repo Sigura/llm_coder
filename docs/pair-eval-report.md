@@ -10,9 +10,8 @@ instruction for attempt 2. "Review" setups: the writer works alone, the reviewer
 
 Files: [pair-eval-winners.md](pair-eval-winners.md) (winners + headline, short), [pair-eval-report.md](pair-eval-report.md) (setup, generated tables, literature, gaps), [pair-eval-findings.md](pair-eval-findings.md) (per-run findings).
 
-> **Two rounds only.** The rankings here are for two rounds (pass@2). With four rounds of test feedback DeepSeek
-> alone ends level with DS + Qwen3.8 review: 27.0 against 28.3 of 29 (review gain +1.3 [−0.7, +3.3], noise) and
-> 9.5 of 12 for both on the harder tasks. See [rounds-study.md](rounds-study.md) (A1 and the main study).
+> **Two rounds only.** With four rounds DeepSeek alone is level with the review: 27.0 vs 28.3 of 29 (+1.3
+> [−0.7, +3.3], noise), 9.5 of 12 both. See [rounds-study.md](rounds-study.md).
 
 ## What was tested
 

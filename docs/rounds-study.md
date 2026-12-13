@@ -2,23 +2,10 @@
 
 ## Best scenario so far
 
-From all studies up to Dec 13. The pieces below were measured separately, in different runs and on different days.
-C5 will run them together as one setup.
-
-- **One strong writer**: DeepSeek V4.1 Flash. The writer decides the score; every pair with DeepSeek writing scores
-  23-26 of 29 ([tests-overview.md](tests-overview.md), must-have 14).
-- **Compile gate** after each write (`bash -n`, `py_compile`, `kotlinc`): +2.7 of 29 for Qwen3.8 at +4% time; on
-  DeepSeek it fired on 0 of 79 attempts after the review, so it is free there ([ff-study.md](ff-study.md)). The
-  rounds runs in this doc ran without it.
-- **Test output as feedback, up to four rounds.** DeepSeek alone: 22.3 → 27.0 of 29 (A1) and 5.0 → 9.5 of 12 (this
-  study) from two to four rounds. The fixes carry over to tests the model never saw (A2).
-- **A reviewer only when rounds are few.** Qwen3.8 reviewing before the tests adds +5.0 [+2.3, +7.7] of 29 with two
-  rounds, but only +1.3 [−0.7, +3.3] (noise) with four, at about the same minutes per solved task (10.4 vs 10.8; A1).
-  On the harder tasks both end at 9.5 of 12.
-- **Leave out**: the smoke run with a predicted output, a model's verdict as a gate, the keep-best guard (below), a
-  reviewer that joins only after a failed round (B2), naming the least confident lines to the writer (A3) or to the
-  reviewer (B3: no gain by round 4), and the writer rules for DeepSeek (23 vs 28 of 29 with the gate alone, one
-  seed; [ff-study.md](ff-study.md)).
+One strong writer (DeepSeek), compile gate, test output as feedback, up to four rounds; a Qwen3.8 reviewer only
+when rounds are few (+5.0 of 29 at two rounds, +1.3 noise at four; A1). Leave out smoke runs, verdict gates,
+keep-best, review on failure (B2), confidence marks (A3, B3) and writer rules for DeepSeek. Measured separately;
+C5 runs them as one setup.
 
 Question: on the 12 harder ("joined") tasks, do more rounds with test feedback solve more tasks?
 

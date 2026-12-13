@@ -193,16 +193,8 @@ llm/engines/alt/kt-wrapper/.venv/bin/python stack/scripts/kt_placement_from_dump
   [DeepSeek token-generation study](docs/deepseek-tg-study-2026-11-13.md),
   [two-model setup](docs/two-model-2026-11-13.md),
   [speed comparison of models and engines](docs/speed-comparison-2026-11-21.md).
-- [docs/rounds-study.md](docs/rounds-study.md): more rounds with test feedback, and the reviewer follow-ups. Top
-  section: the best scenario so far. One line each:
-  - Rounds study: on 12 harder tasks 4 rounds instead of 2 take DeepSeek alone 5.0 → 9.5 and the review setup
-    6.0 → 9.5 per seed.
-  - A1: on the 29 small tasks DeepSeek alone goes 22.3 → 27.0, the review setup 27.3 → 28.3 (gain +1.3, noise).
-  - A2: with only half of the tests shown, rounds 3-4 still help (9.0 / 9.5 of 12); held-out tests improve too.
-  - A3: telling the writer its 5 least confident lines: 8 vs 11 of 26 solved, no gain.
-  - B1: telling the reviewer those lines in one review step: 6 vs 3 of 24, a small gain.
-  - B2: a reviewer only after a failed round: level with DeepSeek alone, no gain.
-  - B3: B1's marks in the full 4-round review setup: 20 vs 19 of 24 by round 4, no gain.
+- [docs/rounds-study.md](docs/rounds-study.md): more rounds and the reviewer follow-ups A1-B3; best scenario on top.
+  4 rounds bring DeepSeek alone level with the review (A1); the fixes are real (A2); A3, B2, B3: no gain.
 - [docs/joined-failures.md](docs/joined-failures.md) (why the harder tasks fail) and
   [docs/tasks-new.md](docs/tasks-new.md) (new JavaScript, C, C++ and GLSL tasks).
 - [CLAUDE.md](CLAUDE.md): rules for coding agents in this repo, drawn from these results.

@@ -6,19 +6,8 @@ the outcomes are checked against the expectations written before them ("Open que
 
 ### Later runs (checked Dec 13)
 
-Settings read from the `args` of each result file:
-- **Compile gate on**: only the FF runs of this study (Nov 27 - Dec 1), including the four "DS + Qwen3.8 review +
-  compile gate" joined runs that [joined-failures.md](joined-failures.md) classifies.
-- **Compile gate off**: every burnish run since Dec 5: the config study (solo, placebo, replay, Qwen4), the rounds
-  study and its stored rounds 1-2 (no-FF runs of Nov 26-30), A1-A3, B1-B3 and the tasks-new pilot
-  ([rounds-study.md](rounds-study.md), [tasks-new.md](tasks-new.md)).
-- **Writer rules and smoke**: no later run used either.
-
-So the later DeepSeek results are without the gate. That matches the advice below in effect, because the gate fired
-on 0 of 79 DeepSeek attempts after the review, but C5 should run it on. The rules advice is split: the summary and
-the last recommendation say "Qwen writers only", while the "Writer prompt / CLAUDE.md" recommendation names no
-writer. The devbox's OpenCode setup (`stack/devbox/local.conf`) gives `stack/devbox/opencode/AGENTS.md`, which holds
-the two rules, to DeepSeek as the main writer.
+The gate was on only in this study's runs. All later burnish runs (Dec 5 on: config study, rounds study, A1-B3,
+pilot) had it off; none used writer rules or smoke. The devbox gives the rules (AGENTS.md) to DeepSeek.
 
 ## Summary
 
