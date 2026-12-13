@@ -9,6 +9,13 @@ task text, the stored runs were rescored again, and `stack/scripts/verify_failur
 `python3 stack/scripts/verify_failures.py --tables`. Every changed row is listed in
 [Changed rows](#changed-rows); the CSV before this pass is `git show 148c64c:results/joined-failures/failures.csv`.
 
+Later rounds ([rounds-study.md](rounds-study.md), recounted Dec 13 from `results/rounds-study/` against this CSV):
+only the 29 rows of DeepSeek alone (16) and DS + Qwen3.8 review (13) were continued to 4 rounds. 19 of them pass by
+round 4: 3 already pass in rounds 1-2 after the rescore (the 3 class-8 rows), 16 are new solves in rounds 3-4. By
+class: edge case 8 of 13, wrong logic 6 of 9, format or harness 2 of 2; still failing: missed requirement 1 of 1,
+crash 1 of 1, edge case 5, wrong logic 3. Per setup: DeepSeek alone 9 new of 16, review 7 new of 13. The other 31
+rows (compile gate, DeepSeek review, DS>DS pair) were not continued.
+
 ## How the rows were made
 
 - For each row I read the task text, the final code (the last fenced block, as the harness extracts it) and the

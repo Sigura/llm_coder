@@ -10,6 +10,10 @@ instruction for attempt 2. "Review" setups: the writer works alone, the reviewer
 
 Files: [pair-eval-winners.md](pair-eval-winners.md) (winners + headline, short), [pair-eval-report.md](pair-eval-report.md) (setup, generated tables, literature, gaps), [pair-eval-findings.md](pair-eval-findings.md) (per-run findings).
 
+> **Two rounds only.** The rankings here are for two rounds (pass@2). With four rounds of test feedback DeepSeek
+> alone ends level with DS + Qwen3.8 review: 27.0 against 28.3 of 29 (review gain +1.3 [−0.7, +3.3], noise) and
+> 9.5 of 12 for both on the harder tasks. See [rounds-study.md](rounds-study.md) (A1 and the main study).
+
 ## What was tested
 
 | setup | writer (driver) | planner / reviewer (navigator) | seeds |
@@ -324,6 +328,8 @@ Paired per task against DeepSeek alone (tasks gained / lost): DS>DS pair +4 / �
 (py_splitter, sh_log_report), DS + DeepSeek review +4 / −4 (kt_booking, py_build, py_splitter, sh_log_report). Pair vs
 Qwen3.8 review: the pair alone solves py_splitter, sh_files and sh_log_report, the review alone sh_net. 10 of 12 tasks
 are solved by some setup; py_release and sh_ops by none (near misses: 25-27/28, 70/71).
+Later, with 4 rounds, py_release was solved in 3 of 4 task-runs and sh_ops in 1 of 4
+([rounds-study.md](rounds-study.md), Task by task).
 
 Readout (one seed, 12 tasks: a 1-2 task gap is within noise; the 29-task matrix moved 2-4 tasks between seeds):
 - Every second look beats DeepSeek alone on quality (+0.05-0.07) and pass@1 (3-4 vs 2); in solved tasks the pair and

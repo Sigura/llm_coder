@@ -2,6 +2,13 @@
 
 Files: [pair-eval-winners.md](pair-eval-winners.md) (winners + headline, short), [pair-eval-report.md](pair-eval-report.md) (setup, generated tables, literature, gaps), [pair-eval-findings.md](pair-eval-findings.md) (per-run findings).
 
+> **Two rounds only.** The rankings here are for two rounds (pass@2). With four rounds of test feedback DeepSeek
+> alone ends level with DS + Qwen3.8 review: 27.0 against 28.3 of 29 (review gain +1.3 [−0.7, +3.3], noise) and
+> 9.5 of 12 for both on the harder tasks. See [rounds-study.md](rounds-study.md) (A1 and the main study).
+>
+> The per-run numbers below are as recorded on their day. Those from before Nov 26 predate the hidden-test rescore;
+> the current values are in [pair-eval-winners.md](pair-eval-winners.md).
+
 - Pairing lifts Qwen3.8 by ~3–4 tasks at pass@2 (21 vs 18 on seed 1; 16.7 mean alone), the same as a reviewer alone
   (21–22). The plan step adds nothing measurable on top of the review in this one seed.
 - The pair does not reach DeepSeek alone (24.7 mean, 23 at worst) and takes the same time (~7,600 s). On this eval,

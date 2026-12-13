@@ -1,6 +1,6 @@
 # What we tested and what came out of it
 
-A plain-language overview of every speed and quality test in this repo, Nov 13 to Dec 8, 2026. Each row
+A plain-language overview of every speed and quality test in this repo, Nov 13 to Dec 13, 2026. Each row
 names what was tried, what it was compared with, and the result. The linked study docs have the details and
 raw numbers. The bottom line comes first, then the tests by area.
 
@@ -164,7 +164,7 @@ quality 0.920). Details: [pair-eval-winners](pair-eval-winners.md), [report](pai
 | pair: nav Qwen3.8, driver DeepSeek | 26.0 | 0.968 | +3.7 [+0.3, +7.0] * | equal |
 | pair: nav DeepSeek, driver DeepSeek | 25.7 | 0.971 | +3.3 [+0.3, +6.7] * | equal; alternative for large multi-part tasks |
 | placebo review (no real review) | 25.7 | 0.953 | +3.3 [+0.3, +6.7] * | the second pass alone gives most of the gain, at lower quality |
-| DeepSeek alone, 2-bit llama.cpp | 23.0 | 0.938 | +0.7 [−3.0, +4.3] | the 2-bit file costs nothing measurable |
+| DeepSeek alone, 2-bit llama.cpp | 23.0 (seeds 2-3; 24.7 with the pieced-together seed 1) | 0.938 | +0.7 [−3.0, +4.3] | the 2-bit file costs nothing measurable |
 | pair: nav Qwen3.6, driver DeepSeek | 23.0 | 0.930 | +0.7 [−2.3, +3.7] | no gain |
 | DeepSeek alone, KT (baseline) | 22.3 | 0.920 | — | — |
 | Qwen3.8 + DeepSeek review | 20.3 | 0.902 | −2.3 [−7.0, +1.8] | lifts Qwen3.8 (15.7 alone), but needs KT |
@@ -224,6 +224,20 @@ here one to one. Details: `llm/engines/alt/kt-wrapper/docs/optimizations.md`.
 | Expert placement from 1017's own routing | slower (36.06 → 35.56) |
 | Several CPU decode micro-optimisations | slower or no change |
 
+### 8. More rounds and the reviewer (Dec 9 – 13)
+
+Follow-ups to the rounds study, on DeepSeek V4.1 Flash (KT) with Qwen3.8 as the reviewer. Details:
+[rounds-study](rounds-study.md), sections A1 to B3.
+
+| Study | What was tried | Result | Verdict |
+|---|---|---|---|
+| A1 | 29 small tasks, 4 rounds instead of 2 | DeepSeek alone 22.3 → 27.0, review 27.3 → 28.3 of 29; review gain +5.0 [+2.3, +7.7] at 2 rounds, +1.3 [−0.7, +3.3] at 4 | with 4 rounds solo is level with the review |
+| A2 | rounds 3-4 see only half of the tests | 9.0 / 9.5 of 12 vs 9.5 / 9.5 with all tests; held-out quality rises too | the fixes are real, not test fitting |
+| A3 | round 3 told the 5 least confident lines | 8 of 26 solved with the pointer, 11 without | no gain |
+| B1 | the reviewer told the writer's 5 least confident lines, one review of a round-1 draft | 6 vs 3 of 24 in both samples; mostly kept solved drafts solved (7 vs 3 of 8) | small gain in one review step |
+| B2 | the reviewer joins only after a failed round | 9.5 / 8.0 of 12 vs 9.5 solo; 27.0 / 26.0 of 29 vs 27.0 solo | no gain over solo, at solo's cost |
+| B3 | B1's marks in the full review setup, 4 rounds (one sample) | 20 vs 19 of 24 by round 4; 14 vs 9 by round 2 (+2.5 [+0.0, +5.0]) | no gain by round 4; maybe faster, not shown |
+
 ## Open questions and untested
 
 - **KT prefill threshold above 2048?** (PR #23): with 2048, prompts under 2,048 tokens are 2–4x faster (8–18 s instead of 30 s). The CPU fit predicts break-even with the 30 s copy at ~3,500 tokens, so 2,048–3,500-token prompts (about 1/3 of salve's) might gain too, but the CPU path above 2,048 tokens is not measured. Gain ~3 min an hour vs ~37 min down per restart: try only at a restart needed for something else.
@@ -236,9 +250,5 @@ here one to one. Details: `llm/engines/alt/kt-wrapper/docs/optimizations.md`.
   task, but the simulation used the hidden tests as the trigger, so it's an upper bound.
 - **Host hangs** (Nov 13–22) and the Nov 20 power cost split (C2 vs undervolting): unresolved.
 - **The 2.5x slower llama.cpp 2-card prefill on Dec 7** vs Nov 19 with the same settings: unexplained.
-- **The writer's least confident lines for the reviewer** ([rounds-study.md](rounds-study.md) B1): on 24 round-1
-  drafts, review + revision solved 6 of 24 with the marks and 3 of 24 without, in both samples; 6 drafts better with
-  marks, none worse (p = 0.03). Mostly marks keep solved drafts solved (7 vs 3 of 8). Small; in the full 4-round
-  review setup (B3) the gain is gone by round 4.
 - **Statistical power**: about 100 tasks would be needed to resolve 3-point differences; more tasks help more than
   more seeds.

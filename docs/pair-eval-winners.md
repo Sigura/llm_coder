@@ -2,6 +2,10 @@
 
 Files: [pair-eval-winners.md](pair-eval-winners.md) (winners + headline, short), [pair-eval-report.md](pair-eval-report.md) (setup, generated tables, literature, gaps), [pair-eval-findings.md](pair-eval-findings.md) (per-run findings), [pair-eval-literature.md](pair-eval-literature.md) (literature against our findings), [ff-study.md](ff-study.md) (fast feedback: compile gate, smoke runs, writer rules).
 
+> **Two rounds only.** The rankings here are for two rounds (pass@2). With four rounds of test feedback DeepSeek
+> alone ends level with DS + Qwen3.8 review: 27.0 against 28.3 of 29 (review gain +1.3 [−0.7, +3.3], noise) and
+> 9.5 of 12 for both on the harder tasks. See [rounds-study.md](rounds-study.md) (A1 and the main study).
+
 ## Winners (hand-written, refreshed on each finished seed; state 2026-12-06 08:30)
 
 Sort key: quality, ties by pass@1. The old score (0.3 pass@1 + 0.7 pass@2) / 29 is kept in the last column; it was
@@ -57,7 +61,9 @@ larger than the gaps it ranked, and it ignored cost.
 | 21 | nav DS + driver Qwen3.6 MTP | pair | Qwen3.6 MTP | 0.757 | 14 | 1 | 7 | 7.1 | +3.3 / −11.7; net -8.3 [-14.3, -2.0] * | — | -6.7 [-10.5, -3.5] * | 205–215 | 8.3 min | 2× 4090 + RAM | 0.41 |
 | 22 | Qwen3.6 MTP alone | solo | Qwen3.6 MTP | 0.690 | 9.3 (11, 8, 9) | 3 | 6.7 | 1.5 | +0.7 / −14.3; net -13.7 [-17.3, -9.5] * (old ref: llama.cpp solo; not in the KT recompute) | 3 | -8.6 [-11.0, -6.3] * | 205–215 | 38 s | 1× 4090 | 0.29 |
 
-Practice effect per writer (pass@2; n > 1 marked):
+Practice effect per writer (pass@2; n > 1 marked). Numbers from before the Nov 26 rescore, and DeepSeek alone on
+llama.cpp Q2; the rescored values are in the table above (review by Qwen3.8 27.0, review by DeepSeek 26.3, DS+DS
+pair 25.7, DeepSeek alone on KT 22.3). The readout below is also from before the rescore up to "Rescored (Nov 26)":
 
 | writer \ practice | solo | + reviewer | nav DeepSeek | nav Qwen3.8 | nav Qwen3.6 MTP | tests first |
 |---|---|---|---|---|---|---|
@@ -152,7 +158,8 @@ Joined numbers are rescored twice (Dec 9) after five test fixes: [joined-failure
   significant), level with the pair on joined tasks, and its reviewer runs on Qwen3.8's GPU instead of a second KT call.
 - Settled by the 2-seed pool (Nov 30): on joined tasks pair vs review does not separate (7.5 vs 6.0-7.0 of 12, inside
   the 4-of-12 seed swing); only DeepSeek alone is clearly last (5 and 5). So the joined tasks do not change the default.
-  Still open: without fast feedback sh_ops is solved by no setup (one FF run solved it once). The fast-feedback study is the
+  Still open: without fast feedback sh_ops is solved by no setup (one FF run solved it once). With 4 rounds DeepSeek
+  alone solved it once in 4 task-runs ([rounds-study.md](rounds-study.md)). The fast-feedback study is the
   next lever, mainly for Qwen writers, Kotlin and bash.
 - Fast feedback (final, Dec 1, [ff-study.md](ff-study.md)): the compile gate is the one FF practice with a
   confirmed gain (Qwen3.8 alone +2.7 of 29 at +4% time, never loses a task); on DS+rQ8 it fired on 0 of 79 attempts

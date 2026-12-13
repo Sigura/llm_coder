@@ -9,7 +9,7 @@ Our findings these are checked against (details in the files above):
   level on quality (0.970-0.990) and differ in cost (9.4-21 min per solved task). Weaker writers (Qwen3.8) gain more.
 - Without thinking the DeepSeek checker flags nearly every draft (balanced accuracy 0.50); with thinking false alarms
   drop (0.60) at ~10x the time, and many verdicts run out of tokens at 16k.
-- The Qwen3.8 test writer: 6 of 29 test files valid on the reference without thinking, 15-17 with; most no-thinking
+- The Qwen3.8 test writer: 6 of 29 test files valid on the reference without thinking, 15-18 with; most no-thinking
   failures were harness/format mistakes the prompt invited, so the prompt was fixed (Nov 26).
 - Tests first gives the best pass@1 but not a better pass@2, at 2x the cost; the driver solves most tasks even with
   wrong navigator tests.
@@ -52,7 +52,7 @@ bears on.
 
 | work | verified result | ours |
 |---|---|---|
-| [UTGen 2025](https://arxiv.org/abs/2502.01619), [CodeRM 2025](https://arxiv.org/abs/2501.01054) | generated tests are noisy (wrong expected outputs); more tests and validating edits across tests helps | agrees: 6-17 of 29 test files valid; the driver must tolerate wrong tests, as ours does |
+| [UTGen 2025](https://arxiv.org/abs/2502.01619), [CodeRM 2025](https://arxiv.org/abs/2501.01054) | generated tests are noisy (wrong expected outputs); more tests and validating edits across tests helps | agrees: 6-18 of 29 test files valid; the driver must tolerate wrong tests, as ours does |
 | [Class-level test suites 2026](https://arxiv.org/abs/2609.24341) | whether generated tests run at all varies strongly by setup; gate on that first | agrees: most no-thinking failures were harness/format errors, not logic |
 | [WebApp1K, tests as prompt 2025](https://arxiv.org/abs/2505.09027) | instruction following matters more than coding skill; instructions get lost in long prompts | agrees with the prompt fix (harness instructions) |
 | [TDD for code generation 2024](https://arxiv.org/abs/2402.13521), [SWT-bench 2024](https://arxiv.org/abs/2406.12952) | correct tests in the prompt raise success; generated tests as a filter double the precision of fixes | partly: our navigator tests are mostly wrong, so tests first buys pass@1 only, at 2x the cost |
