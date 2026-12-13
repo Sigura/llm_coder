@@ -196,6 +196,8 @@ llm/engines/alt/kt-wrapper/.venv/bin/python stack/scripts/kt_placement_from_dump
   4 rounds bring DeepSeek alone level with the review (A1); the fixes are real (A2); A3, B2, B3: no gain.
 - [docs/joined-failures.md](docs/joined-failures.md) (why the harder tasks fail) and
   [docs/tasks-new.md](docs/tasks-new.md) (new JavaScript, C, C++ and GLSL tasks).
+- [docs/agent-test-stand.html](docs/agent-test-stand.html): the case for an agent test stand at work (AI Breakfast
+  draft, 9 Dec): best scenario, findings and how a stand works. Open in a browser.
 - [CLAUDE.md](CLAUDE.md): rules for coding agents in this repo, drawn from these results.
 - `stack/config/opencode-plan.md`, `stack/config/opencode-reviewer.md`, `stack/config/opencode-review.md`: the plan
   and reviewer prompts OpenCode gets, and the instruction to run `llm-review.sh` where the gate plugin isn't there;

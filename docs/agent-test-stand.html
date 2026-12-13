@@ -1,0 +1,781 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Agent Test Stand</title>
+<meta name="claude:search" content="A results page for a test stand that compares AI coding agent setups on the same tasks with hidden tests. It shows results from a small stand with local models: solo, pair programming, tests first, and code then review. A reading page with a bar chart, and tables. Also called an agent benchmark or evaluation harness.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: one reading column; the chart and tables may run wider inside their own scroll boxes. */
+:root {
+  --bg: #f7f5f6;
+  --surface: #fefcfd;
+  --ink: #1c171a;
+  --ink-2: #5f565b;
+  --ink-3: #8a8085;
+  --line: #e2dcdf;
+  --accent: #8a2f5b;
+  --accent-wash: #f3e6ed;
+  --s-ds: #2a78d6;
+  --s-q8: #eb6834;
+  --s-q6: #1baf7a;
+  --grid: #e9e4e6;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141113; --surface: #1d191b; --ink: #f1ecee; --ink-2: #c0b6bb; --ink-3: #8f858a;
+    --line: #322b2f; --accent: #e596bb; --accent-wash: #2e1f27;
+    --s-ds: #3987e5; --s-q8: #d95926; --s-q6: #199e70; --grid: #2a2427;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141113; --surface: #1d191b; --ink: #f1ecee; --ink-2: #c0b6bb; --ink-3: #8f858a;
+  --line: #322b2f; --accent: #e596bb; --accent-wash: #2e1f27;
+  --s-ds: #3987e5; --s-q8: #d95926; --s-q6: #199e70; --grid: #2a2427;
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 2.5rem 4rem;
+}
+.page { max-width: 62rem; margin: 0 auto; display: flex; flex-direction: column; gap: 3.5rem; }
+.col { max-width: 42rem; }
+section { display: flex; flex-direction: column; gap: 1.1rem; min-width: 0; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: 1.55rem; font-weight: 600; letter-spacing: -0.01em; }
+h3 { font-size: 1.05rem; font-weight: 600; }
+p { margin: 0; }
+a { color: var(--accent); text-underline-offset: 2px; }
+a:focus-visible, .row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.eyebrow { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lead { font-size: 1.15rem; color: var(--ink-2); }
+.muted { color: var(--ink-2); }
+.small { font-size: 0.875rem; }
+code { font-family: var(--font-mono); font-size: 0.875em; background: var(--accent-wash); padding: 0.05em 0.3em; border-radius: 3px; }
+
+/* header */
+header { display: flex; flex-direction: column; gap: 1rem; }
+.meta { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; font-size: 0.875rem; color: var(--ink-2); }
+.meta b { font-weight: 500; color: var(--ink); }
+
+/* steps */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; counter-reset: step; }
+.steps li { counter-increment: step; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 1rem; display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
+.steps li::before { content: counter(step); font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent); }
+.steps p { font-size: 0.9rem; color: var(--ink-2); }
+@media (max-width: 760px) { .steps { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 440px) { .steps { grid-template-columns: 1fr; } }
+
+/* glossary */
+.terms { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1.25rem; margin: 0; font-size: 0.925rem; }
+.terms dt { font-family: var(--font-mono); font-size: 0.85rem; color: var(--ink); padding-top: 0.1em; }
+.terms dd { margin: 0; color: var(--ink-2); }
+@media (max-width: 520px) { .terms { grid-template-columns: 1fr; gap: 0.15rem; } .terms dd { margin-bottom: 0.6rem; } }
+
+/* tables */
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.7rem 0.9rem; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td b { font-weight: 600; }
+.ref { font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-3); display: block; margin-top: 0.15rem; }
+.wide { min-width: 40rem; }
+.loop { margin: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+.loop svg { width: 100%; max-width: 30rem; height: auto; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+.loop .bx { fill: var(--bg); stroke: var(--ink-3); stroke-width: 1; }
+.loop .opt { fill: none; stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 4 3; }
+.loop .ln { fill: none; stroke: var(--ink-2); stroke-width: 1.2; }
+.loop .back { fill: none; stroke: var(--accent); stroke-width: 1.6; }
+.loop .hd { fill: var(--ink-2); }
+.loop .hdb { fill: var(--accent); }
+.loop .t { font-family: var(--font-display); font-size: 13px; font-weight: 600; fill: var(--ink); }
+.loop .s { font-family: var(--font-body); font-size: 11px; fill: var(--ink-2); }
+.loop .lb { font-family: var(--font-mono); font-size: 10.5px; fill: var(--ink-2); }
+.loop .lbb { font-family: var(--font-mono); font-size: 10.5px; fill: var(--accent); }
+.loop pre { margin: 0; padding: 0.8rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; overflow-x: auto; font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.5; color: var(--ink); }
+.loop figcaption { font-size: 0.875rem; color: var(--ink-2); max-width: 42rem; }
+
+/* chart */
+.chart { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 1.25rem; display: flex; flex-direction: column; gap: 0.35rem; position: relative; }
+.chart-head { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 0.75rem; }
+.row, .axis, .group { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr) 3rem 3.4rem 4.2rem; column-gap: 0.9rem; align-items: center; }
+.group { margin-top: 0.9rem; font-size: 0.8rem; color: var(--ink-2); }
+.group > span { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.5rem; font-weight: 600; color: var(--ink); }
+.sw { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+.ds .sw, .ds .bar, .ds .dot { background: var(--s-ds); }
+.q8 .sw, .q8 .bar, .q8 .dot { background: var(--s-q8); }
+.q6 .sw, .q6 .bar, .q6 .dot { background: var(--s-q6); }
+.row { padding-block: 0.3rem; border-radius: 4px; }
+.row:hover { background: var(--accent-wash); }
+.name { font-size: 0.875rem; min-width: 0; }
+.name b { font-weight: 600; }
+.name small { color: var(--ink-3); font-size: 0.75rem; white-space: nowrap; }
+.track { position: relative; height: 16px;
+  background-image: linear-gradient(var(--grid), var(--grid)), linear-gradient(var(--grid), var(--grid)), linear-gradient(var(--grid), var(--grid));
+  background-size: 1px 100%; background-repeat: no-repeat;
+  background-position: 0 0, calc(10 / 29 * 100%) 0, calc(20 / 29 * 100%) 0; }
+.bar { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--v) / 29 * 100%); border-radius: 0 4px 4px 0; }
+.dot { position: absolute; top: 50%; left: calc(var(--v) / 29 * 100%); width: 8px; height: 8px; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 2px var(--surface); }
+.val { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 0.9rem; text-align: right; }
+.q { font-variant-numeric: tabular-nums; font-size: 0.8rem; color: var(--ink-2); text-align: right; }
+.time { font-variant-numeric: tabular-nums; font-size: 0.8rem; color: var(--ink-2); text-align: right; white-space: nowrap; }
+.axis { font-family: var(--font-mono); font-size: 0.7rem; color: var(--ink-3); }
+.axis .ticks { position: relative; height: 1rem; grid-column: 2; }
+.axis .ticks span { position: absolute; left: calc(var(--v) / 29 * 100%); transform: translateX(-50%); }
+.axis .ticks span:first-child { transform: none; }
+.axis .ticks span:last-child { transform: translateX(-100%); }
+.axis .h { text-align: right; text-transform: uppercase; letter-spacing: 0.06em; }
+.tip { position: absolute; z-index: 5; max-width: 19rem; background: var(--ink); color: var(--bg); font-size: 0.8rem; line-height: 1.45; padding: 0.55rem 0.7rem; border-radius: 5px; pointer-events: none; }
+@media (max-width: 700px) {
+  .row, .axis, .group { grid-template-columns: minmax(0, 1fr) 2.4rem 2.9rem 3.9rem; column-gap: 0.5rem; }
+  .row .name { grid-column: 1 / -1; }
+  .axis .ticks { grid-column: 1; }
+  .axis .lbl { display: none; }
+  .row { row-gap: 0.2rem; padding-block: 0.4rem; }
+}
+
+/* findings */
+.findings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.75rem 2rem; }
+.finding { display: flex; flex-direction: column; gap: 0.4rem; border-top: 1px solid var(--line); padding-top: 0.9rem; min-width: 0; }
+.finding .fig { font-family: var(--font-mono); font-size: 1.35rem; font-weight: 500; color: var(--accent); font-variant-numeric: tabular-nums; }
+.finding p { font-size: 0.9rem; color: var(--ink-2); }
+@media (max-width: 860px) { .findings { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .findings { grid-template-columns: 1fr; } }
+
+/* best so far */
+.best { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+.best > div { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+.best .k { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+.best .v { font-family: var(--font-display); font-size: 2rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.01em; }
+.best .v small { font-size: 1rem; font-weight: 500; color: var(--ink-2); letter-spacing: 0; }
+.best .who { font-weight: 600; font-size: 0.95rem; }
+.best p { font-size: 0.85rem; color: var(--ink-2); }
+@media (max-width: 760px) { .best { grid-template-columns: 1fr; } }
+
+.note { background: var(--accent-wash); border-radius: 6px; padding: 0.9rem 1.1rem; font-size: 0.9rem; }
+
+/* proposal form */
+.form { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+.form > div { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0.3rem 1.25rem; padding: 0.95rem 1.1rem; border-bottom: 1px solid var(--line); }
+.form > div:last-child { border-bottom: 0; }
+.form dt { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); padding-top: 0.25rem; }
+.form dd { margin: 0; font-size: 0.95rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.form ul { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.3rem; }
+@media (max-width: 640px) { .form > div { grid-template-columns: 1fr; } }
+
+footer { border-top: 1px solid var(--line); padding-top: 1.25rem; font-size: 0.85rem; color: var(--ink-2); display: flex; flex-direction: column; gap: 0.5rem; }
+footer ul { margin: 0; padding-left: 1.1rem; }
+</style>
+
+<div class="page">
+
+<header class="col">
+  <span class="eyebrow">AI Engineering · Theme 1, Measurement &amp; baseline</span>
+  <h1>A test stand for agent pipelines</h1>
+  <p class="lead">Before we roll out a way of working with agents, we should be able to try it on the same tasks as the alternatives and count how many each one solves. This page starts with what a small stand already found, with the numbers behind it. Then it explains how a stand works and where one would help at Impress.</p>
+  <div class="meta">
+    <span><b>Proposed by</b> Artur Dudnik, ML2Impress / TxP</span>
+    <span><b>Status</b> draft for an AI Breakfast session</span>
+    <span><b>Date</b> 9 Dec 2026</span>
+  </div>
+</header>
+
+<section id="applies">
+  <div class="col" style="display:flex;flex-direction:column;gap:0.6rem">
+    <h2>Does this apply to Claude and other agents?</h2>
+    <p><b>Yes.</b> The findings are about how the work is checked, not about one model. A second look helped all three models here, from the weakest to the strongest. More rounds with test output helped the strongest one even more. Only tests and a compiler gave feedback that could be trusted, and published studies of large hosted models report the same. The exact numbers will differ: the runs used local open models, and a stronger model may gain less. There is no Claude run yet.</p>
+  </div>
+</section>
+
+<section id="scenario">
+  <div class="col" style="display:flex;flex-direction:column;gap:0.4rem">
+    <h2>The best scenario found so far</h2>
+    <p class="small muted">All pieces that helped, in the order they run. State of 13 December. Each piece was measured on its own; the whole scenario has not been run as one setup yet.</p>
+  </div>
+  <div class="scroll">
+    <table class="wide">
+      <thead><tr><th>Step</th><th>What happens</th><th>Why: the numbers</th></tr></thead>
+      <tbody>
+        <tr><td><b>1. The strongest model writes alone</b><span class="ref">Solo, DeepSeek</span></td><td>One model gets the task and writes the code</td><td>The writer sets the level. Solo, DeepSeek solves 22.3 of 29, Qwen3.8 15.7 and Qwen3.6 9.3</td></tr>
+        <tr><td><b>2. Compile gate</b><span class="ref">Fast check on every draft</span></td><td>A syntax and compile check runs before the tests. An error goes back to the writer</td><td>Qwen3.8 solo: 2.7 more solved of 29 for 4% more time. On DeepSeek it fired on 0 of 79 attempts, so it costs nothing there</td></tr>
+        <tr><td><b>3. Run the tests and hand back the failure</b><span class="ref">The one feedback that can be trusted</span></td><td>The writer sees the output of the failing tests. Half of the tests is enough for this</td><td>With half of the tests shown, solo solved 9.0 of 12 against 9.5 with all of them</td></tr>
+        <tr><td><b>4. Repeat up to four rounds</b><span class="ref">Stop as soon as all tests pass</span></td><td>Steps 2 and 3 repeat on each new draft</td><td>Solo goes from 22.3 to 27.0 of 29 on the small tasks and from 5.0 to 9.5 of 12 on the harder ones</td></tr>
+        <tr><td><b>5. A reviewer, only when rounds are few</b><span class="ref">Code, then review. Qwen3.8 reviews</span></td><td>A second model reads each draft before the tests. Its comments are advice for a revision, never a pass or fail</td><td>With two rounds: +5.0 of 29 [2.3, 7.7]. With four rounds: +1.3 [&minus;0.7, 3.3], which is noise. On the harder tasks it costs 59 minutes per solved task against 34</td></tr>
+        <tr><td><b>6. Tell the reviewer where the writer was least sure</b><span class="ref">Optional, only with step 5</span></td><td>The 5 lines the writer was least confident about are named to the reviewer</td><td>By round 2: 14 of 24 solved against 9, one sample. After four rounds no difference (20 against 19)</td></tr>
+        <tr><td><b>7. Tests written first by the model</b><span class="ref">Pair, tests first. Only for a weaker writer, or when the first attempt matters</span></td><td>A navigator writes unit tests before the driver writes the code</td><td>First-attempt solves rise by 1.6 to 5.3 of 29. It costs about twice the time</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="col" style="display:flex;flex-direction:column;gap:0.8rem;margin-top:0.6rem">
+    <p><b>The short version.</b> Steps 1 to 4 are the scenario: one strong writer, a compile gate, tests, up to four rounds. Steps 5 to 7 are for special cases. The same steps are drawn as a loop in <a href="#loop">The loop, step by step</a>.</p>
+    <p><b>Leave these out.</b> Each one was tried and did not help.</p>
+    <ul style="margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:.4rem">
+      <li>A model&rsquo;s verdict as pass or fail. The reviewer flagged 33 of 39 failing drafts and also 32 of 39 passing ones.</li>
+      <li>A reviewer that joins only after a failed round. The result was the same as solo.</li>
+      <li>Going back to the best earlier version when a rewrite passes fewer tests. It acted 5 times and none of those runs was solved later.</li>
+      <li>Pointing the writer at its own least confident lines. 8 of 26 solved with it, 11 without.</li>
+      <li>A smoke run, where the writer predicts the output of one example. 26.3 solved against 27.0 without it, at 1.45 times the time.</li>
+      <li>A &ldquo;check your work before replying&rdquo; rule with no tool behind it. 18 solved fell to 8 (one seed).</li>
+      <li>Extra writer rules in the prompt for DeepSeek. 23 solved against 28 (one seed).</li>
+    </ul>
+    <p class="small muted">Limits: the tasks are small exercises and the models are local open ones. The harder tasks have two seeds, so a difference of one or two tasks is noise. Step 6 rests on one sample. The details are in the sections below.</p>
+  </div>
+</section>
+
+<section>
+  <div class="col" style="display:flex;flex-direction:column;gap:0.4rem">
+    <h2>Most effective so far</h2>
+    <p class="small muted">On the <code>llm_coder</code> stand, 29 tasks, 3 seeds each, state of 8 December. All setups are in <a href="#chart">the chart below</a>. These numbers use two rounds per task. With four rounds solo comes close to the best setup, on the small and on the harder tasks: see <a href="#rounds">the rounds result</a>.</p>
+  </div>
+  <div class="scroll">
+    <table class="wide">
+      <thead><tr><th>Practice</th><th>Best combination</th><th class="num">Quality</th><th class="num">Solved of 29</th><th class="num">First attempt</th><th class="num">Min per solved task</th></tr></thead>
+      <tbody>
+        <tr><td><b>Code, then review</b><span class="ref">A second model reviews the finished code</span></td><td>DeepSeek writes, Qwen3.8 reviews</td><td class="num"><b>0.988</b></td><td class="num">27.0</td><td class="num">19.7</td><td class="num">9.5</td></tr>
+        <tr><td><b>Pair programming</b><span class="ref">Navigator plans and reviews, driver writes</span></td><td>DeepSeek navigates, DeepSeek drives</td><td class="num"><b>0.971</b></td><td class="num">25.7</td><td class="num">19.7</td><td class="num">10.1</td></tr>
+        <tr><td><b>Pair, tests first</b><span class="ref">The navigator also writes tests first</span></td><td>Qwen3.8 navigates, DeepSeek drives</td><td class="num"><b>0.966</b></td><td class="num">26.0</td><td class="num">21.3</td><td class="num">18.6</td></tr>
+        <tr><td><b>Solo</b><span class="ref">One model, no second look</span></td><td>DeepSeek</td><td class="num"><b>0.920</b></td><td class="num">22.3</td><td class="num">16.7</td><td class="num">no figure</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small muted col">Quality is the share of hidden tests passed, averaged over the tasks, so a near miss counts for something. Gaps under about 0.03 are seed noise. The seven DeepSeek setups with a second look are close on quality (0.965 to 0.988), with the Qwen3.8 reviewer slightly ahead, and all are ahead of solo. They differ in cost: review and the plain pairs take about 10 min per solved task, tests first about 20. Solo has no cost figure that compares. The December run was timed with a third attempt (12.1 min per solved task), and the older run on another engine took 6.6.</p>
+
+  <div class="col" style="display:flex;flex-direction:column;gap:0.4rem;margin-top:0.6rem">
+    <h3>Fast checks: what to start using</h3>
+    <p class="small muted">A fast check runs on each draft and hands a failure back to the writer. Details are in <a href="#checks">What to check before the tests</a>.</p>
+  </div>
+  <div class="scroll">
+    <table class="wide">
+      <thead><tr><th>Check</th><th>Start using it?</th><th>Why: the numbers</th></tr></thead>
+      <tbody>
+        <tr><td><b>Run the tests and hand back the failure</b><span class="ref">The second attempt sees the failing test output</span></td><td><b>Yes, always</b></td><td>The biggest gain of all. DeepSeek solo goes from 16.7 solved on the first attempt to 22.3 after the second. The best setup goes from 19.7 to 27.0</td></tr>
+        <tr><td><b>Compile gate</b><span class="ref">A syntax and compile check before the tests</span></td><td><b>Yes, for every writer</b></td><td>Qwen3.8 solo: 2.7 more solved of 29, a gain in every seed, never a lost task, 4% more time. On DeepSeek it fired on 0 of 79 attempts, so it costs nothing there. It catches 57% of failing Kotlin attempts, 21% of bash, 2% of Python</td></tr>
+        <tr><td><b>Unit tests written first by the model</b><span class="ref">Pair, tests first</span></td><td><b>Only for a weaker writer, or when the first attempt matters</b></td><td>First-attempt solves rise by 1.6 to 5.3 for every pair. After two attempts it helps only the Qwen3.8 pair (18.3 to 21.7). It costs about twice the time. The model&rsquo;s own tests are correct for only 6 to 12 of 29 tasks</td></tr>
+        <tr><td><b>Two writer rules in the prompt</b><span class="ref">awk quoting; Kotlin escapes and imports</span></td><td><b>Qwen writers only</b></td><td>Qwen3.8 first attempt: 13.3 against 11.0 of 29, but the seeds disagree. Worse on DeepSeek: 23 against 28 solved (one seed)</td></tr>
+        <tr><td><b>A model&rsquo;s verdict as pass or fail</b><span class="ref">The reviewer says OK or not OK</span></td><td><b>No</b></td><td>The DeepSeek reviewer flagged 33 of 39 failing drafts, and also 32 of 39 passing ones. Use a review as a reason to revise. Let tests decide</td></tr>
+        <tr><td><b>Smoke run</b><span class="ref">The writer predicts one example&rsquo;s output, with or without a judge</span></td><td><b>No</b></td><td>Best setup with it: 26.3 solved and quality 0.970, against 27.0 and 0.988 without it, at 1.45 times the time. The judge was right on 9 of 17 verdicts</td></tr>
+        <tr><td><b>&ldquo;Check your work before replying&rdquo;</b><span class="ref">A rule, with no tool to run the check</span></td><td><b>Never</b></td><td>Qwen3.8 answered with made-up tool calls in place of the file: 18 solved fell to 8 (one seed)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small muted col">In short: a check helps when a real tool gives the answer (tests, a compiler). It does not help when the model checks itself.</p>
+  <div class="col" style="display:flex;flex-direction:column;gap:0.8rem;margin-top:0.6rem">
+    <h3>Words used on this page</h3>
+    <dl class="terms col" id="terms">
+    <dt>setup</dt><dd>One way of doing the work: which models, in which roles, in which order.</dd>
+    <dt>seed</dt><dd>One full run over all tasks. Models are random, so the same setup scores differently each time.</dd>
+    <dt>pass@1, pass@2</dt><dd>Tasks solved on the first attempt, and tasks solved within two attempts (the second one sees the failing test output).</dd>
+    <dt>quality</dt><dd>The share of hidden tests a setup passes, averaged over the tasks, from 0 to 1. A near miss counts for something, so it separates setups better than a solved count.</dd>
+    <dt>solo</dt><dd>One model does the task alone.</dd>
+    <dt>pair programming</dt><dd>Two roles. The navigator plans first, the driver writes the code, the navigator reviews it, and the driver revises once.</dd>
+    <dt>tests first</dt><dd>Pair programming where the navigator also writes tests before the driver starts.</dd>
+    <dt>code, then review</dt><dd>One model writes alone. A second model only reviews the finished code; there is no plan.</dd>
+  </dl>
+  </div>
+</section>
+
+<section id="loop">
+  <div class="col" style="display:flex;flex-direction:column;gap:0.6rem">
+    <h2>The loop, step by step</h2>
+    <p>This is the best scenario as a loop. The writer never decides alone that the work is done. A fast check and the tests decide, and each failure goes back to the writer as raw output.</p>
+  </div>
+  <figure class="loop">
+    <svg viewBox="0 0 420 440" role="img" aria-label="The loop: the writer writes the code, a fast syntax and compile check runs, then the tests run. A failure in either check goes back to the writer, for up to four rounds. An optional reviewer gives advice before the checks.">
+      <defs>
+        <marker id="lp-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="hd" d="M0 0 L10 5 L0 10 z"/></marker>
+        <marker id="lp-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="hdb" d="M0 0 L10 5 L0 10 z"/></marker>
+      </defs>
+      <rect class="bx" x="20" y="12" width="230" height="32" rx="5"/>
+      <text class="t" x="135" y="33" text-anchor="middle">Task</text>
+      <line class="ln" x1="135" y1="44" x2="135" y2="64" marker-end="url(#lp-a)"/>
+      <rect class="bx" x="20" y="66" width="230" height="50" rx="5"/>
+      <text class="t" x="135" y="87" text-anchor="middle">1 · Write</text>
+      <text class="s" x="135" y="104" text-anchor="middle">the strongest model writes the code</text>
+      <line class="ln" x1="135" y1="116" x2="135" y2="134" marker-end="url(#lp-a)"/>
+      <rect class="opt" x="20" y="136" width="230" height="50" rx="5"/>
+      <text class="t" x="135" y="157" text-anchor="middle">Optional · Review</text>
+      <text class="s" x="135" y="174" text-anchor="middle">advice from a second model</text>
+      <line class="ln" x1="135" y1="186" x2="135" y2="204" marker-end="url(#lp-a)"/>
+      <rect class="bx" x="20" y="206" width="230" height="50" rx="5"/>
+      <text class="t" x="135" y="227" text-anchor="middle">2 · Fast check</text>
+      <text class="s" x="135" y="244" text-anchor="middle">syntax and compile, takes seconds</text>
+      <line class="ln" x1="135" y1="256" x2="135" y2="284" marker-end="url(#lp-a)"/>
+      <text class="lb" x="143" y="274">passes</text>
+      <rect class="bx" x="20" y="286" width="230" height="50" rx="5"/>
+      <text class="t" x="135" y="307" text-anchor="middle">3 · Tests</text>
+      <text class="s" x="135" y="324" text-anchor="middle">run the tests</text>
+      <line class="ln" x1="72" y1="336" x2="72" y2="384" marker-end="url(#lp-a)"/>
+      <text class="lb" x="80" y="364">all pass</text>
+      <line class="ln" x1="197" y1="336" x2="197" y2="384" marker-end="url(#lp-a)"/>
+      <text class="lb" x="205" y="358">still fails</text>
+      <text class="lb" x="205" y="372">after round 4</text>
+      <rect class="bx" x="20" y="386" width="105" height="36" rx="5"/>
+      <text class="t" x="72" y="409" text-anchor="middle">Done</text>
+      <rect class="bx" x="145" y="386" width="105" height="36" rx="5"/>
+      <text class="t" x="197" y="409" text-anchor="middle">Stop, report</text>
+      <polyline class="back" points="250,231 335,231"/>
+      <text class="lbb" x="256" y="224">error text</text>
+      <polyline class="back" points="250,311 335,311 335,91 252,91" marker-end="url(#lp-b)"/>
+      <text class="lbb" x="256" y="304">test output</text>
+      <text class="lbb" x="343" y="150">back to</text>
+      <text class="lbb" x="343" y="164">the writer,</text>
+      <text class="lbb" x="343" y="178">up to</text>
+      <text class="lbb" x="343" y="192">4 rounds</text>
+    </svg>
+    <figcaption>A failed check sends its output back to the writer. The loop ends when all tests pass, or after four rounds.</figcaption>
+  </figure>
+  <div class="col" style="display:flex;flex-direction:column;gap:0.8rem;margin-top:0.6rem">
+    <p><b>What the loop reaches: 0.997</b></p>
+    <p>The highest result on the stand is a quality of 0.997 on the 29 small tasks. Quality is the share of hidden tests passed, averaged over the tasks, so 1.000 means every test of every task passed. The table shows how each round moved it. Mean of three seeds.</p>
+  </div>
+  <div class="scroll">
+    <table class="wide">
+      <thead><tr><th>Setup</th><th></th><th class="num">After round 1</th><th class="num">Round 2</th><th class="num">Round 3</th><th class="num">Round 4</th></tr></thead>
+      <tbody>
+        <tr><td><b>Solo</b> · DeepSeek</td><td>Quality</td><td class="num">0.840</td><td class="num">0.920</td><td class="num">0.970</td><td class="num">0.982</td></tr>
+        <tr><td></td><td>Solved of 29</td><td class="num">16.7</td><td class="num">22.3</td><td class="num">25.7</td><td class="num">27.0</td></tr>
+        <tr><td><b>Code, then review</b> · DeepSeek writes, Qwen3.8 reviews</td><td>Quality</td><td class="num">0.860</td><td class="num">0.990</td><td class="num">0.996</td><td class="num"><b>0.997</b></td></tr>
+        <tr><td></td><td>Solved of 29</td><td class="num">19.7</td><td class="num">27.3</td><td class="num">28.0</td><td class="num">28.3</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="col" style="display:flex;flex-direction:column;gap:0.8rem;margin-top:0.6rem">
+    <p><b>How 0.997 was reached.</b> Four things together:</p>
+    <ul style="margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:.5rem">
+      <li>The strongest model, DeepSeek, writes the code.</li>
+      <li>A second model, Qwen3.8, reads every draft before the tests and gives advice. The writer revises.</li>
+      <li>The tests run, and the output of the failing tests goes back to the writer.</li>
+      <li>This repeats for up to four rounds.</li>
+    </ul>
+    <p>In numbers: 85 of 87 task runs were solved (29, 28 and 28 of 29 in the three seeds). The two runs that were left each failed one single test. One round with no feedback gives 0.840 to 0.860, so the loop is what closes the distance.</p>
+    <p><b>How to read it.</b> Most of the way comes from the test output and the rounds, with or without a reviewer: solo alone reaches 0.982. The reviewer gets there sooner. It has 0.990 after two rounds, and solo needs four rounds for 0.982. The last step from 0.982 to 0.997 is smaller than the difference between two seeds, so it does not show that the reviewer is better at four rounds.</p>
+    <p class="small muted">Limits: these are small exercises with complete hidden tests, three seeds, local models. On the 12 harder tasks the same loop reaches a quality of 0.983 to 0.985 and solves 9.5 of 12. The fast check was off in these runs. Real tickets will score lower; the pilot in the proposal is there to measure by how much.</p>
+    <p><b>How to set it up in a repository</b></p>
+    <ul style="margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:.5rem">
+      <li><b>One command runs all checks.</b> The agent and the people use the same one. The fast part comes first, for example <code>python3 -m py_compile</code>, <code>bash -n</code> or the compiler. The tests come after it.</li>
+      <li><b>Hand back the raw output of what failed.</b> Do not let a model sum it up or judge it. A reviewer model flagged 33 of 39 failing drafts and also 32 of 39 passing ones.</li>
+      <li><b>Allow up to four rounds.</b> Rounds 3 and 4 took solo from 22.3 to 27.0 of 29 small tasks, and from 5.0 to 9.5 of 12 harder ones.</li>
+      <li><b>Do not stop at the first repeated failure.</b> The same failing output twice did not mean the writer was stuck. Checked on the stored runs, such a stop would save 4% of the rounds and lose 11 solved tasks.</li>
+      <li><b>After every fix, run all checks again.</b> A rewrite can break a test that passed before.</li>
+      <li><b>Add the reviewer only when rounds are few.</b> With two rounds it gave +5.0 of 29. With four rounds the gain was noise. Its comments are advice, and the tests still decide.</li>
+      <li><b>The tests do not have to be complete.</b> With half of the tests shown to the writer, the loop solved almost as many tasks (9.0 of 12 against 9.5).</li>
+    </ul>
+    <p class="small muted">Limits: the fast check and the four rounds were measured in separate runs. The fast check was tested with two rounds and was off in all four-round runs, so the full loop has not run as one setup yet. The repeated-failure result is a replay of stored runs, with no new model runs. All numbers come from small tasks and local open models. The step table with all numbers is in <a href="#scenario">the best scenario</a>.</p>
+  </div>
+</section>
+
+<section id="claude-loop" class="loop">
+  <div class="col" style="display:flex;flex-direction:column;gap:0.6rem">
+    <h2>How the loop could look with Claude agents</h2>
+    <p>Claude Code already has the parts the loop needs. Hooks are small scripts that run at fixed moments, so a tool decides, not the model. A subagent is a second Claude with its own fresh context, which can play the reviewer. This is a proposal: no Claude run has been made on the stand yet.</p>
+  </div>
+  <figure class="loop">
+    <svg viewBox="0 0 460 470" role="img" aria-label="The loop in Claude Code: Claude edits the files, a hook runs a fast check after each edit, an optional review subagent gives advice, and a Stop hook runs the tests when Claude wants to finish. A failure in either hook goes back to Claude, up to four times. When all tests pass, Claude opens a pull request.">
+      <defs>
+        <marker id="cl-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="hd" d="M0 0 L10 5 L0 10 z"/></marker>
+        <marker id="cl-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="hdb" d="M0 0 L10 5 L0 10 z"/></marker>
+      </defs>
+      <rect class="bx" x="20" y="12" width="260" height="32" rx="5"/>
+      <text class="t" x="150" y="33" text-anchor="middle">Ticket or task</text>
+      <line class="ln" x1="150" y1="44" x2="150" y2="64" marker-end="url(#cl-a)"/>
+      <rect class="bx" x="20" y="66" width="260" height="50" rx="5"/>
+      <text class="t" x="150" y="87" text-anchor="middle">1 · Claude writes</text>
+      <text class="s" x="150" y="104" text-anchor="middle">main session edits the files</text>
+      <line class="ln" x1="150" y1="116" x2="150" y2="134" marker-end="url(#cl-a)"/>
+      <rect class="bx" x="20" y="136" width="260" height="50" rx="5"/>
+      <text class="t" x="150" y="157" text-anchor="middle">2 · Hook after each edit</text>
+      <text class="s" x="150" y="174" text-anchor="middle">fast check: py_compile, bash -n, compiler</text>
+      <line class="ln" x1="150" y1="186" x2="150" y2="214" marker-end="url(#cl-a)"/>
+      <text class="lb" x="158" y="204">passes</text>
+      <rect class="opt" x="20" y="216" width="260" height="50" rx="5"/>
+      <text class="t" x="150" y="237" text-anchor="middle">Optional · Review subagent</text>
+      <text class="s" x="150" y="254" text-anchor="middle">fresh context, reads the diff, advice only</text>
+      <line class="ln" x1="150" y1="266" x2="150" y2="284" marker-end="url(#cl-a)"/>
+      <rect class="bx" x="20" y="286" width="260" height="50" rx="5"/>
+      <text class="t" x="150" y="307" text-anchor="middle">3 · Stop hook</text>
+      <text class="s" x="150" y="324" text-anchor="middle">runs the tests when Claude wants to finish</text>
+      <line class="ln" x1="80" y1="336" x2="80" y2="404" marker-end="url(#cl-a)"/>
+      <text class="lb" x="88" y="374">all pass</text>
+      <line class="ln" x1="220" y1="336" x2="220" y2="404" marker-end="url(#cl-a)"/>
+      <text class="lb" x="228" y="366">still fails</text>
+      <text class="lb" x="228" y="380">after block 4</text>
+      <rect class="bx" x="20" y="406" width="120" height="44" rx="5"/>
+      <text class="t" x="80" y="426" text-anchor="middle">Pull request</text>
+      <text class="s" x="80" y="441" text-anchor="middle">a person reviews</text>
+      <rect class="bx" x="160" y="406" width="120" height="44" rx="5"/>
+      <text class="t" x="220" y="426" text-anchor="middle">Stop, report</text>
+      <text class="s" x="220" y="441" text-anchor="middle">a person looks</text>
+      <polyline class="back" points="280,161 370,161"/>
+      <text class="lbb" x="287" y="154">error text</text>
+      <polyline class="back" points="280,311 370,311 370,91 282,91" marker-end="url(#cl-b)"/>
+      <text class="lbb" x="287" y="290">test output,</text>
+      <text class="lbb" x="287" y="304">stop blocked</text>
+      <text class="lbb" x="378" y="214">back to</text>
+      <text class="lbb" x="378" y="228">Claude, up</text>
+      <text class="lbb" x="378" y="242">to 4 times</text>
+    </svg>
+    <figcaption>The same loop as above, built from Claude Code parts. The hooks are plain scripts, so the checks give the same answer every time.</figcaption>
+  </figure>
+  <div class="scroll">
+    <table class="wide">
+      <thead><tr><th>Step of the loop</th><th>Claude Code part</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><b>Write</b></td><td>The main Claude session</td><td>Reads the ticket and edits the files. It may run the tests itself as well, but the hooks below decide.</td></tr>
+        <tr><td><b>Fast check</b></td><td><code>PostToolUse</code> hook on <code>Edit|Write</code></td><td>Runs the syntax or compile check on the edited file. A failure goes back to Claude at once, before it writes more.</td></tr>
+        <tr><td><b>Review</b> (optional)</td><td>A subagent in <code>.claude/agents/</code></td><td>Reads the diff with a fresh context, can use another model, and returns advice. It never passes or fails the work.</td></tr>
+        <tr><td><b>Tests and rounds</b></td><td><code>Stop</code> hook</td><td>Runs one check command when Claude wants to finish. On failure it blocks the stop and hands back the test output. It counts its blocks and lets the stop through after the fourth.</td></tr>
+        <tr><td><b>Done</b></td><td>A pull request</td><td>Opened only when all checks pass. A person still reviews it.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="col" style="display:flex;flex-direction:column;gap:0.8rem;margin-top:0.6rem">
+    <p><b>The settings, in short.</b> Both hooks go into the repository&rsquo;s <code>.claude/settings.json</code>. A hook script that exits with code 2 sends its error text back to Claude.</p>
+  </div>
+  <pre>{
+  "hooks": {
+    "PostToolUse": [
+      { "matcher": "Edit|Write",
+        "hooks": [{ "type": "command", "command": "scripts/fast-check.sh" }] }
+    ],
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "scripts/check.sh" }] }
+    ]
+  }
+}</pre>
+  <div class="col" style="display:flex;flex-direction:column;gap:0.8rem;margin-top:0.6rem">
+    <p><b>What carries over from the stand, and what does not.</b> The way the work is checked should carry over: a tool decides, raw failure output goes back, up to four rounds, and the reviewer gives advice only. The numbers do not carry over. Claude is stronger than the local models, so it may need fewer rounds and gain less from a reviewer. A first-round result may already be close to the ceiling on tasks this small.</p>
+    <p class="small muted">Limits: no Claude run has been made on the stand. The settings are a sketch for one repository and need a check script that fits it. A Stop hook that blocks without end can keep a session busy, so the cap of four matters. The next step is the same tasks and seeds with Claude as the writer, solo and with a review subagent, two rounds and four.</p>
+  </div>
+</section>
+
+<section>
+  <div class="col" style="display:flex;flex-direction:column;gap:1.1rem">
+    <h2>The numbers behind it</h2>
+    <p>The <code>llm_coder</code> project has run a small stand since 13 November on one GPU server with three local models: DeepSeek V4.1 Flash (large, slow), Qwen3.8-27B (medium) and Qwen3.6-35B (small, very fast). It has 29 small coding tasks (16 Python, 9 bash, 4 Kotlin) with hidden tests, two attempts per task and three seeds for almost every setup, plus 12 harder tasks added later.</p>
+    <p>On 26 November the hidden tests were made stricter on 4 tasks and every stored run was scored again. The numbers below are therefore a little lower than in earlier versions of this page. State: 8 December. A follow-up study (2 to 6 December) ran solo again on the current serving engine and tested what the review step is made of. More runs are planned.</p>
+  </div>
+
+  <div class="best">
+    <div><span class="k">Best overall</span><span class="v">27.0 <small>of 29</small></span><span class="who">DeepSeek writes, Qwen3.8 reviews</span><span class="ref">Practice: code, then review</span><p>Seeds 29, 26, 26; quality 0.988. It solves 4.7 tasks more than DeepSeek solo on the same serving engine (95% interval 2.0 to 7.3). Four other DeepSeek setups with a second look also clearly beat solo, and their order is within seed noise. This one is among the cheapest of them: 9.5 min per solved task.</p></div>
+    <div><span class="k">Best solo</span><span class="v">22.3 <small>of 29</small></span><span class="who">DeepSeek</span><span class="ref">Practice: solo</span><p>Seeds 21, 23, 23; quality 0.920. This is a new run of 5 and 6 December, on the same serving engine as the other DeepSeek setups. The older solo run on another engine scored 23 and 23 in the two seeds that could be rescored, so the engine makes no measurable difference.</p></div>
+    <div><span class="k">Cheapest per solved task</span><span class="v">2.7 <small>min</small></span><span class="who">Qwen3.8</span><span class="ref">Practice: solo</span><p>15.7 of 29, quality 0.825. A compile gate adds about 2.7 solved tasks for 4% more time. Qwen3.6 solo is cheaper still (1.5 min) but solves only 9.3.</p></div>
+  </div>
+
+  <div class="chart" id="chart">
+    <div class="chart-head">
+      <h3>Tasks solved out of 29, by writer and practice</h3>
+      <p class="small muted">Solved within two attempts. Rows are grouped by the model that writes the code. Each row names the practice, then what the second model does. The bar is the mean; dots are single seeds. Quality is the share of hidden tests passed. Cost is minutes of run time per solved task.</p>
+      <p class="small muted"><b>Solo:</b> one model, no second model. <b>Pair:</b> a navigator plans before and reviews after; the driver writes. <b>Code, then review:</b> a second model only reviews the finished code.</p>
+    </div>
+    <div class="axis"><span class="lbl h" style="text-align:left">Practice · second model</span><div class="ticks"><span style="--v:0">0</span><span style="--v:10">10</span><span style="--v:20">20</span><span style="--v:29">29</span></div><span class="h">solved</span><span class="h">quality</span><span class="h">cost</span></div>
+
+    <div class="group ds"><span><i class="sw"></i>DeepSeek writes the code</span></div>
+    <div class="row ds" tabindex="0" data-tip="Solved per seed: 21, 23, 23. First attempt: 16.7 of 29. Run on 5 and 6 December on the same serving engine as the other DeepSeek setups. The run allowed a third attempt; only the first two count here. Its time (12.1 min per solved task) includes the third attempt, so no cost is shown."><div class="name"><b>Solo</b> <small>3 seeds</small></div><div class="track"><span class="bar" style="--v:22.3"></span><i class="dot" style="--v:21"></i><i class="dot" style="--v:23"></i></div><div class="val">22.3</div><div class="q">0.920</div><div class="time">no figure</div></div>
+    <div class="row ds" tabindex="0" data-tip="Solved per seed: 28, 23, 23. First attempt: 19.0 of 29. Seed 1 was pieced together after a host reset and could not be rescored. Ran on the older serving engine (llama.cpp). Kept for reference; gains are measured against the row above."><div class="name"><b>Solo</b> · older engine <small>3 seeds</small></div><div class="track"><span class="bar" style="--v:24.7"></span><i class="dot" style="--v:23"></i><i class="dot" style="--v:28"></i></div><div class="val">24.7</div><div class="q">0.938</div><div class="time">6.6 min</div></div>
+    <div class="row ds" tabindex="0" data-tip="Solved per seed: 29, 26, 26. First attempt: 19.7 of 29. Against DeepSeek solo: 4.7 tasks more, 95% interval 2.0 to 7.3."><div class="name"><b>Code, then review</b> · Qwen3.8 reviews <small>3 seeds</small></div><div class="track"><span class="bar" style="--v:27.0"></span><i class="dot" style="--v:26"></i><i class="dot" style="--v:29"></i></div><div class="val">27.0</div><div class="q">0.988</div><div class="time">9.5 min</div></div>
+    <div class="row ds" tabindex="0" data-tip="Solved per seed: 27, 27, 25. First attempt: 21.0 of 29. Against DeepSeek solo: 4.0 tasks more, interval 1.0 to 7.3."><div class="name"><b>Code, then review</b> · DeepSeek reviews <small>3 seeds</small></div><div class="track"><span class="bar" style="--v:26.3"></span><i class="dot" style="--v:25"></i><i class="dot" style="--v:27"></i></div><div class="val">26.3</div><div class="q">0.973</div><div class="time">10.1 min</div></div>
+    <div class="row ds" tabindex="0" data-tip="Solved per seed: 26, 26, 25. First attempt: 19.7 of 29. Against DeepSeek solo: 3.3 tasks more, interval 0.3 to 6.7."><div class="name"><b>Pair</b> · DeepSeek navigates <small>3 seeds</small></div><div class="track"><span class="bar" style="--v:25.7"></span><i class="dot" style="--v:25"></i><i class="dot" style="--v:26"></i></div><div class="val">25.7</div><div class="q">0.971</div><div class="time">10.1 min</div></div>
+    <div class="row ds" tabindex="0" data-tip="Solved per seed: 25, 28, 25. First attempt: 19.7 of 29. Against DeepSeek solo: 3.7 tasks more, interval 0.3 to 7.0."><div class="name"><b>Pair</b> · Qwen3.8 navigates <small>3 seeds</small></div><div class="track"><span class="bar" style="--v:26.0"></span><i class="dot" style="--v:25"></i><i class="dot" style="--v:28"></i></div><div class="val">26.0</div><div class="q">0.968</div><div class="time">9.8 min</div></div>
+    <div class="row ds" tabindex="0" data-tip="Solved per seed: 24, 28, 26. First attempt: 21.3 of 29. Against DeepSeek solo: 3.7 tasks more, interval 0.0 to 7.3. About twice the cost of the plain pair."><div class="name"><b>Pair, tests first</b> · Qwen3.8 navigates <small>3 seeds</small></div><div class="track"><span class="bar" style="--v:26.0"></span><i class="dot" style="--v:24"></i><i class="dot" style="--v:26"></i><i class="dot" style="--v:28"></i></div><div class="val">26.0</div><div class="q">0.966</div><div class="time">18.6 min</div></div>
+    <div class="row ds" tabindex="0" data-tip="Solved per seed: 23, 24, 25. First attempt: 21.3 of 29. Against DeepSeek solo: 1.7 tasks more, interval -2.0 to 5.7, so no clear gain. The most expensive setup."><div class="name"><b>Pair, tests first</b> · DeepSeek navigates <small>3 seeds</small></div><div class="track"><span class="bar" style="--v:24.0"></span><i class="dot" style="--v:23"></i><i class="dot" style="--v:24"></i><i class="dot" style="--v:25"></i></div><div class="val">24.0</div><div class="q">0.965</div><div class="time">22.3 min</div></div>
+    <div class="row ds" tabindex="0" data-tip="Solved per seed: 25, 26, 25. First attempt: 18.7 of 29. Against DeepSeek solo: 3.0 tasks more, interval -0.3 to 6.7. The rescue never triggered, so this is the plain DeepSeek pair run three more times."><div class="name"><b>Pair, keeps the draft</b> · DeepSeek navigates <small>3 seeds</small></div><div class="track"><span class="bar" style="--v:25.3"></span><i class="dot" style="--v:25"></i><i class="dot" style="--v:26"></i></div><div class="val">25.3</div><div class="q">0.965</div><div class="time">12.7 min</div></div>
+    <div class="row ds" tabindex="0" data-tip="Solved per seed: 26, 21, 22. First attempt: 18.0 of 29. Against DeepSeek solo: 0.7 tasks more, interval -2.3 to 3.7, so no clear gain."><div class="name"><b>Pair</b> · Qwen3.6 navigates <small>3 seeds</small></div><div class="track"><span class="bar" style="--v:23.0"></span><i class="dot" style="--v:21"></i><i class="dot" style="--v:22"></i><i class="dot" style="--v:26"></i></div><div class="val">23.0</div><div class="q">0.930</div><div class="time">9.3 min</div></div>
+
+    <div class="group q8"><span><i class="sw"></i>Qwen3.8 writes the code</span></div>
+    <div class="row q8" tabindex="0" data-tip="Solved per seed: 17, 16, 14. First attempt: 9.0 of 29."><div class="name"><b>Solo</b> <small>3 seeds</small></div><div class="track"><span class="bar" style="--v:15.7"></span><i class="dot" style="--v:14"></i><i class="dot" style="--v:16"></i><i class="dot" style="--v:17"></i></div><div class="val">15.7</div><div class="q">0.825</div><div class="time">2.7 min</div></div>
+    <div class="row q8" tabindex="0" data-tip="Solved per seed: 21, 19, 25. First attempt: 17.0 of 29. The best setup without DeepSeek. Level with DeepSeek solo (22.3)."><div class="name"><b>Pair, tests first</b> · Qwen3.8 navigates <small>3 seeds</small></div><div class="track"><span class="bar" style="--v:21.7"></span><i class="dot" style="--v:19"></i><i class="dot" style="--v:21"></i><i class="dot" style="--v:25"></i></div><div class="val">21.7</div><div class="q">0.940</div><div class="time">9.8 min</div></div>
+    <div class="row q8" tabindex="0" data-tip="Solved per seed: 21, 21, 19. First attempt: 12.3 of 29."><div class="name"><b>Code, then review</b> · DeepSeek reviews <small>3 seeds</small></div><div class="track"><span class="bar" style="--v:20.3"></span><i class="dot" style="--v:19"></i><i class="dot" style="--v:21"></i></div><div class="val">20.3</div><div class="q">0.902</div><div class="time">7.9 min</div></div>
+    <div class="row q8" tabindex="0" data-tip="Solved per seed: 20, 22, 21. First attempt: 13.0 of 29."><div class="name"><b>Pair</b> · DeepSeek navigates <small>3 seeds</small></div><div class="track"><span class="bar" style="--v:21.0"></span><i class="dot" style="--v:20"></i><i class="dot" style="--v:21"></i><i class="dot" style="--v:22"></i></div><div class="val">21.0</div><div class="q">0.897</div><div class="time">8.0 min</div></div>
+    <div class="row q8" tabindex="0" data-tip="Solved per seed: 19, 21, 23. First attempt: 17.7 of 29."><div class="name"><b>Pair, tests first</b> · DeepSeek navigates <small>3 seeds</small></div><div class="track"><span class="bar" style="--v:21.0"></span><i class="dot" style="--v:19"></i><i class="dot" style="--v:21"></i><i class="dot" style="--v:23"></i></div><div class="val">21.0</div><div class="q">0.890</div><div class="time">13.3 min</div></div>
+    <div class="row q8" tabindex="0" data-tip="Solved per seed: 16, 21, 18. First attempt: 11.7 of 29."><div class="name"><b>Pair</b> · Qwen3.8 navigates <small>3 seeds</small></div><div class="track"><span class="bar" style="--v:18.3"></span><i class="dot" style="--v:16"></i><i class="dot" style="--v:18"></i><i class="dot" style="--v:21"></i></div><div class="val">18.3</div><div class="q">0.843</div><div class="time">5.7 min</div></div>
+    <div class="row q8" tabindex="0" data-tip="Solved per seed: 19, 19, 12. First attempt: 10.3 of 29. Two seeds looked like a gain; the third erased it."><div class="name"><b>Code, then review</b> · Qwen3.6 reviews <small>3 seeds</small></div><div class="track"><span class="bar" style="--v:16.7"></span><i class="dot" style="--v:12"></i><i class="dot" style="--v:19"></i></div><div class="val">16.7</div><div class="q">0.831</div><div class="time">4.9 min</div></div>
+    <div class="row q8" tabindex="0" data-tip="Solved per seed: 16, 16, 10. First attempt: 10.3 of 29. Worse than Qwen3.8 solo."><div class="name"><b>Pair</b> · Qwen3.6 navigates <small>3 seeds</small></div><div class="track"><span class="bar" style="--v:14.0"></span><i class="dot" style="--v:10"></i><i class="dot" style="--v:16"></i></div><div class="val">14.0</div><div class="q">0.803</div><div class="time">4.9 min</div></div>
+
+    <div class="group q6"><span><i class="sw"></i>Qwen3.6 writes the code</span></div>
+    <div class="row q6" tabindex="0" data-tip="Solved per seed: 11, 8, 9. First attempt: 6.7 of 29."><div class="name"><b>Solo</b> <small>3 seeds</small></div><div class="track"><span class="bar" style="--v:9.3"></span><i class="dot" style="--v:8"></i><i class="dot" style="--v:9"></i><i class="dot" style="--v:11"></i></div><div class="val">9.3</div><div class="q">0.690</div><div class="time">1.5 min</div></div>
+    <div class="row q6" tabindex="0" data-tip="Solved per seed: 16. First attempt: 10 of 29. One seed."><div class="name"><b>Code, then review</b> · DeepSeek reviews</div><div class="track"><span class="bar" style="--v:16"></span></div><div class="val">16</div><div class="q">0.812</div><div class="time">9.9 min</div></div>
+    <div class="row q6" tabindex="0" data-tip="Solved per seed: 14, 13, 15. First attempt: 9.7 of 29."><div class="name"><b>Code, then review</b> · Qwen3.8 reviews <small>3 seeds</small></div><div class="track"><span class="bar" style="--v:14.0"></span><i class="dot" style="--v:13"></i><i class="dot" style="--v:14"></i><i class="dot" style="--v:15"></i></div><div class="val">14.0</div><div class="q">0.783</div><div class="time">3.0 min</div></div>
+    <div class="row q6" tabindex="0" data-tip="Solved per seed: 14. First attempt: 7 of 29. One seed."><div class="name"><b>Pair</b> · DeepSeek navigates</div><div class="track"><span class="bar" style="--v:14"></span></div><div class="val">14</div><div class="q">0.757</div><div class="time">7.1 min</div></div>
+    <div class="row q6" tabindex="0" data-tip="Solved per seed: 11. First attempt: 6 of 29. One seed."><div class="name"><b>Pair</b> · Qwen3.8 navigates</div><div class="track"><span class="bar" style="--v:11"></span></div><div class="val">11</div><div class="q">0.756</div><div class="time">4.5 min</div></div>
+    <div class="row q6" tabindex="0" data-tip="Solved per seed: 9. First attempt: 4 of 29. One seed."><div class="name"><b>Pair</b> · Qwen3.6 navigates</div><div class="track"><span class="bar" style="--v:9"></span></div><div class="val">9</div><div class="q">0.660</div><div class="time">5.0 min</div></div>
+    <div class="tip" id="tip" hidden></div>
+  </div>
+  <p class="small muted col">DeepSeek runs shared the server with other runs most of the time, so their costs are on the high side. Scores are not affected. Gains over DeepSeek solo are measured against the solo run of 5 and 6 December. It used the same serving engine (KTransformers) as the other DeepSeek setups. That run allowed a third attempt. Only the first two count here, and its time does not compare, so the row shows no cost. The older solo run used another engine (llama.cpp), and its first seed (28) could not be rescored.</p>
+
+  <div class="findings">
+    <div class="finding"><span class="fig">+4.7 tasks</span><h3>A second look is the one thing that clearly pays</h3><p>DeepSeek with a Qwen3.8 reviewer solves 4.7 tasks more than DeepSeek solo, and the 95% interval (2.0 to 7.3) excludes zero. Solo was run again in December on the same serving engine, so the engine is no longer mixed into this gain. The gain did not shrink: it was 4.0 before. Five of the seven setups with a second look now clearly beat solo. Who looks, and in which form, matters less: the seven are within about 0.02 of each other on quality.</p></div>
+    <div class="finding"><span class="fig">22.3 · 15.7 · 9.3</span><h3>The model that writes sets the level</h3><p>Solo, DeepSeek solves 22.3 of 29, Qwen3.8 15.7 and Qwen3.6 9.3. The best practice adds about 5 to 6 tasks on top. The best setup with Qwen3.8 writing (21.7) only reaches DeepSeek solo, at a similar quality (0.940 against 0.920, within seed noise).</p></div>
+    <div class="finding"><span class="fig">33 vs 32 of 39</span><h3>A reviewer’s verdict is not a gate</h3><p>The DeepSeek reviewer flagged 33 of 39 failing drafts, and also 32 of 39 passing ones. A review helps as a reason to revise. Only tests should decide pass or fail. Thinking cut the false alarms but took 10 to 15 times longer and often ran out of tokens.</p></div>
+    <div class="finding"><span class="fig">+2.7 for 4% time</span><h3>The cheapest gain is a compile gate</h3><p>A syntax and compile check before the tests, with the error fed back, gave Qwen3.8 solo 2.7 more solved tasks and never lost one. On DeepSeek it fired on 0 of 79 attempts: its failures are logic errors.</p></div>
+    <div class="finding"><span class="fig">4 of 29 tasks</span><h3>The stand’s own tests needed an audit</h3><p>Re-running 1,272 passing solutions against extra tests showed that the hidden tests skipped stated behaviour on 4 tasks. After the fix, 37 of 62 runs lost 1 to 3 tasks.</p></div>
+    <div class="finding"><span class="fig">19, 19, 12</span><h3>One or two runs are not a result</h3><p>Qwen3.8 with a Qwen3.6 reviewer looked like a gain after two seeds; the third erased it. The smoke check did the same: quality 0.997 in its first seed, then 0.969 and 0.946. Setups one or two tasks apart should not be ranked, which is why the report now gives intervals.</p></div>
+  </div>
+
+  <div class="col" style="display:flex;flex-direction:column;gap:1.1rem;margin-top:1rem">
+    <h3>What is the second look made of?</h3>
+    <p>A follow-up study (2 to 6 December) took the best setup apart. DeepSeek writes the code in every row. 29 tasks, three seeds per row.</p>
+  </div>
+  <div class="scroll">
+    <table class="wide">
+      <thead><tr><th>Setup</th><th>What happens after the first draft</th><th class="num">Solved of 29</th><th class="num">Quality</th><th class="num">Against solo (95% interval)</th></tr></thead>
+      <tbody>
+        <tr><td><b>Solo</b></td><td>Nothing. Two attempts</td><td class="num">22.3</td><td class="num">0.920</td><td class="num">reference</td></tr>
+        <tr><td><b>Review only after failed tests</b></td><td>Qwen3.8 reads the code and the test output only when the first attempt failed</td><td class="num">23.3</td><td class="num">not reported</td><td class="num">+1.0 (-2.0 to 4.0)</td></tr>
+        <tr><td><b>Solo with a third attempt</b></td><td>One more attempt when the second also fails</td><td class="num">25.7</td><td class="num">not reported</td><td class="num">+3.3 (not reported)</td></tr>
+        <tr><td><b>Placebo review</b></td><td>The writer is told &ldquo;A reviewer found problems. Re-check the file.&rdquo; No model reads the code</td><td class="num">25.7</td><td class="num">0.953</td><td class="num">+3.3 (0.3 to 6.7)</td></tr>
+        <tr><td><b>Code, then review</b></td><td>Qwen3.8 reads the code and names what is wrong</td><td class="num">27.0</td><td class="num">0.988</td><td class="num">+4.7 (2.0 to 7.3)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="col" style="display:flex;flex-direction:column;gap:1.1rem">
+    <p>Most of the gain in solved tasks comes from the second pass itself. A placebo review gives 3.3 of the 4.7 tasks. The real review keeps the higher quality: 0.988 against 0.953, a gap just above seed noise. So the real review stays the default.</p>
+    <p>A third attempt reaches 25.7. That is 1.3 below the review, within noise of it, and it saved no time (10.6 against 9.5 min per solved task). Reviewing only after failed tests adds about 1 task, which is not a clear gain after three seeds.</p>
+    <p class="small muted">These numbers come from the study report. The result files of these runs are not in the repo yet, so they could not be recounted. The placebo review has not been run on the harder tasks.</p>
+  </div>
+</section>
+
+<section id="rounds">
+  <div class="col" style="display:flex;flex-direction:column;gap:1.1rem">
+    <h2>More rounds with test output close most of the gap</h2>
+    <p>New from 10 to 13 December. A round is one attempt: the model writes the code, the hidden tests run, and the model sees the output of the failing tests before it tries again. All earlier numbers on this page use two rounds. These experiments continued the stored failed runs up to four rounds. First the 12 harder tasks, two setups, two seeds each.</p>
+  </div>
+  <div class="scroll">
+    <table class="wide">
+      <thead><tr><th>Setup</th><th class="num">Seed</th><th class="num">Solved of 12, 2 rounds</th><th class="num">3 rounds</th><th class="num">4 rounds</th><th class="num">Quality, 2 rounds</th><th class="num">4 rounds</th></tr></thead>
+      <tbody>
+        <tr><td><b>Solo</b> · DeepSeek</td><td class="num">1</td><td class="num">5</td><td class="num">9</td><td class="num">11</td><td class="num">0.907</td><td class="num">0.997</td></tr>
+        <tr><td><b>Solo</b> · DeepSeek</td><td class="num">2</td><td class="num">5</td><td class="num">6</td><td class="num">8</td><td class="num">0.938</td><td class="num">0.972</td></tr>
+        <tr><td><b>Solo</b> · mean</td><td class="num"></td><td class="num"><b>5.0</b></td><td class="num"><b>7.5</b></td><td class="num"><b>9.5</b></td><td class="num">0.922</td><td class="num">0.985</td></tr>
+        <tr><td><b>Code, then review</b> · DeepSeek writes, Qwen3.8 reviews</td><td class="num">1</td><td class="num">7</td><td class="num">11</td><td class="num">11</td><td class="num">0.962</td><td class="num">0.984</td></tr>
+        <tr><td><b>Code, then review</b> · DeepSeek writes, Qwen3.8 reviews</td><td class="num">2</td><td class="num">5</td><td class="num">7</td><td class="num">8</td><td class="num">0.921</td><td class="num">0.983</td></tr>
+        <tr><td><b>Code, then review</b> · mean</td><td class="num"></td><td class="num"><b>6.0</b></td><td class="num"><b>9.0</b></td><td class="num"><b>9.5</b></td><td class="num">0.942</td><td class="num">0.983</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="col" style="display:flex;flex-direction:column;gap:1.1rem">
+    <p>Solo almost doubled its solved count, from 5.0 to 9.5 of 12. Solo with four rounds solved more than the review setup with two rounds in both seeds: 11 against 7, and 8 against 5. After four rounds the two setups are level at 9.5, so the head start of the review is gone.</p>
+    <p>What else the runs showed:</p>
+    <ul style="margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:0.5rem">
+      <li><b>No test fitting.</b> 16 runs were solved only in round 3 or 4. Each change was read, and none writes a test input or expected output into the code.</li>
+      <li><b>The keep-best guard did not help.</b> The guard goes back to the best version when a rewrite passes fewer tests. It acted 5 times in 41 new rounds, and none of those runs was solved later. The sample is small.</li>
+      <li><b>Token confidence does not predict pass or fail.</b> The server returned the probability of every token. Failed code was almost as confident as passing code (AUC 0.55 to 0.56, where 0.5 is no signal).</li>
+      <li><b>Pointing at the least confident lines did not help either.</b> In 5 failed rounds, 20 of the 25 least confident lines were later changed, so the lines seemed to mark the defect. A follow-up test named those lines in the feedback for round 3. With the pointer 8 of 26 failed runs were solved, without it 11. That difference is noise.</li>
+    </ul>
+    <p><b>Half of the tests is enough.</b> Real work has no hidden tests, so the four rounds were repeated with only half of each task&rsquo;s tests shown to the model. The score still used all tests. Solo reached 9.0 of 12 (9.5 with all tests shown) and the review setup 9.5 (9.5). Quality on the half the model never saw rose about as much as on the shown half (solo 0.906 to 0.962). So the extra rounds fix real defects. The cost: 4 runs passed every shown test and still failed a hidden one.</p>
+    <p><b>The 29 small tasks show the same direction.</b> Three seeds per setup.</p>
+  </div>
+  <div class="scroll">
+    <table class="wide">
+      <thead><tr><th>Setup</th><th class="num">Solved of 29, 2 rounds</th><th class="num">3 rounds</th><th class="num">4 rounds</th><th class="num">Quality, 4 rounds</th></tr></thead>
+      <tbody>
+        <tr><td><b>Solo</b> · DeepSeek</td><td class="num">21, 23, 23 (22.3)</td><td class="num">25, 26, 26 (25.7)</td><td class="num">26, 27, 28 (<b>27.0</b>)</td><td class="num">0.982</td></tr>
+        <tr><td><b>Code, then review</b> · DeepSeek writes, Qwen3.8 reviews</td><td class="num">29, 27, 26 (27.3)</td><td class="num">29, 27, 28 (28.0)</td><td class="num">29, 28, 28 (<b>28.3</b>)</td><td class="num">0.997</td></tr>
+        <tr><td>Gain of the review over solo, with 95% interval</td><td class="num">+5.0 [2.3, 7.7]</td><td class="num">+2.3 [0.3, 4.3]</td><td class="num">+1.3 [&minus;0.7, 3.3]</td><td class="num"></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="col" style="display:flex;flex-direction:column;gap:1.1rem">
+    <p>With two rounds the review is clearly ahead. With four rounds it is ahead by about one task of 29, and the interval includes zero, so that is noise. The review was never behind solo at any number of rounds. Minutes per solved task are about equal here (10.8 solo, 10.4 review); on the harder tasks solo was cheaper (34 against 59).</p>
+    <p><b>Three ways to make the reviewer more useful.</b> All three used the 12 harder tasks. The first also used the 29 small ones.</p>
+    <ul style="margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:.6rem">
+      <li><b>A reviewer that joins only after a failed round adds nothing.</b> DeepSeek worked alone for two rounds. Where tests still failed, Qwen3.8 read the code and the failing test output before rounds 3 and 4. This ran twice. After four rounds it solved 9.5 and 8.0 of 12 (solo 9.5) and 27.0 and 26.0 of 29 (solo 27.0, review from round 1 28.3). The time per solved task was that of solo. So the late reviewer is cheap, and the result is the same as with no reviewer.</li>
+      <li><b>Telling the reviewer where the writer was least sure helped one review.</b> 24 first drafts were each reviewed with and without the writer&rsquo;s 5 least confident lines named, twice each, before any test ran. With the marked lines 6 of 24 were solved in both samples, without them 3 of 24. Six drafts did better with the marks and none did worse. The gain rests on those 6 drafts. It came mostly from the review breaking fewer drafts that already passed (7 of 8 stayed solved, against 3 of 8).</li>
+      <li><b>Over four rounds that gain is gone.</b> The same marks were used in the full review setup, one sample per arm. By round 2 it solved 14 of 24 with the marks and 9 without (+2.5 [0.0, 5.0]). After four rounds it was 20 against 19, which is noise. The marks may get there sooner. One sample cannot show more than that.</li>
+    </ul>
+    <p>One more thing these runs showed: on the harder tasks a single review of a first draft, with no test run yet, did not help. 3 of 24 drafts were solved after it and 4 before it.</p>
+    <p>What this means in practice: where tests give good feedback, extra rounds do most of what a second look does. A reviewer earns its place before the first test run, on small tasks, when rounds are few. Bringing it in late does not help. The choice is then a question of time, and the answer differs by task size.</p>
+    <p class="small muted">Limits: two seeds on the 12 harder tasks and three on the 29 small ones, so a difference of one or two tasks is noise. Few new rounds stand behind the small-task rows (10 for solo, 9 for the review), because most tasks were already solved. In the review row, the two-round value 27.3 contains one round that was run again after a test was added; the stored value is 27.0, which the rest of this page uses. The text of one harder task was corrected between round 2 and round 3; without that task the picture is the same (solo 4.0 to 8.5 of 11, review 6.0 to 9.0). Minutes mix old and new runs and are a rough guide only. The three reviewer experiments have one or two samples each. Two samples of the same setup differed by up to 1.5 tasks of 12, so only large differences count there.</p>
+    <p class="small muted">A new set of eight tasks in JavaScript, C, C++ and GLSL shaders is ready for the next studies. In a first run with one seed, solo solved 6 of 8 in round 1 and 7 of 8 by round 2, so the set is on the easy side for this model. It is not part of any number on this page.</p>
+  </div>
+</section>
+
+<section>
+  <div class="col" style="display:flex;flex-direction:column;gap:1.1rem">
+    <h2>What this suggests for the roadmap</h2>
+    <p>Six findings touch decisions the AI Engineering roadmap is about to make. They come from small tasks and local models, so each is a reason to test on Impress repos, and the stand is how to test it.</p>
+  </div>
+  <div class="scroll">
+    <table class="wide">
+      <thead><tr><th>What the stand found</th><th>Where it touches the roadmap</th><th>What to check on Impress repos</th></tr></thead>
+      <tbody>
+        <tr><td>A model reviewer flags passing and failing code almost alike. It helps as a reason to revise; tests decide</td><td><b>Reviewer agent</b><span class="ref">AE-14 · AE-18 · spec-review check</span></td><td>Measure the reviewer’s verdict on PRs with planted bugs before its check gates a merge</td></tr>
+        <tr><td>Telling the writer to check again, with no real review, gives most of the gain in solved tasks. The real review gives higher quality</td><td><b>Reviewer agent</b><span class="ref">AE-14 · AE-18</span></td><td>Compare the reviewer agent with a plain &ldquo;check again&rdquo; step, to see what its findings add</td></tr>
+        <tr><td>One fast check command, with failures fed back, is the cheapest gain</td><td><b>Quality gates in the contract</b><span class="ref">AE-12 · AE-20</span></td><td>Whether agents that run the gates after every edit need fewer review rounds</td></tr>
+        <tr><td>A check against the output the model itself predicts does not beat no check and costs more time, and a model judging that prediction is right about half the time</td><td><b>Quality gates and AI-written tests</b><span class="ref">Theme 8 · AE-20</span></td><td>That every gate compares with tests, committed expected files or examples in the ticket, never with what the agent predicts</td></tr>
+        <tr><td>Telling a model to check its work without the tool to do it backfires</td><td><b>AGENTS.md guide</b><span class="ref">Theme 4</span></td><td>Name a check command in AGENTS.md only where the agent can run it</td></tr>
+        <tr><td>The model that writes sets the level; a second look adds 3 to 6 tasks of 29 on top</td><td><b>Model per task</b><span class="ref">Contract · CI agents</span></td><td>Solved tasks and cost per model on small-ticket tasks before the default is fixed</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="col" style="display:flex;flex-direction:column;gap:1.1rem">
+    <h2 id="checks">What to check before the tests</h2>
+    <p>A second study (26 November to 1 December) tried fast feedback: cheap checks that run after each draft and hand a failure back to the writer, at most twice, before the hidden tests score it.</p>
+  </div>
+  <div class="scroll">
+    <table class="wide">
+      <thead><tr><th>Check</th><th>Result</th><th>Cost</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr><td><b>Compile gate</b><span class="ref">bash -n, py_compile, kotlinc</span></td><td>Qwen3.8 solo: 2.7 more tasks of 29 on average, a gain in every seed, never loses a task. DeepSeek with a reviewer: fired on 0 of 79 attempts in two seeds, so it changes nothing there</td><td>+4% time; nothing when it does not fire</td><td><b>Turn on for every writer</b></td></tr>
+        <tr><td><b>Smoke run</b><span class="ref">The writer predicts one example’s output</span></td><td>+0.3 tasks over the gate for Qwen3.8, where only 11 of 56 catches ended in a pass. On the best setup, three seeds: 26.3 solved and quality 0.970, against 27.0 and 0.988 without it. That gap is within seed noise, so it is no gain for more time. On the DeepSeek pair about 0.3 of a task</td><td>1.45 to 1.8 times the time</td><td><b>Off for every setup</b></td></tr>
+        <tr><td><b>Smoke run with a judge</b><span class="ref">A model call decides: is the code wrong, or the prediction?</span></td><td>Fewer rewrites (14 failed checks against 20 to 43), but the judge was right on 9 of 17 verdicts and let failing code through. Best setup, one seed: 26 solved, quality 0.981, not above no check</td><td>1.2 times the time on the best setup</td><td>Off</td></tr>
+        <tr><td><b>Compile gate on the draft too</b><span class="ref">Before the review, not only after it</span></td><td>Fired on 1 of 41 drafts and decided 1 task</td><td>None</td><td>Not needed; gate after the revision</td></tr>
+        <tr><td><b>Two writer rules in the prompt</b><span class="ref">awk quoting; Kotlin escapes and imports</span></td><td>Qwen3.8: best first attempt, 13.3 against 11.0 of 29, but the seeds disagree. Worse on DeepSeek in one seed (23 against 28)</td><td>None</td><td>Qwen writers only</td></tr>
+        <tr><td><b>“Check your work before replying”</b><span class="ref">A rule, with no tool to run the check</span></td><td>Qwen3.8 answered with made-up tool calls in place of the file: 18 solved fell to 8 (one seed)</td><td>None</td><td><b>Never</b></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small muted col">Where the gate helps depends on the language: it catches 57% of failing Kotlin attempts, 21% of bash and 2% of Python. Failing Python code usually runs and returns a wrong answer, which only tests catch.</p>
+</section>
+
+<section>
+  <div class="col" style="display:flex;flex-direction:column;gap:1.1rem">
+    <h2>On harder tasks a second look still helps, but the order is noise</h2>
+    <p>Twelve harder tasks were added on 26 November. Each joins three small tasks into one module or script with integration tests, 18 to 71 hidden tests per task. Only the leading DeepSeek setups ran on them, two seeds each.</p>
+  </div>
+  <div class="scroll">
+    <table class="wide">
+      <thead><tr><th>Setup</th><th class="num">29 small tasks: quality</th><th class="num">Solved of 29</th><th class="num">12 harder tasks: solved, seed 1</th><th class="num">Seed 2</th><th class="num">Mean</th></tr></thead>
+      <tbody>
+        <tr><td><b>Code, then review</b> · DeepSeek writes, Qwen3.8 reviews</td><td class="num">0.988</td><td class="num">27.0</td><td class="num">7</td><td class="num">5</td><td class="num"><b>6.0</b></td></tr>
+        <tr><td><b>Pair</b> · DeepSeek navigates, DeepSeek drives</td><td class="num">0.971</td><td class="num">25.7</td><td class="num">9</td><td class="num">6</td><td class="num"><b>7.5</b></td></tr>
+        <tr><td><b>Code, then review</b> · DeepSeek writes, DeepSeek reviews</td><td class="num">0.973</td><td class="num">26.3</td><td class="num">5</td><td class="num">9</td><td class="num"><b>7.0</b></td></tr>
+        <tr><td><b>Solo</b> · DeepSeek</td><td class="num">0.920</td><td class="num">22.3</td><td class="num">5</td><td class="num">5</td><td class="num"><b>5.0</b></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="col" style="display:flex;flex-direction:column;gap:1.1rem">
+    <p>These numbers use two rounds. Solo solved 5 of 12 in both seeds, on the same serving engine as the other setups. The setups with a second look solved 5 to 9, and none scored below solo in either seed. Their means are 6.0 to 7.5, against 5.0 for solo, so with two rounds a second look still helps on harder tasks.</p>
+    <p>Is the gap wider than on the small tasks? After one seed it looked so, and an earlier version of this page said it. Two seeds do not show it. The best setup on the small tasks fell from 7 to 5 of 12 in seed 2, level with solo. On quality the four setups are within seed noise here (0.922 to 0.942), closer together than on the small tasks.</p>
+    <p>The three setups with a second look cannot be ranked. The order of seed 1 turned around in seed 2, and one setup moved from 5 to 9 of 12 with nothing changed. Two more runs of the best small-task setup with the compile gate on, which changed no task, solved 8 and 7.</p>
+    <p class="small muted">Two seeds on twelve tasks are too few to rank setups this close. With two rounds the harder tasks do not change the best setup. With four rounds solo catches up with the review setup, as <a href="#rounds">the rounds result</a> shows.</p>
+    <p><b>Why the runs failed.</b> On 9 December every failed run on the harder tasks was read and sorted by cause. 60 of 120 task runs had failed. Most were close: 28 of the 60 failed only one or two hidden tests. In 43 of the 60 the task text said what to do, and the code got an edge case or the logic wrong. In the runs that still failed, the second look had named the real defect in only 7 of 44. In 10 of the 60, the second attempt broke tests that had passed in the first.</p>
+    <p>In 6 of the 60 the test asked for something the task text did not say. Five tests were corrected for this in two passes, and the stored code was scored again with no new model runs. Six of the 60 failed runs became solved. The table above uses the new scores: solo moved from 4 to 5 in both seeds, the pair from 8 to 9 and from 5 to 6, and the best small-task setup from 4 to 5 in seed 2. One task text was also wrong: it showed a real line break where it meant the two characters <code>\n</code>. It is corrected for new runs.</p>
+    <p class="small muted">The causes were assigned by a model that read the stored code and test output. A script in the repo now runs the hidden tests again on the stored code of every row; on the server all 60 rows match. About 20 of the 60 causes were also checked by hand, and the low-confidence ones by a minimal fix; two causes were corrected. The scores depend on the Python version: under Python 3.12, 4 solved runs of one task fail, so the version (3.15) is now recorded with every result.</p>
+  </div>
+</section>
+
+<section>
+  <div class="col" style="display:flex;flex-direction:column;gap:1.1rem">
+    <h2>The test-driven pair, tried on the stand</h2>
+    <p>One setup copies test-driven development: the navigator reads the task and writes tests, the driver writes code until those tests pass. The stand’s own hidden tests then give the score. Three seeds per row. Each pair of numbers shows the plain pair, then the same pair with tests first; all counts are out of 29.</p>
+  </div>
+  <div class="scroll">
+    <table class="wide">
+      <thead><tr><th>Writes the tests</th><th>Writes the code</th><th class="num">Own tests correct</th><th class="num">Solved</th><th class="num">First attempt</th><th class="num">Min per solved</th></tr></thead>
+      <tbody>
+        <tr><td>Qwen3.8</td><td>DeepSeek</td><td class="num">6, 6, 7</td><td class="num">26.0 → <b>26.0</b></td><td class="num">19.7 → <b>21.3</b></td><td class="num">9.8 → 18.6</td></tr>
+        <tr><td>DeepSeek</td><td>DeepSeek</td><td class="num">8, 6, 6</td><td class="num">25.7 → <b>24.0</b></td><td class="num">19.7 → <b>21.3</b></td><td class="num">10.1 → 22.3</td></tr>
+        <tr><td>Qwen3.8</td><td>Qwen3.8</td><td class="num">12, 6, 7</td><td class="num">18.3 → <b>21.7</b></td><td class="num">11.7 → <b>17.0</b></td><td class="num">5.7 → 9.8</td></tr>
+        <tr><td>DeepSeek</td><td>Qwen3.8</td><td class="num">10, 6, 10</td><td class="num">21.0 → <b>21.0</b></td><td class="num">13.0 → <b>17.7</b></td><td class="num">8.0 → 13.3</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="col" style="display:flex;flex-direction:column;gap:1.1rem">
+    <p>Tests first raises first-attempt solves for every pair, by 1.6 to 5.3 tasks. After two attempts it helps only the Qwen3.8 pair, and it costs about twice as much everywhere. The tests the models write are correct for only 6 to 12 of 29 tasks, and the gain does not come from the correct ones: with wrong tests the pairs still solved 201 of 258 tasks, against 77 of 90 with correct tests. Writing and running any tests first seems to be what helps.</p>
+    <p>Two ways to get better tests were measured. Letting the test writer think raised correct test files from 6 to about 16 of 29, at 15 times the time. Fixing the instructions in the test prompt raised them from 6 to about 8 at no cost.</p>
+    <p class="note">This is why the stand must score with its own hidden tests. A test-driven pair that is judged by the tests it wrote would be marking its own homework.</p>
+    <p class="small muted">Limits of this evidence: the tasks are small exercises, the models are local open ones, and the harder tasks have two seeds. It shows that the method works and what kind of answers it gives. It does not tell us which setup is best for Impress repos.</p>
+  </div>
+</section>
+
+<section>
+  <div class="col" style="display:flex;flex-direction:column;gap:1.1rem">
+    <h2>How a test stand works</h2>
+    <p>Teams at Impress are trying different ways to deliver with agents: BMAD, OpenSpec, grill-me with a DoR line, a single agent, an agent with a reviewer. We agreed to compare them on the same numbers. Today those numbers come only from real work, so each approach is measured on different tickets, by different people, once.</p>
+    <p>A test stand removes those differences. Every setup gets the same tasks. Tests that the agent cannot see decide whether a task is solved. Each setup runs several times, and we compare the average.</p>
+  </div>
+  <ol class="steps">
+    <li><h3>Fix the tasks</h3><p>A set of 20 to 30 tasks that stays the same for every setup.</p></li>
+    <li><h3>Run each setup</h3><p>One agent, a pair, tests first, another model. Each one gets every task, 3 to 5 times.</p></li>
+    <li><h3>Let hidden tests decide</h3><p>The agent never sees the tests that score it, so it can't write code to fit them.</p></li>
+    <li><h3>Compare the averages</h3><p>Tasks solved, time and tokens per solved task, side by side.</p></li>
+  </ol>
+</section>
+
+<section>
+  <div class="col" style="display:flex;flex-direction:column;gap:1.1rem">
+    <h2>Why production numbers are not enough</h2>
+    <p>The AI Engineering space measures agents in production: engineering-metrics on real PRs, Langfuse traces (for now an experiment that developers run locally), and the proposal to measure harnesses on real Jira tickets. That is the right final judge. It is slow and noisy for choosing between options, and it cannot answer some questions at all.</p>
+  </div>
+  <div class="scroll">
+    <table class="wide">
+      <thead><tr><th></th><th>Production data (what we have)</th><th>Test stand (what is missing)</th></tr></thead>
+      <tbody>
+        <tr><td><b>Tasks</b></td><td>Real tickets, different for every approach</td><td>The same tasks for every approach</td></tr>
+        <tr><td><b>Repeats</b></td><td>Each ticket is done once</td><td>Each task is done 3 to 5 times</td></tr>
+        <tr><td><b>First answer</b></td><td>About 8 weeks, and at least 8 finished tickets per cell</td><td>Hours to days</td></tr>
+        <tr><td><b>Models</b></td><td>Only the ones people already use</td><td>Any model we are allowed to run</td></tr>
+        <tr><td><b>What it proves</b></td><td>The approach works on real Impress work</td><td>Which approach is worth taking to real work</td></tr>
+        <tr><td><b>Weak point</b></td><td>Team, ticket size and people are mixed into the result</td><td>Tasks are smaller and cleaner than real life</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="col">We need both. The stand picks the candidates. Production data confirms the winner.</p>
+</section>
+
+<section>
+  <div class="col" style="display:flex;flex-direction:column;gap:1.1rem">
+    <h2>Where a stand would help at Impress</h2>
+    <p>Seven places in the roadmap and the themes already ask a question that only a controlled comparison can answer.</p>
+  </div>
+  <div class="scroll">
+    <table class="wide">
+      <thead><tr><th>Where</th><th>What the space says today</th><th>What the stand answers</th></tr></thead>
+      <tbody>
+        <tr><td><b>Spec approaches</b><span class="ref">Theme 6 · AE-12</span></td><td>Each team picks its spec tool, and we compare them on the same numbers</td><td>The same tasks through BMAD, OpenSpec and grill-me: tasks solved and cost for each</td></tr>
+        <tr><td><b>Pipeline shape</b><span class="ref">Theme 7 · AE-24</span></td><td>The orchestrator fixes roles and order in code, but nothing says which shape to use</td><td>Solo, pair programming, tests first, or code then review</td></tr>
+        <tr><td><b>Model per task</b><span class="ref">Contract · CI agents</span></td><td>The model comes from Complexity and Criticality; CI agents use a cheap model until a pilot shows otherwise</td><td>Tasks solved and cost per model, per task class</td></tr>
+        <tr><td><b>Reviewer agent</b><span class="ref">AE-14 · AE-18</span></td><td>Test scenarios before each prompt change; keep a reviewer if 30% of its comments lead to a change</td><td>PRs with planted bugs: how many it finds, how many false findings</td></tr>
+        <tr><td><b>Shared skills in bite</b><span class="ref">Principle 8</span></td><td>Skills are tested like code; evals for every skill are planned for 2027 H2</td><td>A regression check before a skill or prompt change ships</td></tr>
+        <tr><td><b>Unsupervised small tickets</b><span class="ref">Stage 4</span></td><td>A repo earns it after 20 or more agent PRs that match human PRs</td><td>A pre-check before a new pipeline or model is allowed into that class</td></tr>
+        <tr><td><b>AI-written tests</b><span class="ref">Theme 8</span></td><td>Keep tests that build, pass repeatedly and add coverage</td><td>Whether the generated tests catch bugs we plant on purpose</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <span>Sources</span>
+  <ul>
+    <li>AI Engineering space: <a href="https://impress-global.atlassian.net/wiki/spaces/AE/pages/3389227023">Vision &amp; roadmap</a>, <a href="https://impress-global.atlassian.net/wiki/spaces/AE/pages/3388964873">Agent delivery contract</a>, <a href="https://impress-global.atlassian.net/wiki/spaces/AE/pages/3366420487">Metrics &amp; baseline</a>, <a href="https://impress-global.atlassian.net/wiki/spaces/AE/pages/3367600131">Experiments</a>, <a href="https://impress-global.atlassian.net/wiki/spaces/AE/pages/3367305219">Decisions log</a>, <a href="https://impress-global.atlassian.net/wiki/spaces/AE/pages/3406790658">2026-11-18 AI Breakfast</a>, <a href="https://impress-global.atlassian.net/wiki/spaces/AE/pages/3426353153">2026-11-25 AI Breakfast</a>, <a href="https://impress-global.atlassian.net/wiki/spaces/AE/pages/3436838934">2026-12-02 AI Breakfast</a>. Read on 9 Dec.</li>
+    <li>llm_coder docs on master, 13 Dec 2026 (commit <code>ba71499</code>): <code>rounds-study.md</code>, <code>tasks-new.md</code>, <code>joined-failures.md</code>, <code>pair-eval-winners.md</code>, <code>pair-eval-report.md</code>, <code>ff-study.md</code>, <code>config-study.md</code>, <code>tests-overview.md</code>, <code>thinking-check.md</code> and <code>pair-eval-literature.md</code>. Numbers up to 1 Dec were checked against the run logs and result files in <code>results/ff-study/</code>. The harder-task numbers and the rounds result were recounted from the files in <code>results/joined-failures/rescored/</code>, <code>results/rounds-study/</code>, <code>results/rounds-small/</code>, <code>results/rounds-visible/</code>, <code>results/pointer-study/</code>, <code>results/review-on-failure/</code>, <code>results/reviewer-marks/</code> and <code>results/review-marks-full/</code>. The December runs (solo on the current engine, placebo review, third attempt, review after failed tests) are taken from the docs, because their result files are not in the repo.</li>
+  </ul>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  var chart = document.getElementById('chart'), tip = document.getElementById('tip');
+  if (!chart || !tip) return;
+  function show(row) {
+    tip.textContent = row.getAttribute('data-tip');
+    tip.hidden = false;
+    var c = chart.getBoundingClientRect(), r = row.getBoundingClientRect();
+    var left = Math.min(Math.max(r.left - c.left + 16, 8), c.width - tip.offsetWidth - 8);
+    tip.style.left = left + 'px';
+    tip.style.top = (r.bottom - c.top + 4) + 'px';
+  }
+  function hide() { tip.hidden = true; }
+  chart.querySelectorAll('.row').forEach(function (row) {
+    row.addEventListener('mouseenter', function () { show(row); });
+    row.addEventListener('mouseleave', hide);
+    row.addEventListener('focus', function () { show(row); });
+    row.addEventListener('blur', hide);
+  });
+})();
+</script>
+
+</body></html>
