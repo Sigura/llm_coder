@@ -7,7 +7,7 @@ the outcomes are checked against the expectations written before them ("Open que
 ### Later runs (checked Dec 13)
 
 The gate was on only in this study's runs. All later burnish runs (Dec 5 on: config study, rounds study, A1-B3,
-pilot) had it off; none used writer rules or smoke. The devbox gives the rules (AGENTS.md) to DeepSeek.
+pilot) had it off; none used writer rules or smoke. The devbox no longer gives them to OpenCode (Dec 13).
 
 ## Summary
 
