@@ -510,7 +510,8 @@ What may change in the recommendations (written Nov 29; the outcomes above settl
 ## Recommendations
 
 - Harness / agent setup: one check command per repo that runs the compile gate (and the tests when they exist), prints
-  only failures and exits non-zero; run it after every edit (hook or gate), feed failures back, at most two fix rounds.
+  only failures and exits non-zero; run it after every edit (hook or gate), feed failures back, at most two fix rounds
+  (superseded Dec 13: stop when a fix leaves the same failure, or after four rounds; [rounds-study](rounds-study.md)).
 - Writer prompt / CLAUDE.md: the awk-apostrophe rule and the Kotlin rule (escapes, imports, nullability); no "check
   before replying" unless the agent has the tool.
 - Default coder: DeepSeek + Qwen3.8 review plus the compile gate after the revision. Smoke off for every setup,

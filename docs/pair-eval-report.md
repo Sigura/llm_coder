@@ -405,7 +405,7 @@ cases, [P] = papers.
 | Shell scripts are always executed, never accepted on reading | [L] bash 5-8 of 9 where Python is 13-16 of 16 |
 | For a mid-size writer, tests are written from the task text before the code | [L] tests first lifts Qwen3.8's first attempt by +4.3 to +5.3; after two attempts it is level with a strong reviewer, at 5 to 7 times the solo time |
 | A review is a reason to look again, never a gate. Only a program decides pass or fail | [L] the reviewer flags 33 of 39 failing drafts and 32 of 39 passing ones |
-| At most two attempts, then stop and report the output | [L] only two were measured; [L-thin] a free-running agent looped 100 debug runs |
+| Stop when an attempt leaves the same failure, or after four attempts, and report the output | [L] four rounds: DeepSeek alone 22.3 → 27.0 of 29 ([rounds-study](rounds-study.md) A1); [L-thin] a free-running agent looped 100 debug runs |
 | A reply without the complete file is asked for once more | [L] 1-2 tasks per run with the weaker writers |
 | AGENTS.md holds only: the check command, the two-attempt rule, and what is never touched. Skills only for rare procedures, written by a person, 2-3 parts each | [P] SkillsBench: curated +16.4 points, model-written -1.3 |
 

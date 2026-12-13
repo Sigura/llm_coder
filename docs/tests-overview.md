@@ -35,7 +35,7 @@ A one-seed gap of 1–3 tasks proves nothing. That's why most results below use 
 |---|---|---|
 | main model, port 8080 | DeepSeek V4.1 Flash FP8 on **KT**, GPU 0, 64 CPU threads, **2 requests at once**, prompts under 2,048 tokens read on the CPU | 2.6–3.5x faster prompt reading than llama.cpp at the same writing speed (pp 259 / 560 vs 99.9 / 126.2, tg 13.8 vs 14.1–14.5), and the same coding score (pass@2 20 vs 21, one seed) |
 | coder model, port 8086 | Qwen3.8-27B Q6_K, one card | best of six local coders tested (pass@2 15.0 of 25); on GPU 1 since Dec 8 |
-| default coding setup | DeepSeek writes, **Qwen3.8 reviews**, **compile gate** after the revision | highest quality of all setups (0.988–0.989) and pass@2 27.0 of 29 vs 22.3 for DeepSeek alone, net +4.7 [+2.0, +7.3] * |
+| default coding setup | DeepSeek writes, **Qwen3.8 reviews**, **compile gate** after the revision | highest quality of all setups (0.988–0.989). At 2 rounds pass@2 27.0 of 29 vs 22.3 for DeepSeek alone, net +4.7 [+2.0, +7.3] *. At 4 rounds DeepSeek alone reaches 27.0 and the review leads by +1.3 [−0.7, +3.3], noise (A1): the review wins clearly only at 2 rounds |
 | Qwen-only coding (no DeepSeek) | Qwen3.8 + compile gate + writer rules2; tests first with a Qwen3.8 navigator for best score | gate: +2.7 of 29, never loses a task, +4% time |
 | fast, cheap answers | Qwen3.6 MTP (configured; not running on Dec 8) | 205–215 tok/s, but only 9.3 of 29 tasks |
 
@@ -43,8 +43,8 @@ A one-seed gap of 1–3 tasks proves nothing. That's why most results below use 
 
 | # | Finding | Compared with | Result |
 |---|---|---|---|
-| 1 | **A second look at the code** (a review, or a pair partner) | DeepSeek alone, KT | +4 to +5 tasks of 29 for every DeepSeek setup with a second look: review by Qwen3.8 +4.7 *, review by DeepSeek +4.0 *, DS+DS pair +3.3 *. Which model looks matters less: the top setups are within noise of each other |
-| 2 | **Qwen3.8 as the reviewer** | DeepSeek reviewing itself | 27.0 / 0.988 vs 26.3 / 0.973, a tie on tasks, but cheaper: the reviewer runs on its own card, with no second call to the slow main model |
+| 1 | **A second look at the code** (a review, or a pair partner) | DeepSeek alone, KT | at 2 rounds, +4 to +5 tasks of 29 for every DeepSeek setup with a second look: review by Qwen3.8 +4.7 *, review by DeepSeek +4.0 *, DS+DS pair +3.3 *. Which model looks matters less: the top setups are within noise of each other. At 4 rounds DeepSeek alone reaches 27.0 and Qwen3.8's review leads by only +1.3 [−0.7, +3.3], noise (A1) |
+| 2 | **Qwen3.8 as the reviewer** | DeepSeek reviewing itself | 27.0 / 0.988 vs 26.3 / 0.973 at 2 rounds, a tie on tasks, but cheaper: the reviewer runs on its own card, with no second call to the slow main model |
 | 3 | **KT engine for DeepSeek** | llama.cpp, same model | prefill 259 vs 99.9 tok/s (8k prompt) and 560 vs 126.2 (44.5k); first token on a 44.5k prompt ~79 s vs ~352 s. Decode 13.8 vs 14.1–14.5. Repeat prompts: 7,151 tok/s from KT's prefix cache; llama.cpp has none across requests |
 | 4 | **2 requests at once on KT** | 1, 3 and 4 | per request: 2 at once 10.7 tok/s each, 3 at once ~5, 4 at once ~3. Total output is best at 2 (~13 tok/s, falling to ~11 and ~10) |
 | 5 | **Compile/syntax gate** (run `bash -n`, `py_compile`, `kotlinc` on the answer and let the model fix what fails) | no gate | Qwen3.8 alone: pass@2 17.3 vs 14.7, net +2.7, +4% time, never lost a task, no false alarms. On DeepSeek it almost never fires (0 of 79 attempts after review), so it's free |
@@ -181,7 +181,8 @@ solved by no setup. Rescored twice on Dec 9 after five test fixes ([joined-failu
 
 ### 5. Fast feedback: automatic checks before scoring (Nov 26 – Dec 1)
 
-After the model answers, cheap checks run, and on failure the model gets up to 2 fix rounds. Details:
+After the model answers, cheap checks run, and on failure the model gets up to 2 fix rounds (this study; the live cap is now four, see
+[rounds-study](rounds-study.md)). Details:
 [ff-study](ff-study.md), [claude-setup-review](claude-setup-review.md).
 
 | Check | Writer | Result vs no checks | Verdict |
@@ -227,7 +228,7 @@ here one to one. Details: `llm/engines/alt/kt-wrapper/docs/optimizations.md`.
 ### 8. More rounds and the reviewer (Dec 9 – 13)
 
 Follow-ups to the rounds study, on DeepSeek V4.1 Flash (KT) with Qwen3.8 as the reviewer. Details:
-[rounds-study](rounds-study.md), sections A1 to B3.
+[rounds-study](rounds-study.md), sections A1 to B3 and No-progress stop.
 
 | Study | What was tried | Result | Verdict |
 |---|---|---|---|
@@ -237,6 +238,7 @@ Follow-ups to the rounds study, on DeepSeek V4.1 Flash (KT) with Qwen3.8 as the 
 | B1 | the reviewer told the writer's 5 least confident lines, one review of a round-1 draft | 6 vs 3 of 24 in both samples; mostly kept solved drafts solved (7 vs 3 of 8) | small gain in one review step |
 | B2 | the reviewer joins only after a failed round | 9.5 / 8.0 of 12 vs 9.5 solo; 27.0 / 26.0 of 29 vs 27.0 solo | no gain over solo, at solo's cost |
 | B3 | B1's marks in the full review setup, 4 rounds (one sample) | 20 vs 19 of 24 by round 4; 14 vs 9 by round 2 (+2.5 [+0.0, +5.0]) | no gain by round 4; maybe faster, not shown |
+| NP | stop a task-run at the first round that repeats the last failing output (replay of all stored 4-round runs, no new calls) | exact match: 23 of 525 rounds saved, 11 later solves lost; looser matches lose 17-22 | not adopted |
 
 ## Open questions and untested
 
@@ -244,8 +246,13 @@ Follow-ups to the rounds study, on DeepSeek V4.1 Flash (KT) with Qwen3.8 as the 
 - **Slow first prompt after a KT restart**: 14 min for 1,593 tokens on Dec 7, 290 s for 8k earlier, 12 min for 351 tokens on Dec 8 (RAM full, steady disk reads, GPU idle). Cause unknown; accepted as a one-off cost per restart, not investigated.
 - **`-pin` / `-mlock` and `numactl` modes for llama.cpp**: possible since Dec 7 (SYS_NICE, MEMLOCK unlimited), not
   measured. Dropped Dec 8: Q2 prefills at 86 / 44 tok/s on 4 GPUs vs KT's 259 / 560 on one, so even 2x would not change the choice.
-- **Joined placebo runs** and the remaining config-study experiments (IQ3_S reviewer, Qwen-only best setup, long
-  context, sampling, given vs hidden tests, OpenCode loop): planned, waiting for the owner's go.
+- **Joined placebo runs**: one run stopped after 3 tasks and was not rerun. Low value now: at 4 rounds the real
+  review is itself within noise of DeepSeek alone.
+- The remaining config-study experiments (IQ3_S reviewer, Qwen-only best setup, long context, sampling, given vs
+  hidden tests, OpenCode loop): planned, waiting for the owner's go.
+- **Rounds-study follow-ups** ([rounds-study](rounds-study.md)): more seeds (3-4) for solo and review at 4 rounds on
+  the 12 hard tasks, where 1-2 tasks is noise at 2 seeds; a replication with Claude as the writer, since the four-attempt cap in ~/.claude rests on DeepSeek only. A no-progress stop (stop at the first repeated
+  failure) was replayed: it saves 4% of rounds and loses 11 solves, so it is not adopted.
 - **Escalation** (Qwen3.8 first, DeepSeek only when it fails): simulated at 27.7 of 29 and 6.6 vs 9.5 min per solved
   task, but the simulation used the hidden tests as the trigger, so it's an upper bound.
 - **Host hangs** (Nov 13–22) and the Nov 20 power cost split (C2 vs undervolting): unresolved.
