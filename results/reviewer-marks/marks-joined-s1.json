@@ -1,0 +1,8 @@
+{
+ "kt_cache_render": "The writer was least sure about these 5 lines when writing the file. Check them first, then the rest: line 1: `import java.util.LinkedHashMap`; line 103: `isDigit(c) -> {`; line 105: `i++`; line 142: `val sym: String = when {`; line 297: `if (cached != null) {`.",
+ "py_patcher": "The writer was least sure about these 5 lines when writing the file. Check them first, then the rest: line 110: `cur = []          # list of (text, quoted_flag) where quoted_flag means \"not subject to field splitting on further join\"`; line 280: `if body:`; line 363: `if target < orig_idx:`; line 422: `actual_str = actual`; line 554: `entry_lines = []    # for syntax: (sec, key, value)`.",
+ "py_release": "The writer was least sure about these 5 lines when writing the file. Check them first, then the rest: line 5: `import typing`; line 133: `class Comparator:`; line 157: `def _match_single(comp, v):`; line 241: `return []  # impossible? treat as none`; line 652: `nodes = [node]`.",
+ "py_scheduler": "The writer was least sure about these 5 lines when writing the file. Check them first, then the rest: line 2: `import calendar`; line 14: `}`; line 19: `if token == \"\":`; line 131: `days_ok_dom = dom[0]`; line 243: `import copy`.",
+ "sh_log_report": "The writer was least sure about these 5 lines when writing the file. Check them first, then the rest: line 159: `FS=\"\"`; line 162: `err=0`; line 326: `cnt++`; line 369: `local rs`; line 379: `:`.",
+ "sh_ops": "The writer was least sure about these 5 lines when writing the file. Check them first, then the rest: line 103: `exit(1)`; line 140: `*)`; line 209: `fi`; line 280: `local -a matched=()`; line 375: `local name path`."
+}

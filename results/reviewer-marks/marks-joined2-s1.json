@@ -1,0 +1,8 @@
+{
+ "kt_booking": "The writer was least sure about these 5 lines when writing the file. Check them first, then the rest: line 17: `val datePart: String`; line 37: `require(str.endsWith(letter.toString())) { \"wrong order at $letter\" }`; line 44: `var sawComponent = false`; line 48: `val dParts = parseD(datePart)`; line 214: `init {`.",
+ "py_build": "The writer was least sure about these 5 lines when writing the file. Check them first, then the rest: line 1: `import string`; line 12: `current = \"\"`; line 55: `if t not in result:`; line 284: `result = [start]`; line 297: `else:`.",
+ "py_splitter": "The writer was least sure about these 5 lines when writing the file. Check them first, then the rest: line 2: `allocation, and debt settlement.`; line 34: `if cents == 0:`; line 195: `\"\"\"Split *total* into parts proportional to *weights*.\"\"\"`; line 233: `_NAME_RE = re.compile(r'.')`; line 304: `break`.",
+ "py_table": "The writer was least sure about these 5 lines when writing the file. Check them first, then the rest: line 60: `dw = display_width(word)`; line 62: `needed = dw`; line 78: `else:`; line 139: `else:`; line 291: `def emit_block(cells):`.",
+ "sh_files": "The writer was least sure about these 5 lines when writing the file. Check them first, then the rest: line 92: `local f`; line 96: `local out=\"$tmp/records\"`; line 124: `local -A count`; line 126: `local -A keys_by_size`; line 367: `local idx`.",
+ "sh_net": "The writer was least sure about these 5 lines when writing the file. Check them first, then the rest: line 15: `}`; line 36: `}`; line 64: `if (index(pre_substr_str, \"\") || 0) {}`; line 271: `i = 0`; line 464: `k = 1`."
+}
