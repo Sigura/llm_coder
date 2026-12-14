@@ -746,14 +746,22 @@ C1 fresh start, C3 regressed tests named in the feedback, C4 six rounds (with an
 scenario as one setup, C2 a probe run as feedback. Jobs `llm_coder-job-20261213-115241` (C1, C3: 35 runs) and
 `-115243` (C4, C5, C2 after the seeds 3-4 job `-114236`). All three share DeepSeek, so every run is under load.
 
-Harder tasks, seed 1, all arms done (Dec 14, 00:24). Solved of 12 by round 4: control 11 and 11 (stored and
-sample 2), fresh start 8 and 9, regressed names 10 and 9. Of the 7 task-runs that failed round 2, against control
-sample 2 (only arm / only control): fresh start 1/4 (p = 0.38) and 1/3 (p = 0.62), regressed names 0/1 (p = 1.00)
-and 1/3 (p = 0.62); control sample 1 against sample 2: 0/1. Fresh start is behind by 2-3 tasks, not yet beyond
-noise (rule 10). Seed 2 and the small tasks are still running. Table: `python3 results/fresh-start/table.py`.
+Harder tasks, seeds 1-2, all arms done (Dec 14, 09:59). Solved of 12 by round 4, seed 1 / seed 2:
 
-Seeds 3-4, seed 3 (`results/rounds-seeds34`, not in this branch yet), solved of 6 at N=1-4: DeepSeek alone
-2, 3, 4, 5 (joined) and 2, 2, 5, 5 (joined2); with Qwen3.8 review 1, 2, 3, 4 (joined).
+| arm | sample 1 | sample 2 |
+|---|---|---|
+| control | 11 / 8 (stored) | 11 / 9 |
+| fresh start | 8 / 9 | 9 / 9 |
+| regressed names | 10 / 9 | 9 / 7 |
+
+Of the 14 task-runs that failed round 2, against control sample 2 (only arm / only control, sign test): fresh
+start 2/5 (p = 0.45) and 2/4 (p = 0.69); regressed names 1/2 (p = 1.00) and 2/6 (p = 0.29). Noise, control sample
+1 against sample 2: 1/2 (p = 1.00). No arm is beyond noise on the harder tasks (rule 10). The small tasks are
+still running. Table: `python3 results/fresh-start/table.py`.
+
+Seeds 3-4 (`results/rounds-seeds34`, not in this branch yet), solved of 6 at N=1-4, one sample each:
+DeepSeek alone seed 3: 2, 3, 4, 5 (joined) and 2, 2, 5, 5 (joined2); seed 4: 1, 4, 4, 4 and 2, 3, 5, 6. With
+Qwen3.8 review seed 3: 1, 2, 3, 4 (joined) and 1, 3, 6, 6 (joined2); seed 4 still running.
 
 C4, C5, C2: no finished run yet.
 
