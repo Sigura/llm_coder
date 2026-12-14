@@ -1,6 +1,6 @@
 # Prompt repetition (D1-D3)
 
-Does it help to send the model its prompt twice? Status Dec 13: queued behind the C1-C5 jobs, no results yet.
+Does it help to send the model its prompt twice? Status Dec 14: starts when the C1/C3 job ends (job `llm_coder-job-20261214-222314`), no results yet.
 
 ## The idea and the paper
 

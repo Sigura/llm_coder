@@ -1,0 +1,1 @@
+- 2026-12-14 22:23: D no longer waits for C4 (six-rounds:8), only for the C1/C3 job (fresh-start:30, after the C1 and C3 small seed 3 cuts). That job's DeepSeek slot would sit idle until C4 ends; C2/C4/C5 keep the other slot. Job `llm_coder-job-20261214-222314` (was `-20261213-144717`, then `-20261214-213121`, `-214545`).
