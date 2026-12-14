@@ -81,7 +81,7 @@ with three other jobs on DeepSeek. Files in `results/prompt-repeat/smoke`.
 
 ```
 EVAL=.../burnish-repeat/eval/coding STORED=~/burnish/eval/coding/results stack/scripts/rounds-next.sh repsmoke  # flag check
-EVAL=... STORED=... stack/scripts/REPEAT_SETS="joined joined2" rounds-next.sh repeat  # D1 (harder tasks); `repshort` (D3 short prompts) if D1 shows a sign
+REPEAT_SETS="joined joined2" EVAL=... STORED=... stack/scripts/rounds-next.sh repeat  # D1 (harder tasks); `repshort` (D3 short prompts) if D1 shows a sign
 REPEAT_SETS=small EVAL=... STORED=... stack/scripts/rounds-next.sh repeat  # D1 on the 29 small tasks (not run)
 python3 results/prompt-repeat/table.py                                   # all D tables
 ```
