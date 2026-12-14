@@ -1,0 +1,122 @@
+{
+ "args": {
+  "url": "http://172.17.0.1:8080",
+  "model": "deepseek-v4.1-flash",
+  "label": "fresh-start-ctl-small-s2-r2",
+  "tasks": "*",
+  "exclude": null,
+  "task_dir": "/home/sigura/llm_coder/llm/worktrees/burnish-loop/eval/coding/tasks",
+  "langs": "python,bash,kotlin",
+  "attempts": 4,
+  "seed": 102,
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "top_k": null,
+  "min_p": null,
+  "presence_penalty": null,
+  "repeat_penalty": null,
+  "max_tokens": 32768,
+  "review_url": null,
+  "review_model": null,
+  "review_think": false,
+  "review_max_tokens": 600,
+  "review_temperature": 0.2,
+  "feedback": "off",
+  "feedback_rounds": 2,
+  "feedback_before_review": false,
+  "review_when": "always",
+  "replay_first": "/home/sigura/burnish/eval/coding/results/20261205-235233-deepseek-v4.1-flash-kt-solo-a3-s2.json",
+  "replay_attempts": 2,
+  "keep_best": false,
+  "logprobs_from": 0,
+  "visible_tests": null,
+  "test_report": true,
+  "feedback_extra": null,
+  "replay_draft": false,
+  "review_extra": null,
+  "review_marks": 0,
+  "test_draft": false,
+  "fresh_start": false,
+  "regressed_tests": false,
+  "probe_url": null,
+  "probe_model": null,
+  "probe_key_file": null,
+  "probe_count": 8,
+  "probe_max_tokens": 3000,
+  "out_dir": "/home/sigura/llm_coder/llm/worktrees/loop-experiments/results/fresh-start",
+  "system_extra": null,
+  "review_placebo": false,
+  "context_pad": 0,
+  "pad_dir": null,
+  "think_retry": false,
+  "meta": [
+   "study=rounds-loop",
+   "engine=kt",
+   "build=fp8"
+  ],
+  "no_think": true,
+  "key_file": "/home/sigura/llm_coder/llm/secrets/deepseek-v4.1-flash-1017.key",
+  "review_key_file": null,
+  "ref": false,
+  "rescore": null
+ },
+ "meta": {
+  "started": "2026-12-14 16:03:58",
+  "study": "rounds-loop",
+  "engine": "kt",
+  "build": "fp8",
+  "server": {
+   "url": "http://172.17.0.1:8080",
+   "/props": "error: HTTP Error 404: Not Found",
+   "/get_server_info": {
+    "model_path": "/home/sigura/llm_coder/llm/models/deepseek-v4.1-flash-1017-fp8/08c8657f02291e11b6f6b63e0e16014f8e748518",
+    "version": "0.5.24.dev410+g3edea93cb",
+    "quantization": null,
+    "kv_cache_dtype": "fp8_e4m3",
+    "context_length": 655360,
+    "chunked_prefill_size": 16384
+   },
+   "/v1/models": [
+    "deepseek-v4.1-flash"
+   ]
+  },
+  "tools": {
+   "python3": "Python 3.15.2 (/home/sigura/.devbox/conda/envs/llm_coder/bin/python3)",
+   "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu) (/usr/bin/bash)",
+   "awk": "mawk 1.3.4 20240123 (/usr/bin/awk)",
+   "kotlinc": "info: kotlinc-jvm 2.4.255-SNAPSHOT (JRE 21.0.10-internal-adhoc.rattler.src) (/home/sigura/.devbox/conda/envs/llm_coder/bin/kotlinc)",
+   "java": "openjdk version \"21.0.10-internal\" 2026-01-20 (/home/sigura/.devbox/conda/envs/llm_coder/bin/java)",
+   "node": "v22.23.4 (/usr/bin/node)",
+   "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (/usr/bin/gcc)",
+   "g++": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (/usr/bin/g++)",
+   "glslangValidator": "Glslang Version: 11:15.1.0 (/usr/bin/glslangValidator)"
+  }
+ },
+ "results": [
+  {
+   "id": "kt_fix_money",
+   "lang": "kotlin",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "7/7 passed",
+     "seconds": 79.1,
+     "completion_tokens": 623,
+     "prompt_tokens": 561,
+     "reply": "```kotlin\nimport java.math.BigDecimal\nimport java.math.RoundingMode\n\nclass Ledger {\n    private val balances = HashMap<String, BigDecimal>()\n    private val log = HashMap<String, MutableList<BigDecimal>>()\n\n    private fun validate(amount: BigDecimal, field: String = \"amount\"): BigDecimal {\n        if (amount.scale() > 2) throw IllegalArgumentException(\"$field must have at most 2 decimal places\")\n        val normalized = amount.setScale(2, RoundingMode.UNNECESSARY)\n        return normalized\n    }\n\n    private fun requirePositive(amount: BigDecimal) {\n        if (amount.signum() <= 0) throw IllegalArgumentException(\"amount must be positive\")\n    }\n\n    fun openAccount(id: String, initial: BigDecimal = BigDecimal.ZERO) {\n        if (balances.containsKey(id)) throw IllegalArgumentException(\"account already exists: $id\")\n        val value = validate(initial, \"initial\")\n        if (value.signum() < 0) throw IllegalArgumentException(\"initial balance must not be negative\")\n        balances[id] = value\n        log[id] = mutableListOf()\n    }\n\n    fun balance(id: String): BigDecimal =\n        balances[id] ?: throw NoSuchElementException(\"unknown account: $id\")\n\n    fun transfer(from: String, to: String, amount: BigDecimal) {\n        val a = validate(amount)\n        requirePositive(a)\n        val fromBalance = balances[from] ?: throw NoSuchElementException(\"unknown account: $from\")\n        val toBalance = balances[to] ?: throw NoSuchElementException(\"unknown account: $to\")\n        if (fromBalance < a) throw IllegalStateException(\"insufficient funds\")\n        balances[from] = fromBalance - a\n        balances[to] = toBalance + a\n        log.getValue(from).add(a.negate())\n        log.getValue(to).add(a)\n    }\n\n    fun history(id: String): List<BigDecimal> =\n        log[id]?.toList() ?: throw NoSuchElementException(\"unknown account: $id\")\n\n    companion object {\n        fun split(total: BigDecimal, n: Int): List<BigDecimal> {\n            if (n <= 0) throw IllegalArgumentException(\"n must be positive\")\n            val normalized = if (total.scale() > 2)\n                throw IllegalArgumentException(\"total must have at most 2 decimal places\")\n            else\n                total.setScale(2, RoundingMode.UNNECESSARY)\n            if (normalized.signum() < 0) throw IllegalArgumentException(\"total must not be negative\")\n\n            val cents = normalized.movePointRight(2).longValueExact()\n            val base = cents / n\n            val remainder = cents % n\n            return List(n) { i ->\n                val partCents = if (i < remainder) base + 1 else base\n                BigDecimal(partCents).movePointLeft(2).setScale(2)\n            }\n        }\n    }\n}\n```",
+     "replayed": true,
+     "tests": {
+      "no drift": true,
+      "scale normalized": true,
+      "overdraft atomic": true,
+      "exact balance allowed": true,
+      "history": true,
+      "validation": true,
+      "split": true
+     }
+    }
+   ]
+  }
+ ]
+}

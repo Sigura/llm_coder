@@ -745,6 +745,7 @@ Limits:
 C1 fresh start, C3 regressed tests named in the feedback, C4 six rounds (with and without review), C5 the best
 scenario as one setup, C2 a probe run as feedback. Jobs `llm_coder-job-20261213-115241` (C1, C3: 35 runs) and
 `-115243` (C4, C5, C2 after the seeds 3-4 job `-114236`). All three share DeepSeek, so every run is under load.
+A DeepSeek OOM on Dec 14 stopped the first and the seeds 3-4 job; they resumed as `-20261214-130128` and `-130131`.
 
 Harder tasks, seeds 1-2, all arms done (Dec 14, 09:59). Solved of 12 by round 4, seed 1 / seed 2:
 
@@ -756,8 +757,14 @@ Harder tasks, seeds 1-2, all arms done (Dec 14, 09:59). Solved of 12 by round 4,
 
 Of the 14 task-runs that failed round 2, against control sample 2 (only arm / only control, sign test): fresh
 start 2/5 (p = 0.45) and 2/4 (p = 0.69); regressed names 1/2 (p = 1.00) and 2/6 (p = 0.29). Noise, control sample
-1 against sample 2: 1/2 (p = 1.00). No arm is beyond noise on the harder tasks (rule 10). The small tasks are
-still running. Table: `python3 results/fresh-start/table.py`.
+1 against sample 2: 1/2 (p = 1.00). No arm is beyond noise on the harder tasks (rule 10). Table:
+`python3 results/fresh-start/table.py`.
+
+Small tasks, seed 1, all arms done (Dec 14, 16:03). Solved of 29 by round 4, sample 1 / sample 2: control 26 / 26
+(sample 1 stored), fresh start 26 / 26, regressed names 29 / 27. Of the 8 task-runs that failed round 2, against
+control sample 2: fresh start 2/2 (p = 1.00) and 1/1 (p = 1.00); regressed names 3/0 (p = 0.25) and 1/0 (p = 1.00).
+The regressed-names gain is not from C3: no small run had a regression to name (0 blocks after rounds 2 and 3), so
+those prompts were the control's. Seeds 2-3 of the small tasks are still running.
 
 Seeds 3-4 (`results/rounds-seeds34`, not in this branch yet), solved of 6 at N=1-4, one sample each:
 DeepSeek alone seed 3: 2, 3, 4, 5 (joined) and 2, 2, 5, 5 (joined2); seed 4: 1, 4, 4, 4 and 2, 3, 5, 6. With
