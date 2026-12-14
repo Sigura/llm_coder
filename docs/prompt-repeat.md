@@ -1,6 +1,6 @@
 # Prompt repetition (D1-D3)
 
-Does it help to send the model its prompt twice? Status Dec 14: starts when the C1/C3 job ends (job `llm_coder-job-20261214-222314`), no results yet.
+Does it help to send the model its prompt twice? Status Dec 14: starts when the C1/C3 job ends (job `llm_coder-job-20261214-224624`), no results yet.
 
 ## The idea and the paper
 
@@ -51,12 +51,13 @@ Not queued yet.
 
 ## D3: the reviewer and short prompts
 
-- Reviewer: the B1 design (24 stored round-1 drafts of the harder tasks, one Qwen3.8 review and one DeepSeek
+- Reviewer (cut Dec 14: review shows no gain in B1-B3 and is not the default, so this cannot change a decision):
+  the B1 design (24 stored round-1 drafts of the harder tasks, one Qwen3.8 review and one DeepSeek
   revision), control and the reviewer's input twice, two samples each. Counts: solved after the revision, passing
   drafts broken by the review.
 - Short prompts: the 5 small tasks with the shortest prompts (213-285 tokens in the stored solo run s1:
   py_e_config_merge, py_e_duration, sh_e_ext_count, py_e_flatten, py_e_logstats), seeds 1-5, control and repeat,
-  round 1.
+  round 1. In the stored solo runs s1-s3, round 1 passes 2-3 of these 5 per seed, so there is room for a gain.
 
 Tables: pending.
 
@@ -77,7 +78,7 @@ with three other jobs on DeepSeek. Files in `results/prompt-repeat/smoke`.
 
 ```
 EVAL=.../burnish-repeat/eval/coding STORED=~/burnish/eval/coding/results stack/scripts/rounds-next.sh repsmoke  # flag check
-EVAL=... STORED=... stack/scripts/rounds-next.sh repeat repshort reprev  # D1 (harder and new sets), then D3
+EVAL=... STORED=... stack/scripts/rounds-next.sh repeat repshort  # D1 (harder and new sets), then D3 short prompts
 REPEAT_SETS=small EVAL=... STORED=... stack/scripts/rounds-next.sh repeat  # D1 on the 29 small tasks (not run)
 python3 results/prompt-repeat/table.py                                   # all D tables
 ```
