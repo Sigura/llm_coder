@@ -767,12 +767,16 @@ The regressed-names gain is not from C3: no small run had a regression to name (
 those prompts were the control's. Seeds 2-3 of the small tasks are still running.
 
 Cut on Dec 14, 21:31: C1 small seed 3. Seeds 1-2 against control sample 2 are 4/3 and 1/1; even 6/0 on seed 3
-gives p = 0.09 and 0.07, so the result cannot change (rule 10). C2 now runs before C4 and C5. Jobs:
+gives p = 0.09 and 0.07, so the result cannot change (rule 10). C3 small seed 3 and its control were cut at 21:46:
+C3 sent 3 blocks in 22 small task-runs, and a named test passed again no more often than without a block (after
+round 2: small 1 of 2 against the control's 2 of 2; harder 3 of 4 and 2 of 4 against 2 of 4). C2 now runs before C4
+and C5. Jobs:
 `llm_coder-job-20261214-213116` (C3, control), `-213118` (C2, C4, C5). Notes: `results/fresh-start/queue-notes.md`.
 
-Seeds 3-4 (`results/rounds-seeds34`, not in this branch yet), solved of 6 at N=1-4, one sample each:
+Seeds 3-4 (`results/rounds-seeds34`, done Dec 14, 22:05), solved of 6 at N=1-4, one sample each:
 DeepSeek alone seed 3: 2, 3, 4, 5 (joined) and 2, 2, 5, 5 (joined2); seed 4: 1, 4, 4, 4 and 2, 3, 5, 6. With
-Qwen3.8 review seed 3: 1, 2, 3, 4 (joined) and 1, 3, 6, 6 (joined2); seed 4 still running.
+Qwen3.8 review seed 3: 1, 2, 3, 4 (joined) and 1, 3, 6, 6 (joined2); seed 4: 1, 3, 5, 6 and 2, 4, 5, 5. Summed over
+the 24 task-runs at N=2 / N=4: alone 12 / 20, with review 12 / 21. Review is within noise here too (rule 10).
 
 C4, C5, C2: no finished run yet.
 
