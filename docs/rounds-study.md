@@ -771,7 +771,9 @@ gives p = 0.09 and 0.07, so the result cannot change (rule 10). C3 small seed 3 
 C3 sent 3 blocks in 22 small task-runs, and a named test passed again no more often than without a block (after
 round 2: small 1 of 2 against the control's 2 of 2; harder 3 of 4 and 2 of 4 against 2 of 4). C2 now runs before C4
 and C5. C5 small tasks cut at 22:45: the control solves 26-28 of 29, so C5 can gain at most 6 task-runs over 3
-seeds, and the gate's effect there is known (ff-study); the harder tasks decide C5. C4 with review cut at 22:50: review shows no gain (B1-B3,
+seeds, and the gate's effect there is known (ff-study); the harder tasks decide C5. C5 cut completely at 23:40: on the harder
+tasks the gate acts only on crash or syntax failures (2 of 60 classified), so C5 can differ from control by about
+one task, below the noise. C4 with review cut at 22:50: review shows no gain (B1-B3,
 seeds 3-4) and is not the default, so its rounds 5-6 cannot change a decision; C4 without review stays, now on seeds 1-4 (seeds 3-4 added at
 23:28: 9 task-runs unsolved at round 4 go live instead of 5). C2 sample 2 is conditional (23:35): sample 1 runs first, and
 sample 2 runs only if sample 1 shows a gain of 3+ task-runs, since it can only confirm an effect. Jobs:
