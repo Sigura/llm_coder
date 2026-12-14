@@ -1,6 +1,6 @@
 # Prompt repetition (D1-D3)
 
-Does it help to send the model its prompt twice? Status Dec 14: starts when the C1/C3 job ends (job `llm_coder-job-20261214-233204`), no results yet.
+Does it help to send the model its prompt twice? Status Dec 14: starts when the C1/C3 job ends (job `llm_coder-job-20261214-233438`), no results yet.
 
 ## The idea and the paper
 
@@ -58,7 +58,9 @@ Not queued yet.
   drafts broken by the review.
 - Short prompts: the 5 small tasks with the shortest prompts (213-285 tokens in the stored solo run s1:
   py_e_config_merge, py_e_duration, sh_e_ext_count, py_e_flatten, py_e_logstats), seeds 1-5, control and repeat,
-  round 1. In the stored solo runs s1-s3, round 1 passes 2-3 of these 5 per seed, so there is room for a gain.
+  round 1. In the stored solo runs s1-s3, round 1 passes 2-3 of these 5 per seed, so there is room for a gain. Conditional
+  since Dec 14: runs only if D1 shows a sign of a gain (repeat 2+ task-runs over control, overall or in the
+  shortest length group).
 
 Tables: pending.
 
@@ -79,7 +81,7 @@ with three other jobs on DeepSeek. Files in `results/prompt-repeat/smoke`.
 
 ```
 EVAL=.../burnish-repeat/eval/coding STORED=~/burnish/eval/coding/results stack/scripts/rounds-next.sh repsmoke  # flag check
-EVAL=... STORED=... stack/scripts/REPEAT_SETS="joined joined2" rounds-next.sh repeat repshort  # D1 (harder tasks), then D3 short prompts
+EVAL=... STORED=... stack/scripts/REPEAT_SETS="joined joined2" rounds-next.sh repeat  # D1 (harder tasks); `repshort` (D3 short prompts) if D1 shows a sign
 REPEAT_SETS=small EVAL=... STORED=... stack/scripts/rounds-next.sh repeat  # D1 on the 29 small tasks (not run)
 python3 results/prompt-repeat/table.py                                   # all D tables
 ```
