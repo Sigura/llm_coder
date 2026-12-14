@@ -1,6 +1,6 @@
 # Prompt repetition (D1-D3)
 
-Does it help to send the model its prompt twice? Status Dec 14: starts when the C1/C3 job ends (job `llm_coder-job-20261214-224624`), no results yet.
+Does it help to send the model its prompt twice? Status Dec 14: starts when the C1/C3 job ends (job `llm_coder-job-20261214-233204`), no results yet.
 
 ## The idea and the paper
 
@@ -37,7 +37,8 @@ Question: does a repeated prompt solve more tasks in round 1, and does the effec
 Design: DeepSeek alone, the settings of the stored solo runs (temperature 1.0, top-p 1.0, no thinking), one round,
 hidden tests. Arms per set and seed, in this order: control sample 1 (seed), repeat, padding, control sample 2
 (seed + 100). Sets: the 12 harder tasks (joined, joined2) seeds 1-2 and the 8 new tasks (JavaScript, C, C++,
-GLSL) seeds 1-2. The 29 small tasks are cut for time (about 28 h); `REPEAT_SETS="small"` runs them later if the
+GLSL) seeds 1-2; the new tasks were cut on Dec 14 (pilot round 1 solved 6 of 8, so at most 2 per seed to gain, at
+the noise line). The 29 small tasks are cut for time (about 28 h); `REPEAT_SETS="small"` runs them later if the
 result calls for it. Repeat and padding get a second sample only where round 1 differs from
 control by 3 or more tasks on a set. Length groups: all tasks sorted by the control-1 prompt tokens, three groups of
 equal size; the table gives the borders.
@@ -78,7 +79,7 @@ with three other jobs on DeepSeek. Files in `results/prompt-repeat/smoke`.
 
 ```
 EVAL=.../burnish-repeat/eval/coding STORED=~/burnish/eval/coding/results stack/scripts/rounds-next.sh repsmoke  # flag check
-EVAL=... STORED=... stack/scripts/rounds-next.sh repeat repshort  # D1 (harder and new sets), then D3 short prompts
+EVAL=... STORED=... stack/scripts/REPEAT_SETS="joined joined2" rounds-next.sh repeat repshort  # D1 (harder tasks), then D3 short prompts
 REPEAT_SETS=small EVAL=... STORED=... stack/scripts/rounds-next.sh repeat  # D1 on the 29 small tasks (not run)
 python3 results/prompt-repeat/table.py                                   # all D tables
 ```
