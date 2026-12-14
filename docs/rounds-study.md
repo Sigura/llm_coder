@@ -766,6 +766,10 @@ control sample 2: fresh start 2/2 (p = 1.00) and 1/1 (p = 1.00); regressed names
 The regressed-names gain is not from C3: no small run had a regression to name (0 blocks after rounds 2 and 3), so
 those prompts were the control's. Seeds 2-3 of the small tasks are still running.
 
+Cut on Dec 14, 21:31: C1 small seed 3. Seeds 1-2 against control sample 2 are 4/3 and 1/1; even 6/0 on seed 3
+gives p = 0.09 and 0.07, so the result cannot change (rule 10). C2 now runs before C4 and C5. Jobs:
+`llm_coder-job-20261214-213116` (C3, control), `-213118` (C2, C4, C5). Notes: `results/fresh-start/queue-notes.md`.
+
 Seeds 3-4 (`results/rounds-seeds34`, not in this branch yet), solved of 6 at N=1-4, one sample each:
 DeepSeek alone seed 3: 2, 3, 4, 5 (joined) and 2, 2, 5, 5 (joined2); seed 4: 1, 4, 4, 4 and 2, 3, 5, 6. With
 Qwen3.8 review seed 3: 1, 2, 3, 4 (joined) and 1, 3, 6, 6 (joined2); seed 4 still running.

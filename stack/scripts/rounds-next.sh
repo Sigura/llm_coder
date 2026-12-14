@@ -29,8 +29,8 @@
 #            hidden test output); two samples (sample 2 with seed + 100).
 # Stored attempts are replayed (re-tested with the current tests), the rest call the model; no keep-best guard.
 # Studies and runs go one at a time. A finished run (result file present) is skipped. With AFTER=DIR:N the script
-# first waits until DIR holds N result files (the previous job's runs). DeepSeek's load is sampled every 30 s into
-# each study's server-load.tsv.
+# first waits until DIR holds N result files (the previous job's runs). SKIP=REGEX drops the runs whose label matches
+# (a study cut early). DeepSeek's load is sampled every 30 s into each study's server-load.tsv.
 set -euo pipefail
 
 (( $# )) || { echo "usage: rounds-next.sh small|visible|pointer|pilot|onfail|marks|full|loop|six|sixrev|whole|probe ..." >&2; exit 1; }
@@ -262,6 +262,10 @@ for study in "$@"; do
         IFS='|' read -r label setup task_dir langs seed stored replay attempts extra <<<"$run"
         if compgen -G "$OUT/2*-$label.json" > /dev/null; then
             echo "== $label: done, skipped"
+            continue
+        fi
+        if [[ -n ${SKIP:-} && $label =~ $SKIP ]]; then
+            echo "== $label: cut (SKIP), skipped"
             continue
         fi
         review=() replay_args=() extra_args=()
