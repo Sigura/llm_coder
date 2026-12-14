@@ -764,7 +764,23 @@ Small tasks, seed 1, all arms done (Dec 14, 16:03). Solved of 29 by round 4, sam
 (sample 1 stored), fresh start 26 / 26, regressed names 29 / 27. Of the 8 task-runs that failed round 2, against
 control sample 2: fresh start 2/2 (p = 1.00) and 1/1 (p = 1.00); regressed names 3/0 (p = 0.25) and 1/0 (p = 1.00).
 The regressed-names gain is not from C3: no small run had a regression to name (0 blocks after rounds 2 and 3), so
-those prompts were the control's. Seeds 2-3 of the small tasks are still running.
+those prompts were the control's.
+
+Small tasks, seeds 1-2, all arms done (Dec 15, 00:14; seed 3 cut, see below). Solved of 29 by round 4, seed 1 / seed 2:
+
+| arm | sample 1 | sample 2 |
+|---|---|---|
+| control | 26 / 27 (stored) | 26 / 27 |
+| fresh start | 26 / 28 | 26 / 27 |
+| regressed names | 29 / 27 | 27 / 28 |
+
+Of the 14 task-runs that failed round 2, against control sample 2 (only arm / only control): fresh start 4/3 and 1/1
+(p = 1.00); regressed names 4/1 (p = 0.38) and 2/0 (p = 0.50). Noise, control sample 1 against sample 2: 3/3. C3 sent
+a block 5 times in 36 small task-runs; a named test passed again 3 of 4 times after round 2, the control got the same
+tests back 4 of 4 times without a block.
+
+C1 and C3 result: no gain beyond noise on either task set (rule 10). A fresh start does not beat continuing the
+conversation, and naming regressed tests does not bring them back more often than the next round does by itself.
 
 Cut on Dec 14, 21:31: C1 small seed 3. Seeds 1-2 against control sample 2 are 4/3 and 1/1; even 6/0 on seed 3
 gives p = 0.09 and 0.07, so the result cannot change (rule 10). C3 small seed 3 and its control were cut at 21:46:
