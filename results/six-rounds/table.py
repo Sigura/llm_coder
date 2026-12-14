@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tables for C4 in docs/rounds-study.md: the stored 4-round runs on the 12 harder tasks (seeds 1-2) continued to 6
+"""Tables for C4 in docs/rounds-study.md: the stored 4-round runs on the 12 harder tasks (seeds 1-4; 3-4 from results/rounds-seeds34) continued to 6
 rounds with the same settings (--keep-best). Recounts from the result files.
 Usage: python3 results/six-rounds/table.py [--diffs DIR] (diffs of every task-run first solved in round 5 or 6)."""
 import argparse
@@ -38,7 +38,7 @@ def main():
           + " | ".join(f"min/solved N={n}" for n in NS) + " |\n|---|---|" + "---|" * (2 * len(NS) + 2))
     for setup, name in SETUPS.items():
         rows = []
-        for seed in ("1", "2"):
+        for seed in ("1", "2", "3", "4"):
             rs = [r for s in ("joined", "joined2") for r in runs.get((setup, s, seed), {}).get("results", [])]
             if len(rs) != 12:
                 if rs or any(k[0] == setup for k in runs):
@@ -50,7 +50,7 @@ def main():
             rows.append((solved, q, mins))
             print(f"| {name} | {seed} | " + " | ".join(str(solved[n]) for n in NS) + f" | {q[4]:.3f} | {q[6]:.3f} | "
                   + " | ".join(f"{mins[n] / solved[n]:.1f}" if solved[n] else "—" for n in NS) + " |")
-        if len(rows) == 2:
+        if len(rows) > 1:
             print(f"| {name} | mean | " + " | ".join(f"{mean(s[n] for s, _, _ in rows):.1f}" for n in NS)
                   + f" | {mean(q[4] for _, q, _ in rows):.3f} | {mean(q[6] for _, q, _ in rows):.3f} | "
                   + " | ".join(f"{sum(m[n] for *_, m in rows) / sum(s[n] for s, _, _ in rows):.1f}" for n in NS) + " |")

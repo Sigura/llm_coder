@@ -20,7 +20,8 @@
 #   loop:    (C1, C3) DeepSeek alone rounds 1-2 replayed, live rounds 3-4 in three arms per stored run, in this order:
 #            control (sample 2, seed + 100), fresh start (--fresh-start) and regressed-test names (--regressed-tests),
 #            two samples each (sample 2 with seed + 100); 12 harder tasks s1-2 and 29 small tasks s1-3.
-#   six:     (C4) the stored 4-round solo runs on the 12 harder tasks (s1-2) to 6 rounds, with --keep-best as stored.
+#   six:     (C4) the stored 4-round solo runs on the 12 harder tasks (s1-4; s3-4 from results/rounds-seeds34) to 6
+#            rounds, with --keep-best as stored.
 #   sixrev:  (C4) the same for the stored 4-round DS + Qwen3.8 review runs.
 #   whole:   (C5) DeepSeek alone fresh, compile gate (--feedback compile), 4 rounds, no keep-best; 12 harder tasks s1-2
 #            and 29 small tasks s1-3.
@@ -169,6 +170,12 @@ plan() {
             [[ $setup = "$want" ]] || continue
             file=$(compgen -G "$REPO/results/rounds-study/2*-rounds-$setup-$set-s$seed.json")
             RUNS+=("six-rounds-$setup-$set-s$seed|$setup|$JOINED/tasks-$set|python,bash,kotlin|$seed|$file|4|6|--keep-best")
+        done
+        for seed in 3 4; do
+            for set in joined joined2; do
+                file=$(compgen -G "$REPO/results/rounds-seeds34/2*-rounds-$want-$set-s$seed.json")
+                RUNS+=("six-rounds-$want-$set-s$seed|$want|$JOINED/tasks-$set|python,bash,kotlin|$seed|$file|4|6|--keep-best")
+            done
         done
         ;;
     whole)
