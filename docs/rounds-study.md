@@ -776,7 +776,7 @@ Small tasks, seeds 1-2, all arms done (Dec 15, 00:14; seed 3 cut, see below). So
 
 Of the 14 task-runs that failed round 2, against control sample 2 (only arm / only control): fresh start 4/3 and 1/1
 (p = 1.00); regressed names 4/1 (p = 0.38) and 2/0 (p = 0.50). Noise, control sample 1 against sample 2: 3/3. C3 sent
-a block 5 times in 36 small task-runs; a named test passed again 3 of 4 times after round 2, the control got the same
+a block in 5 of 37 fed rounds; a named test passed again 3 of 4 times after round 2, the control got the same
 tests back 4 of 4 times without a block.
 
 C1 and C3 result: no gain beyond noise on either task set (rule 10). A fresh start does not beat continuing the
