@@ -770,7 +770,9 @@ Cut on Dec 14, 21:31: C1 small seed 3. Seeds 1-2 against control sample 2 are 4/
 gives p = 0.09 and 0.07, so the result cannot change (rule 10). C3 small seed 3 and its control were cut at 21:46:
 C3 sent 3 blocks in 22 small task-runs, and a named test passed again no more often than without a block (after
 round 2: small 1 of 2 against the control's 2 of 2; harder 3 of 4 and 2 of 4 against 2 of 4). C2 now runs before C4
-and C5. Jobs:
+and C5. C5 small tasks cut at 22:45: the control solves 26-28 of 29, so C5 can gain at most 6 task-runs over 3
+seeds, and the gate's effect there is known (ff-study); the harder tasks decide C5. C4 with review cut at 22:50: review shows no gain (B1-B3,
+seeds 3-4) and is not the default, so its rounds 5-6 cannot change a decision; C4 without review stays. Jobs:
 `llm_coder-job-20261214-213116` (C3, control), `-213118` (C2, C4, C5). Notes: `results/fresh-start/queue-notes.md`.
 
 Seeds 3-4 (`results/rounds-seeds34`, done Dec 14, 22:05), solved of 6 at N=1-4, one sample each:
