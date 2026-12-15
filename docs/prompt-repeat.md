@@ -1,6 +1,6 @@
 # Prompt repetition (D1-D3)
 
-Does it help to send the model its prompt twice? Status Dec 14: starts when the C1/C3 job ends (job `llm_coder-job-20261214-233438`), no results yet.
+Does it help to send the model its prompt twice? Status Dec 14: starts when the C1/C3 job ends (job `llm_coder-job-20261215-062204`), first results below.
 
 ## The idea and the paper
 
@@ -39,11 +39,14 @@ hidden tests. Arms per set and seed, in this order: control sample 1 (seed), rep
 (seed + 100). Sets: the 12 harder tasks (joined, joined2) seeds 1-2 and the 8 new tasks (JavaScript, C, C++,
 GLSL) seeds 1-2; the new tasks were cut on Dec 14 (pilot round 1 solved 6 of 8, so at most 2 per seed to gain, at
 the noise line). The 29 small tasks are cut for time (about 28 h); `REPEAT_SETS="small"` runs them later if the
-result calls for it. Repeat and padding get a second sample only where round 1 differs from
+result calls for it. Since Dec 15, 06:22, padding and control sample 2 on the remaining runs are conditional: they run only if repeat
+leads control 1 by 2+ task-runs (after joined s1-2 both have 3). Repeat and padding get a second sample only where round 1 differs from
 control by 3 or more tasks on a set. Length groups: all tasks sorted by the control-1 prompt tokens, three groups of
 equal size; the table gives the borders.
 
-Tables: pending.
+So far (round 1, solved of 6, joined set): seed 1 control 2 and 1, repeat 2, padding 1; seed 2 control 1,
+repeat 1. Repeat vs control 1: 1/1 on 12 task-runs. The two controls on seed 1 share no solved task (2/1), so round-1
+noise is as large as any arm difference. Table: `python3 results/prompt-repeat/table.py`.
 
 ## D2: repeat inside the full loop
 
