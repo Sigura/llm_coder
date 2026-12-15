@@ -1,0 +1,240 @@
+{
+ "args": {
+  "url": "http://172.17.0.1:8080",
+  "model": "deepseek-v4.1-flash",
+  "label": "prompt-repeat-short-rep-s1",
+  "tasks": "*",
+  "exclude": null,
+  "task_dir": "/home/sigura/llm_coder/llm/worktrees/prompt-repeat/results/prompt-repeat/short-tasks",
+  "langs": "python,bash,kotlin",
+  "attempts": 1,
+  "seed": 1,
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "top_k": null,
+  "min_p": null,
+  "presence_penalty": null,
+  "repeat_penalty": null,
+  "max_tokens": 32768,
+  "review_url": null,
+  "review_model": null,
+  "review_think": false,
+  "review_max_tokens": 600,
+  "review_temperature": 0.2,
+  "feedback": "off",
+  "feedback_rounds": 2,
+  "feedback_before_review": false,
+  "review_when": "always",
+  "replay_first": null,
+  "replay_attempts": 1,
+  "keep_best": false,
+  "logprobs_from": 0,
+  "visible_tests": null,
+  "test_report": true,
+  "feedback_extra": null,
+  "replay_draft": false,
+  "review_extra": null,
+  "review_marks": 0,
+  "test_draft": false,
+  "fresh_start": false,
+  "regressed_tests": false,
+  "probe_url": null,
+  "probe_model": null,
+  "probe_key_file": null,
+  "probe_count": 8,
+  "probe_max_tokens": 3000,
+  "out_dir": "/home/sigura/llm_coder/llm/worktrees/prompt-repeat/results/prompt-repeat",
+  "system_extra": null,
+  "review_placebo": false,
+  "context_pad": 0,
+  "pad_dir": null,
+  "repeat_prompt": "first",
+  "pad_prompt": null,
+  "think_retry": false,
+  "meta": [
+   "study=rounds-repshort",
+   "engine=kt",
+   "build=fp8"
+  ],
+  "no_think": true,
+  "key_file": "/home/sigura/llm_coder/llm/secrets/deepseek-v4.1-flash-1017.key",
+  "review_key_file": null,
+  "ref": false,
+  "rescore": null
+ },
+ "meta": {
+  "started": "2026-12-15 12:23:40",
+  "study": "rounds-repshort",
+  "engine": "kt",
+  "build": "fp8",
+  "server": {
+   "url": "http://172.17.0.1:8080",
+   "/props": "error: HTTP Error 404: Not Found",
+   "/get_server_info": {
+    "model_path": "/home/sigura/llm_coder/llm/models/deepseek-v4.1-flash-1017-fp8/08c8657f02291e11b6f6b63e0e16014f8e748518",
+    "version": "0.5.24.dev410+g3edea93cb",
+    "quantization": null,
+    "kv_cache_dtype": "fp8_e4m3",
+    "context_length": 655360,
+    "chunked_prefill_size": 16384
+   },
+   "/v1/models": [
+    "deepseek-v4.1-flash"
+   ]
+  },
+  "tools": {
+   "python3": "Python 3.15.2 (/home/sigura/.devbox/conda/envs/llm_coder/bin/python3)",
+   "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu) (/usr/bin/bash)",
+   "awk": "mawk 1.3.4 20240123 (/usr/bin/awk)",
+   "kotlinc": "info: kotlinc-jvm 2.4.255-SNAPSHOT (JRE 21.0.10-internal-adhoc.rattler.src) (/home/sigura/.devbox/conda/envs/llm_coder/bin/kotlinc)",
+   "java": "openjdk version \"21.0.10-internal\" 2026-01-20 (/home/sigura/.devbox/conda/envs/llm_coder/bin/java)",
+   "node": "v22.23.4 (/usr/bin/node)",
+   "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (/usr/bin/gcc)",
+   "g++": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (/usr/bin/g++)",
+   "glslangValidator": "Glslang Version: 11:15.1.0 (/usr/bin/glslangValidator)"
+  }
+ },
+ "summary": {
+  "all": {
+   "tasks": 5,
+   "pass@1": 2,
+   "tests@1": 3.683,
+   "capped": 0,
+   "seconds": 281.0,
+   "completion_tokens": 4126
+  },
+  "python": {
+   "tasks": 4,
+   "pass@1": 2,
+   "tests@1": 2.933,
+   "capped": 0,
+   "seconds": 248.5,
+   "completion_tokens": 3659
+  },
+  "bash": {
+   "tasks": 1,
+   "pass@1": 0,
+   "tests@1": 0.75,
+   "capped": 0,
+   "seconds": 32.5,
+   "completion_tokens": 467
+  }
+ },
+ "results": [
+  {
+   "id": "py_e_config_merge",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "7/7 passed",
+     "seconds": 42.3,
+     "completion_tokens": 579,
+     "prompt_tokens": 388,
+     "reply": "```python\nimport copy\n\n\ndef _deep_copy(value):\n    \"\"\"Return a deep copy of value (dicts and lists are copied recursively).\"\"\"\n    if isinstance(value, dict):\n        return {k: _deep_copy(v) for k, v in value.items()}\n    if isinstance(value, list):\n        return [_deep_copy(v) for v in value]\n    return copy.deepcopy(value)\n\n\ndef _apply_overrides(base, overrides):\n    \"\"\"Apply a sequence of override dicts onto the (already mutable) base dict in place.\"\"\"\n    for override in overrides:\n        if not isinstance(override, dict):\n            raise TypeError(\"overrides must be dicts\")\n        for key, value in override.items():\n            if isinstance(key, str) and key.endswith(\"+\") and len(key) > 1:\n                target = key[:-1]\n                # Append semantics.\n                if value is None:\n                    # None deletes the key entirely.\n                    base.pop(target, None)\n                    continue\n                if not isinstance(value, list):\n                    raise TypeError(\n                        \"append key %r requires a list value, got %s\"\n                        % (key, type(value).__name__)\n                    )\n                if target in base:\n                    existing = base[target]\n                    if not isinstance(existing, list):\n                        raise TypeError(\n                            \"cannot append to %r: base value is not a list\"\n                            % target\n                        )\n                    base[target] = existing + [_deep_copy(v) for v in value]\n                else:\n                    base[target] = [_deep_copy(v) for v in value]\n                continue\n\n            if value is None:\n                base.pop(key, None)\n                continue\n\n            existing = base.get(key)\n            if isinstance(value, dict) and isinstance(existing, dict):\n                # Merge recursively into a copy so inputs are untouched.\n                merged = _deep_copy(existing)\n                _apply_overrides(merged, (value,))\n                base[key] = merged\n            else:\n                base[key] = _deep_copy(value)\n\n\ndef merge(base: dict, *overrides: dict) -> dict:\n    \"\"\"Deep merge configuration layers; later layers win.\n\n    - Dicts merge recursively; other values replace.\n    - Override value ``None`` deletes the key.\n    - A key ending in ``+`` appends its list to the base list (``key`` without ``+``),\n      raising ``TypeError`` if the base value exists and isn't a list.\n    - Inputs are not mutated and the result shares no mutable state with them.\n    \"\"\"\n    if not isinstance(base, dict):\n        raise TypeError(\"base must be a dict\")\n    result = _deep_copy(base)\n    _apply_overrides(result, overrides)\n    return result\n```",
+     "tests": {
+      "test_deep_merge": true,
+      "test_replace_list_and_scalar_with_dict": true,
+      "test_delete": true,
+      "test_append": true,
+      "test_append_type_error": true,
+      "test_no_mutation_no_sharing": true,
+      "test_no_overrides": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "py_e_duration",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": false,
+     "capped": false,
+     "output": "FAIL test_parse:            ~~~~~~~~~~~~~~^^^^^^^^^\n    File \"/tmp/ce-py_e_duration-_e6_92uq/solution.py\", line 35, in parse_duration\n      raise ValueError(f\"invalid part: {part!r}\")\n  ValueError: invalid part: '1h30m'\nFAIL test_roundtrip:            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n    File \"/tmp/ce-py_e_duration-_e6_92uq/solution.py\", line 35, in parse_duration\n      raise ValueError(f\"invalid part: {part!r}\")\n  ValueError: invalid part: '1m1s'\n3/5 passed",
+     "seconds": 48.3,
+     "completion_tokens": 671,
+     "prompt_tokens": 458,
+     "reply": "```python\nimport re\n\n_UNIT_SECONDS = {\n    'd': 86400,\n    'h': 3600,\n    'm': 60,\n    's': 1,\n}\n_UNIT_ORDER = ['d', 'h', 'm', 's']\n\n_PART_RE = re.compile(r'([0-9]+)([A-Za-z])')\n\n\ndef parse_duration(s: str) -> int:\n    if not isinstance(s, str):\n        raise ValueError(\"input must be a string\")\n    if s == \"\":\n        raise ValueError(\"empty input\")\n\n    # Split on single spaces between parts; reject other whitespace/leading/trailing.\n    if s != s.strip() or '  ' in s or any(ch.isspace() and ch != ' ' for ch in s):\n        raise ValueError(\"invalid whitespace\")\n\n    parts = s.split(' ')\n    if any(p == '' for p in parts):\n        raise ValueError(\"empty part\")\n\n    total = 0\n    last_index = -1\n    seen = set()\n\n    for part in parts:\n        m = _PART_RE.fullmatch(part)\n        if not m:\n            raise ValueError(f\"invalid part: {part!r}\")\n\n        number_str, unit = m.group(1), m.group(2).lower()\n\n        if unit not in _UNIT_SECONDS:\n            raise ValueError(f\"unknown unit: {unit!r}\")\n\n        idx = _UNIT_ORDER.index(unit)\n        if idx <= last_index:\n            # Covers both wrong order and repeated units.\n            raise ValueError(f\"unit out of order or repeated: {unit!r}\")\n\n        if unit in seen:\n            raise ValueError(f\"repeated unit: {unit!r}\")\n\n        seen.add(unit)\n        last_index = idx\n\n        total += int(number_str) * _UNIT_SECONDS[unit]\n\n    return total\n\n\ndef format_duration(seconds: int) -> str:\n    if not isinstance(seconds, int) or isinstance(seconds, bool):\n        raise ValueError(\"seconds must be an integer\")\n    if seconds < 0:\n        raise ValueError(\"seconds must be non-negative\")\n\n    if seconds == 0:\n        return \"0s\"\n\n    out = []\n    remaining = seconds\n    for unit in _UNIT_ORDER:\n        value, remaining = divmod(remaining, _UNIT_SECONDS[unit])\n        if value:\n            out.append(f\"{value}{unit}\")\n\n    return \"\".join(out)\n\n\nif __name__ == \"__main__\":\n    # Basic self-checks\n    assert parse_duration(\"1h30m\") == 5400\n    assert parse_duration(\"2d 4h\") == 2 * 86400 + 4 * 3600\n    assert parse_duration(\"90s\") == 90\n    assert parse_duration(\"0s\") == 0\n    assert parse_duration(\"90m\") == 5400\n    assert format_duration(5400) == \"1h30m\"\n    assert format_duration(0) == \"0s\"\n    assert format_duration(86461) == \"1d1m1s\"\n```",
+     "tests": {
+      "test_parse": false,
+      "test_parse_errors": true,
+      "test_format": true,
+      "test_roundtrip": false,
+      "test_format_negative": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "py_e_flatten",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": false,
+     "capped": false,
+     "output": "FAIL test_unflatten:   File \"/tmp/ce-py_e_flatten-7v_7xzqg/solution.py\", line 88, in unflatten\n      node = _ensure_list(node, _parent(root, parts, sep, key, i) if False else None)\n             ^^^^^^^^^^^^\n  NameError: name '_ensure_list' is not defined\nFAIL test_roundtrip:   File \"/tmp/ce-py_e_flatten-7v_7xzqg/solution.py\", line 88, in unflatten\n      node = _ensure_list(node, _parent(root, parts, sep, key, i) if False else None)\n             ^^^^^^^^^^^^\n  NameError: name '_ensure_list' is not defined\nFAIL test_errors:   File \"/tmp/ce-py_e_flatten-7v_7xzqg/solution.py\", line 88, in unflatten\n      node = _ensure_list(node, _parent(root, parts, sep, key, i) if False else None)\n             ^^^^^^^^^^^^\n  NameError: name '_ensure_list' is not defined\nFAIL test_more_conflicts:   File \"/tmp/ce-py_e_flatten-7v_7xzqg/solution.py\", line 88, in unflatten\n      node = _ensure_list(node, _parent(root, parts, sep, key, i) if False else None)\n             ^^^^^^^^^^^^\n  NameError: name '_ensure_list' is not defined\n2/6 passed",
+     "seconds": 114.5,
+     "completion_tokens": 1764,
+     "prompt_tokens": 516,
+     "reply": "```python\nimport re\n\n\n_INT_RE = re.compile(r'^(0|[1-9][0-9]*)$')\n\n\ndef _is_int_segment(seg):\n    return _INT_RE.match(seg) is not None\n\n\ndef flatten(obj, sep=\".\"):\n    if not isinstance(obj, dict):\n        raise TypeError(\"top-level object must be a dict\")\n    if not isinstance(sep, str) or sep == \"\":\n        raise ValueError(\"sep must be a non-empty string\")\n\n    out = {}\n\n    def add_prefix(prefix, key):\n        key = prefix + sep + key if prefix else key\n        return key\n\n    def walk(node, prefix):\n        if isinstance(node, dict):\n            if not node:\n                out[prefix] = {}\n                return\n            for k, v in node.items():\n                if not isinstance(k, str):\n                    raise ValueError(\"keys must be strings\")\n                if sep in k:\n                    raise ValueError(\"keys must not contain sep\")\n                walk(v, add_prefix(prefix, k))\n        elif isinstance(node, list):\n            if not node:\n                out[prefix] = []\n                return\n            for i, v in enumerate(node):\n                walk(v, add_prefix(prefix, str(i)))\n        else:\n            out[prefix] = node\n\n    if not obj:\n        return {}\n\n    for k, v in obj.items():\n        if not isinstance(k, str):\n            raise ValueError(\"keys must be strings\")\n        if sep in k:\n            raise ValueError(\"keys must not contain sep\")\n\n    # Walk top-level entries directly so empty top-level dict returns {}.\n    for k, v in obj.items():\n        walk(v, k)\n\n    return out\n\n\ndef unflatten(flat, sep=\".\"):\n    if not isinstance(flat, dict):\n        raise TypeError(\"flat must be a dict\")\n    if not isinstance(sep, str) or sep == \"\":\n        raise ValueError(\"sep must be a non-empty string\")\n\n    root = {}\n    # Track explicitly set leaves to detect conflicts.\n    leaves = set()\n\n    def split_key(key):\n        if not isinstance(key, str):\n            raise ValueError(\"keys must be strings\")\n        return key.split(sep)\n\n    for key, value in flat.items():\n        parts = split_key(key)\n        if any(p == \"\" for p in parts):\n            raise ValueError(\"empty path segment in key %r\" % (key,))\n\n        # Walk/create containers.\n        node = root\n        for i, seg in enumerate(parts):\n            last = i == len(parts) - 1\n            is_idx = _is_int_segment(seg)\n            if last:\n                # Assign leaf here.\n                if is_idx:\n                    # Need node to be a list; convert if needed.\n                    node = _ensure_list(node, _parent(root, parts, sep, key, i) if False else None)\n                # handled below differently\n                break\n\n    # Simpler two-phase approach: build tree using explicit nodes.\n    class _Node:\n        __slots__ = (\"kind\", \"value\", \"children\", \"order\")\n\n        def __init__(self, kind):\n            self.kind = kind  # 'dict', 'list', or 'leaf'\n            self.value = None\n            self.children = {}  # for dict: str key -> node; for list: int -> node\n            self.order = []\n\n    def make():\n        # We'll construct in a normal Python nested structure then validate.\n        pass\n\n    # Build intermediate structure allowing flags.\n    # We use a tree of dicts/lists/leafs, but reject on conflict during build.\n\n    EMPTY = object()\n\n    def new_container(seg):\n        return [] if _is_int_segment(seg) else {}\n\n    # We'll build using dicts where possible, converting dict->list on demand is hard.\n    # Instead, build a plan tree of nodes.\n    class Plan:\n        __slots__ = (\"kind\", \"leaf\", \"kids\", \"seq\")\n\n        def __init__(self, kind):\n            self.kind = kind\n            self.leaf = None  # for kind 'leaf'\n            self.kids = {}  # key (str or int) -> Plan\n            self.seq = []  # insertion order of keys\n\n    root_plan = Plan('root')\n\n    def get_child(parent_plan, seg, is_last):\n        is_idx = _is_int_segment(seg)\n        want_kind = 'leaf' if is_last else ('list' if is_idx else 'dict')\n        key = int(seg) if is_idx else seg\n\n        if is_idx and parent_plan.kind not in ('root', 'list'):\n            # list child requested under dict -> ok: dict key would be string segment\n            pass\n\n        if key in parent_plan.kids:\n            child = parent_plan.kids[key]\n            if is_last:\n                if child.kind != 'leaf':\n                    raise ValueError(\"conflict at %r\" % (seg,))\n                # duplicate key? shouldn't happen with dict input\n                raise ValueError(\"conflict at %r\" % (seg,))\n            else:\n                if child.kind == 'leaf':\n                    raise ValueError(\"conflict at %r\" % (seg,))\n                # check kind consistency\n                expected = 'list' if is_idx else 'dict'\n                if child.kind != expected:\n                    raise ValueError(\"conflict at %r\" % (seg,))\n                return child\n        else:\n            if is_last:\n                child = Plan('leaf')\n                child.leaf = flat[key_full] if False else None\n            else:\n                child = Plan('list' if is_idx else 'dict')\n            parent_plan.kids[key] = child\n            parent_plan.seq.append(key)\n            return child\n\n    # We'll redo with tracking full path for error messages.\n    root_plan = Plan('root')\n\n    for key, value in flat.items():\n        parts = key.split(sep)\n        if any(p == \"\" for p in parts):\n            raise ValueError(\"empty path segment in key %r\" % (key,))\n        parent = root_plan\n        prefix = []\n        for i, seg in enumerate(parts):\n            last = i == len(parts) - 1\n            is_idx = _is_int_segment(seg)\n            skey = int(seg) if is_idx else seg\n            prefix.append(seg)\n            path = sep.join(prefix)\n\n            exp_kind = 'leaf' if last else ('list' if is_idx else 'dict')\n\n            if skey in parent.kids:\n                child = parent.kids[skey]\n                if last:\n                    if child.kind != 'leaf':\n                        raise ValueError(\"conflict at %r\" % (path,))\n                    raise ValueError(\"conflict at %r\" % (path,))\n                if child.kind == 'leaf':\n                    raise ValueError(\"conflict at %r\" % (path,))\n                if child.kind != exp_kind:\n                    raise ValueError(\"conflict at %r\" % (path,))\n                parent = child\n            else:\n                child = Plan(exp_kind)\n                if last:\n                    child.leaf = value\n                parent.kids[skey] = child\n                parent.seq.append(skey)\n                parent = child\n\n    # Validate list density and build actual structure.\n    def build(plan, path):\n        if plan.kind == 'leaf':\n            return plan.leaf\n        if plan.kind == 'list':\n            n = len(plan.kids)\n            if n == 0:\n                raise ValueError(\"internal: empty list node\")\n            if set(plan.kids.keys()) != set(range(n)):\n                raise ValueError(\"list at %r is not dense\" % (path,))\n            return [build(plan.kids[i], path + sep + str(i) if path else str(i)) for i in range(n)]\n        if plan.kind == 'dict':\n            return {k: build(plan.kids[k], path + sep + k if path else k) for k in plan.seq}\n        if plan.kind == 'root':\n            return {k: build(plan.kids[k], k) for k in plan.seq}\n        raise AssertionError(plan.kind)\n\n    return build(root_plan, \"\")\n```",
+     "tests": {
+      "test_flatten": true,
+      "test_sep": true,
+      "test_unflatten": false,
+      "test_roundtrip": false,
+      "test_errors": false,
+      "test_more_conflicts": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "py_e_logstats",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "8/8 passed",
+     "seconds": 43.4,
+     "completion_tokens": 645,
+     "prompt_tokens": 532,
+     "reply": "```python\nfrom __future__ import annotations\n\nimport re\nfrom datetime import datetime\nfrom typing import Iterable\n\nLEVELS = (\"DEBUG\", \"INFO\", \"WARN\", \"ERROR\")\n\n_LINE_RE = re.compile(\n    r\"^(?P<ts>\\S+) (?P<level>\\S+) \\[(?P<component>[^\\]\\n]*)\\] (?P<message>.*)$\",\n    re.DOTALL,\n)\n\n_TS_RE = re.compile(\n    r\"^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})Z$\"\n)\n\n\ndef _parse_timestamp(text: str):\n    m = _TS_RE.match(text)\n    if not m:\n        return None\n    year, month, day, hour, minute, second = (int(g) for g in m.groups())\n    try:\n        dt = datetime(year, month, day, hour, minute, second)\n    except ValueError:\n        return None\n    return dt, hour\n\n\ndef summarize(lines: Iterable[str]) -> dict:\n    counts = {level: 0 for level in LEVELS}\n    errors_by_component: dict[str, int] = {}\n    hour_counts: dict[str, int] = {}\n    first_error = None\n    first_error_key = None\n    invalid = 0\n\n    for index, raw in enumerate(lines):\n        if not isinstance(raw, str):\n            invalid += 1\n            continue\n        line = raw.rstrip(\"\\r\\n\")\n        if line.strip() == \"\":\n            continue\n\n        m = _LINE_RE.match(line)\n        if not m:\n            invalid += 1\n            continue\n\n        parsed = _parse_timestamp(m.group(\"ts\"))\n        if parsed is None:\n            invalid += 1\n            continue\n        dt, hour = parsed\n\n        level = m.group(\"level\")\n        if level not in counts:\n            invalid += 1\n            continue\n\n        component = m.group(\"component\")\n        message = m.group(\"message\")\n\n        counts[level] += 1\n\n        hour_key = f\"{dt.year:04d}-{dt.month:02d}-{dt.day:02d}T{hour:02d}\"\n        hour_counts[hour_key] = hour_counts.get(hour_key, 0) + 1\n\n        if level == \"ERROR\":\n            errors_by_component[component] = errors_by_component.get(component, 0) + 1\n            if first_error_key is None or dt < first_error_key:\n                first_error_key = dt\n                first_error = message\n\n    busiest_hour = None\n    if hour_counts:\n        busiest_hour = min(hour_counts, key=lambda h: (-hour_counts[h], h))\n\n    return {\n        \"counts\": counts,\n        \"errors_by_component\": errors_by_component,\n        \"busiest_hour\": busiest_hour,\n        \"first_error\": first_error,\n        \"invalid\": invalid,\n    }\n```",
+     "tests": {
+      "test_counts": true,
+      "test_errors_by_component": true,
+      "test_busiest_hour": true,
+      "test_first_error": true,
+      "test_invalid": true,
+      "test_empty": true,
+      "test_generator_input": true,
+      "test_edge_lines": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "sh_e_ext_count",
+   "lang": "bash",
+   "attempts": [
+    {
+     "passed": false,
+     "capped": false,
+     "output": "FAIL counts\n  expected: $'py 3\\n(none) 2\\nmd 2\\ngz 1\\njs 1\\ntxt 1'\n  actual:   js2\\ 1\n3/4 passed\ntest.sh: line 9: warning: command substitution: ignored null byte in input",
+     "seconds": 32.5,
+     "completion_tokens": 467,
+     "prompt_tokens": 494,
+     "reply": "```bash\n#!/usr/bin/env bash\nset -u\nset -o pipefail\n\nif [ \"$#\" -ne 1 ]; then\n    echo \"usage: $0 DIR\" >&2\n    exit 1\nfi\n\ndir=$1\n\nif [ ! -e \"$dir\" ]; then\n    echo \"error: '$dir' does not exist\" >&2\n    exit 1\nfi\nif [ ! -d \"$dir\" ]; then\n    echo \"error: '$dir' is not a directory\" >&2\n    exit 1\nfi\n\nfind \"$dir\" \\\n    \\( -type d \\( -name .git -o -name node_modules \\) -prune \\) \\\n    -o \\( -type f -print0 \\) |\nLC_ALL=C awk -v RS='\\0' -v ORS='\\0' '\n{\n    n = length($0)\n    if (n == 0) next\n    # basename: strip everything up to last \"/\"\n    base = $0\n    p = 0\n    for (i = 1; i <= n; i++) {\n        if (substr(base, i, 1) == \"/\") p = i\n    }\n    if (p > 0) base = substr(base, p + 1)\n    bn = length(base)\n    if (bn == 0) next\n    # find last dot position\n    d = 0\n    for (i = 1; i <= bn; i++) {\n        if (substr(base, i, 1) == \".\") d = i\n    }\n    if (d == 0 || d == 1) {\n        ext = \"(none)\"\n    } else {\n        ext = tolower(substr(base, d + 1))\n        if (ext == \"\") ext = \"(none)\"\n    }\n    counts[ext]++\n}\nEND {\n    for (e in counts) print counts[e] \"\\t\" e\n}' |\nLC_ALL=C sort -t \"$(printf '\\t')\" -k1,1nr -k2,2 |\nLC_ALL=C awk -F '\\t' '{ print $2 \" \" $1 }'\n```",
+     "tests": {
+      "counts": false,
+      "missing": true,
+      "file_arg": true,
+      "empty": true
+     }
+    }
+   ]
+  }
+ ]
+}

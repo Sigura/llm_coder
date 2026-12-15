@@ -1,6 +1,8 @@
 # Prompt repetition (D1-D3)
 
-Does it help to send the model its prompt twice? Status Dec 14: starts when the C1/C3 job ends (job `llm_coder-job-20261215-062204`), first results below.
+Does it help to send the model its prompt twice? Done Dec 15: no. Round 1 on the 12 harder tasks: repeat 8 of 24
+against 5 and 6 for two control samples (within noise); on the 5 shortest small tasks: repeat 14 of 25 against
+control 16. D2 (full loop) cut, D3 reviewer arm cut.
 
 ## The idea and the paper
 
@@ -81,7 +83,11 @@ in D1 is on the shortest prompts.
   since Dec 14: runs only if D1 shows a sign of a gain (repeat 2+ task-runs over control, overall or in the
   shortest length group).
 
-Tables: pending.
+D3 short prompts done (Dec 15, 13:29). Round 1, solved of 5, control / repeat: seed 1 3 / 2, seed 2 2 / 3, seed 3
+3 / 2, seed 4 4 / 4, seed 5 4 / 3. Total 16 / 14 of 25; only control 5, only repeat 3 (sign test p = 0.73). One
+control sample only (rule 11). The server had no other request during these runs, unlike D1. D3 result: no gain on
+short prompts either; the D1 lead on the shortest third of the harder tasks does not carry over. Table: `python3
+results/prompt-repeat/table.py`. Job `llm_coder-job-20261215-092355`.
 
 ## Limits
 
