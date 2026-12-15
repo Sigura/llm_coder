@@ -1,0 +1,43 @@
+== rounds-solo-joined-s3: done, skipped
+== rounds-solo-joined2-s3: done, skipped
+== rounds-rq8-joined-s3: done, skipped
+== rounds-rq8-joined2-s3: done, skipped
+== rounds-solo-joined-s4: done, skipped
+== rounds-solo-joined2-s4: done, skipped
+resuming /home/sigura/llm_coder/results/rounds-seeds34/rounds-rq8-joined-s4.partial.json: 2 tasks done
+Traceback (most recent call last):
+  File "/home/sigura/burnish/eval/coding/run_coding_eval.py", line 1084, in <module>
+    main()
+    ~~~~^^
+  File "/home/sigura/burnish/eval/coding/run_coding_eval.py", line 1015, in main
+    r = solve(task, args)
+  File "/home/sigura/burnish/eval/coding/run_coding_eval.py", line 381, in solve
+    data = chat(args.url, messages, args, think=args.think_retry and attempt > 0, logprobs=want_lp)
+  File "/home/sigura/burnish/eval/coding/run_coding_eval.py", line 128, in chat
+    with urllib.request.urlopen(req, timeout=3600) as resp:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 489, in open
+    response = self._open(req, data)
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 506, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 466, in _call_chain
+    result = func(*args)
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 1364, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 1339, in do_open
+    r = h.getresponse()
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1490, in getresponse
+    response.begin()
+    ~~~~~~~~~~~~~~^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 350, in begin
+    version, status, reason = self._read_status()
+                              ~~~~~~~~~~~~~~~~~^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 314, in _read_status
+    raise RemoteDisconnected("Remote end closed connection without"
+                             " response")
+http.client.RemoteDisconnected: Remote end closed connection without response
