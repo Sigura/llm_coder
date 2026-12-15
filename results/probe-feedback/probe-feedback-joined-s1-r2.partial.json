@@ -1,0 +1,294 @@
+{
+ "args": {
+  "url": "http://172.17.0.1:8080",
+  "model": "deepseek-v4.1-flash",
+  "label": "probe-feedback-joined-s1-r2",
+  "tasks": "*",
+  "exclude": null,
+  "task_dir": "/home/sigura/llm_coder/llm/worktrees/loop-experiments/stack/eval/tasks-joined",
+  "langs": "python,bash,kotlin",
+  "attempts": 5,
+  "seed": 101,
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "top_k": null,
+  "min_p": null,
+  "presence_penalty": null,
+  "repeat_penalty": null,
+  "max_tokens": 32768,
+  "review_url": null,
+  "review_model": null,
+  "review_think": false,
+  "review_max_tokens": 600,
+  "review_temperature": 0.2,
+  "feedback": "off",
+  "feedback_rounds": 2,
+  "feedback_before_review": false,
+  "review_when": "always",
+  "replay_first": "/home/sigura/burnish/eval/coding/results/20261126-102206-deepseek-v4.1-flash-joined-s1.json",
+  "replay_attempts": 1,
+  "keep_best": false,
+  "logprobs_from": 0,
+  "visible_tests": null,
+  "test_report": false,
+  "feedback_extra": null,
+  "replay_draft": false,
+  "review_extra": null,
+  "review_marks": 0,
+  "test_draft": false,
+  "fresh_start": false,
+  "regressed_tests": false,
+  "probe_url": "http://172.17.0.1:8086",
+  "probe_model": "qwen3.8-27b",
+  "probe_key_file": "/home/sigura/llm_coder/llm/secrets/qwen3.8-27b.key",
+  "probe_count": 8,
+  "probe_max_tokens": 3000,
+  "out_dir": "/home/sigura/llm_coder/llm/worktrees/loop-experiments/results/probe-feedback",
+  "system_extra": null,
+  "review_placebo": false,
+  "context_pad": 0,
+  "pad_dir": null,
+  "think_retry": false,
+  "meta": [
+   "study=rounds-probe",
+   "engine=kt",
+   "build=fp8"
+  ],
+  "no_think": true,
+  "key_file": "/home/sigura/llm_coder/llm/secrets/deepseek-v4.1-flash-1017.key",
+  "review_key_file": null,
+  "ref": false,
+  "rescore": null
+ },
+ "meta": {
+  "started": "2026-12-15 01:01:24",
+  "study": "rounds-probe",
+  "engine": "kt",
+  "build": "fp8",
+  "server": {
+   "url": "http://172.17.0.1:8080",
+   "/props": "error: HTTP Error 404: Not Found",
+   "/get_server_info": {
+    "model_path": "/home/sigura/llm_coder/llm/models/deepseek-v4.1-flash-1017-fp8/08c8657f02291e11b6f6b63e0e16014f8e748518",
+    "version": "0.5.24.dev410+g3edea93cb",
+    "quantization": null,
+    "kv_cache_dtype": "fp8_e4m3",
+    "context_length": 655360,
+    "chunked_prefill_size": 16384
+   },
+   "/v1/models": [
+    "deepseek-v4.1-flash"
+   ]
+  },
+  "tools": {
+   "python3": "Python 3.15.2 (/home/sigura/.devbox/conda/envs/llm_coder/bin/python3)",
+   "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu) (/usr/bin/bash)",
+   "awk": "mawk 1.3.4 20240123 (/usr/bin/awk)",
+   "kotlinc": "info: kotlinc-jvm 2.4.255-SNAPSHOT (JRE 21.0.10-internal-adhoc.rattler.src) (/home/sigura/.devbox/conda/envs/llm_coder/bin/kotlinc)",
+   "java": "openjdk version \"21.0.10-internal\" 2026-01-20 (/home/sigura/.devbox/conda/envs/llm_coder/bin/java)",
+   "node": "v22.23.4 (/usr/bin/node)",
+   "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (/usr/bin/gcc)",
+   "g++": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (/usr/bin/g++)",
+   "glslangValidator": "Glslang Version: 11:15.1.0 (/usr/bin/glslangValidator)"
+  }
+ },
+ "results": [
+  {
+   "id": "kt_cache_render",
+   "lang": "kotlin",
+   "attempts": [
+    {
+     "passed": false,
+     "capped": false,
+     "output": "FAIL errors: java.lang.AssertionError: a = b: expected TokenizeException, got null\nFAIL errors cached: java.lang.AssertionError: expected <{\"error\":\"tokenize\",\"pos\":2}> but was <[{\"type\":\"ident\",\"pos\":0,\"value\":\"a\"},{\"type\":\"op\",\"pos\":2,\"value\":\"=\"},{\"type\":\"ident\",\"pos\":4,\"value\":\"b\"}]>\n27/29 passed",
+     "seconds": 414.3,
+     "completion_tokens": 2770,
+     "prompt_tokens": null,
+     "reply": "```kotlin\nimport java.util.LinkedHashMap\nimport kotlin.math.abs\n\n// ===================== Part 1: LruCache =====================\n\nclass LruCache<K, V>(val capacity: Int, private val onEvict: (K, V) -> Unit = { _, _ -> }) {\n    init {\n        if (capacity < 1) throw IllegalArgumentException(\"capacity must be >= 1\")\n    }\n\n    private val map = LinkedHashMap<K, V>(16, 0.75f, true)\n\n    operator fun get(key: K): V? = map[key]\n\n    operator fun set(key: K, value: V) {\n        if (map.containsKey(key)) {\n            map[key] = value\n            return\n        }\n        if (map.size >= capacity) {\n            val it = map.entries.iterator()\n            val eldest = it.next()\n            it.remove()\n            onEvict(eldest.key, eldest.value)\n        }\n        map[key] = value\n    }\n\n    fun remove(key: K): V? = map.remove(key)\n\n    val size: Int\n        get() = map.size\n\n    fun keys(): List<K> = map.keys.toList()\n\n    operator fun contains(key: K): Boolean = map.containsKey(key)\n}\n\n// ===================== Part 2: Tokenizer =====================\n\nsealed class Token {\n    abstract val pos: Int\n    data class Ident(val name: String, override val pos: Int) : Token()\n    data class Str(val value: String, override val pos: Int) : Token()\n    data class Num(val value: Double, override val pos: Int) : Token()\n    data class Op(val symbol: String, override val pos: Int) : Token()\n    data class Paren(val open: Boolean, override val pos: Int) : Token()\n}\n\nclass TokenizeException(message: String, val pos: Int) : Exception(message)\n\nfun tokenize(input: String): List<Token> {\n    val tokens = mutableListOf<Token>()\n    var i = 0\n    val n = input.length\n\n    fun isIdentStart(c: Char) = c in 'A'..'Z' || c in 'a'..'z' || c == '_'\n    fun isIdentPart(c: Char) = isIdentStart(c) || c in '0'..'9' || c == '.'\n    fun isDigit(c: Char) = c in '0'..'9'\n\n    while (i < n) {\n        val c = input[i]\n        when {\n            c == ' ' || c == '\\t' || c == '\\n' -> i++\n            isIdentStart(c) -> {\n                val start = i\n                i++\n                while (i < n && isIdentPart(input[i])) i++\n                tokens.add(Token.Ident(input.substring(start, i), start))\n            }\n            c == '(' -> { tokens.add(Token.Paren(true, i)); i++ }\n            c == ')' -> { tokens.add(Token.Paren(false, i)); i++ }\n            c == '\\'' || c == '\"' -> {\n                val quote = c\n                val start = i\n                i++\n                val sb = StringBuilder()\n                var closed = false\n                while (i < n) {\n                    val ch = input[i]\n                    if (ch == '\\\\') {\n                        if (i + 1 >= n) {\n                            throw TokenizeException(\"Unterminated string\", start)\n                        }\n                        val esc = input[i + 1]\n                        when (esc) {\n                            'n' -> sb.append('\\n')\n                            else -> sb.append(esc)\n                        }\n                        i += 2\n                    } else if (ch == quote) {\n                        i++\n                        closed = true\n                        break\n                    } else {\n                        sb.append(ch)\n                        i++\n                    }\n                }\n                if (!closed) throw TokenizeException(\"Unterminated string\", start)\n                tokens.add(Token.Str(sb.toString(), start))\n            }\n            isDigit(c) -> {\n                val start = i\n                i++\n                while (i < n && isDigit(input[i])) i++\n                if (i < n && input[i] == '.') {\n                    i++\n                    if (i >= n || !isDigit(input[i])) {\n                        throw TokenizeException(\"Malformed number\", start)\n                    }\n                    while (i < n && isDigit(input[i])) i++\n                }\n                val text = input.substring(start, i)\n                tokens.add(Token.Num(text.toDouble(), start))\n            }\n            c == '-' -> {\n                val prev = tokens.lastOrNull()\n                val allowed = prev == null ||\n                    (prev is Token.Op) ||\n                    (prev is Token.Paren && prev.open)\n                if (!allowed) throw TokenizeException(\"Unexpected '-'\", i)\n                val start = i\n                i++\n                if (i >= n || !isDigit(input[i])) {\n                    throw TokenizeException(\"Malformed number\", start)\n                }\n                while (i < n && isDigit(input[i])) i++\n                if (i < n && input[i] == '.') {\n                    i++\n                    if (i >= n || !isDigit(input[i])) {\n                        throw TokenizeException(\"Malformed number\", start)\n                    }\n                    while (i < n && isDigit(input[i])) i++\n                }\n                val text = input.substring(start, i)\n                tokens.add(Token.Num(text.toDouble(), start))\n            }\n            c == '=' || c == '!' || c == '<' || c == '>' -> {\n                val start = i\n                val two = if (i + 1 < n) input.substring(i, i + 2) else \"\"\n                val sym: String = when {\n                    two == \"==\" || two == \"!=\" || two == \"<=\" || two == \">=\" -> two\n                    c == '=' || c == '<' || c == '>' || c == '!' -> c.toString()\n                    else -> throw TokenizeException(\"Unexpected character '$c'\", i)\n                }\n                tokens.add(Token.Op(sym, start))\n                i += sym.length\n            }\n            c == '&' || c == '|' -> {\n                val start = i\n                val two = if (i + 1 < n) input.substring(i, i + 2) else \"\"\n                if (two != \"&&\" && two != \"||\") {\n                    throw TokenizeException(\"Unexpected character '$c'\", i)\n                }\n                tokens.add(Token.Op(two, start))\n                i += 2\n            }\n            else -> throw TokenizeException(\"Unexpected character '$c'\", i)\n        }\n    }\n    return tokens\n}\n\n// ===================== Part 3: toJson =====================\n\nfun toJson(value: Any?, indent: Int = 0): String {\n    val sb = StringBuilder()\n    writeJson(sb, value, indent, 0)\n    return sb.toString()\n}\n\nprivate fun writeJson(sb: StringBuilder, value: Any?, indent: Int, level: Int) {\n    when (value) {\n        null -> sb.append(\"null\")\n        is Boolean -> sb.append(if (value) \"true\" else \"false\")\n        is String -> writeJsonString(sb, value)\n        is Int -> sb.append(value.toString())\n        is Long -> sb.append(value.toString())\n        is Double -> {\n            if (!value.isFinite()) throw IllegalArgumentException(\"non-finite double\")\n            sb.append(value.toString())\n        }\n        is Float -> {\n            if (!value.isFinite()) throw IllegalArgumentException(\"non-finite float\")\n            sb.append(value.toString())\n        }\n        is Enum<*> -> writeJsonString(sb, value.name)\n        is Map<*, *> -> {\n            val entries = value.entries.toList()\n            if (entries.isEmpty()) {\n                sb.append(\"{}\")\n                return\n            }\n            sb.append('{')\n            var first = true\n            for (e in entries) {\n                val k = e.key\n                if (k !is String) throw IllegalArgumentException(\"map key must be String\")\n                if (!first) sb.append(',')\n                first = false\n                if (indent > 0) {\n                    sb.append('\\n')\n                    appendIndent(sb, indent * (level + 1))\n                }\n                writeJsonString(sb, k)\n                sb.append(':')\n                if (indent > 0) sb.append(' ')\n                writeJson(sb, e.value, indent, level + 1)\n            }\n            if (indent > 0) {\n                sb.append('\\n')\n                appendIndent(sb, indent * level)\n            }\n            sb.append('}')\n        }\n        is List<*> -> writeJsonArray(sb, value, indent, level)\n        is Array<*> -> writeJsonArray(sb, value.toList(), indent, level)\n        else -> throw IllegalArgumentException(\"Unsupported type: ${value::class}\")\n    }\n}\n\nprivate fun writeJsonArray(sb: StringBuilder, list: List<*>, indent: Int, level: Int) {\n    if (list.isEmpty()) {\n        sb.append(\"[]\")\n        return\n    }\n    sb.append('[')\n    var first = true\n    for (elem in list) {\n        if (!first) sb.append(',')\n        first = false\n        if (indent > 0) {\n            sb.append('\\n')\n            appendIndent(sb, indent * (level + 1))\n        }\n        writeJson(sb, elem, indent, level + 1)\n    }\n    if (indent > 0) {\n        sb.append('\\n')\n        appendIndent(sb, indent * level)\n    }\n    sb.append(']')\n}\n\nprivate fun appendIndent(sb: StringBuilder, count: Int) {\n    for (i in 0 until count) sb.append(' ')\n}\n\nprivate fun writeJsonString(sb: StringBuilder, s: String) {\n    sb.append('\"')\n    for (c in s) {\n        when (c) {\n            '\"' -> sb.append(\"\\\\\\\"\")\n            '\\\\' -> sb.append(\"\\\\\\\\\")\n            '\\b' -> sb.append(\"\\\\b\")\n            '\\u000C' -> sb.append(\"\\\\f\")\n            '\\n' -> sb.append(\"\\\\n\")\n            '\\r' -> sb.append(\"\\\\r\")\n            '\\t' -> sb.append(\"\\\\t\")\n            else -> {\n                if (c < ' ') {\n                    sb.append(\"\\\\u00\")\n                    val code = c.code\n                    sb.append(\"0123456789abcdef\"[code shr 4])\n                    sb.append(\"0123456789abcdef\"[code and 0xF])\n                } else {\n                    sb.append(c)\n                }\n            }\n        }\n    }\n    sb.append('\"')\n}\n\n// ===================== Part 4: TokenJsonCache =====================\n\nclass TokenJsonCache(capacity: Int) {\n    private val evictedList = mutableListOf<String>()\n    private var missCount = 0\n\n    private val cache: LruCache<String, Any>\n\n    init {\n        if (capacity < 1) throw IllegalArgumentException(\"capacity must be >= 1\")\n        cache = LruCache(capacity) { key, _ -> evictedList.add(key) }\n    }\n\n    val evicted: List<String>\n        get() = evictedList.toList()\n\n    val misses: Int\n        get() = missCount\n\n    fun json(filter: String, indent: Int = 0): String {\n        val cached = cache[filter]\n        if (cached != null) {\n            return toJson(cached, indent)\n        }\n        missCount++\n        val result: Any = try {\n            val tokens = tokenize(filter)\n            tokens.map { t ->\n                val m = LinkedHashMap<String, Any?>()\n                when (t) {\n                    is Token.Ident -> {\n                        m[\"type\"] = \"ident\"\n                        m[\"pos\"] = t.pos\n                        m[\"value\"] = t.name\n                    }\n                    is Token.Str -> {\n                        m[\"type\"] = \"str\"\n                        m[\"pos\"] = t.pos\n                        m[\"value\"] = t.value\n                    }\n                    is Token.Num -> {\n                        m[\"type\"] = \"num\"\n                        m[\"pos\"] = t.pos\n                        m[\"value\"] = t.value\n                    }\n                    is Token.Op -> {\n                        m[\"type\"] = \"op\"\n                        m[\"pos\"] = t.pos\n                        m[\"value\"] = t.symbol\n                    }\n                    is Token.Paren -> {\n                        m[\"type\"] = \"paren\"\n                        m[\"pos\"] = t.pos\n                        m[\"value\"] = if (t.open) \"(\" else \")\"\n                    }\n                }\n                m\n            }\n        } catch (e: TokenizeException) {\n            val m = LinkedHashMap<String, Any?>()\n            m[\"error\"] = \"tokenize\"\n            m[\"pos\"] = e.pos\n            m\n        }\n        cache[filter] = result\n        return toJson(result, indent)\n    }\n}\n```",
+     "replayed": true,
+     "probe_runs": [
+      {
+       "input": {
+        "code": "val c = LruCache<String, Int>(0)"
+       },
+       "exit": 1,
+       "stdout": "",
+       "stderr": "Exception in thread \"main\" java.lang.IllegalArgumentException: capacity must be >= 1\n\tat LruCache.<init>(solution.kt:8)\n\tat LruCache.<init>(solution.kt:6)\n\tat CeProbeKt.ceProbe0(CeProbe.kt:2)\n\tat CeProbeKt.main(CeProbe.kt:27)\n"
+      },
+      {
+       "input": {
+        "code": "val evicted = mutableListOf<Pair<String,Int>>(); val c = LruCache<String, Int>(2) { k,v -> evicted.add(k to v) }; c[\"a\"] = 1; c[\"b\"] = 2; c[\"c\"] = 3; println(evicted)"
+       },
+       "exit": 0,
+       "stdout": "[(a, 1)]\nkotlin.Unit\n",
+       "stderr": ""
+      },
+      {
+       "input": {
+        "code": "val c = LruCache<String, Int?>(2); c[\"a\"] = null; println(c.contains(\"a\")); println(c.get(\"a\"))"
+       },
+       "exit": 0,
+       "stdout": "true\nnull\nkotlin.Unit\n",
+       "stderr": ""
+      },
+      {
+       "input": {
+        "code": "try { tokenize(\"5.\") } catch (e: TokenizeException) { println(e.pos) }"
+       },
+       "exit": 0,
+       "stdout": "0\nkotlin.Unit\n",
+       "stderr": ""
+      },
+      {
+       "input": {
+        "code": "try { tokenize(\"\\\"abc\") } catch (e: TokenizeException) { println(e.pos) }"
+       },
+       "exit": 0,
+       "stdout": "0\nkotlin.Unit\n",
+       "stderr": ""
+      },
+      {
+       "input": {
+        "code": "println(tokenize(\"status == \\\"open\\\" && (priority >= 2 || tag != 'x\\\\'y')\").map { it.toString() })"
+       },
+       "exit": 0,
+       "stdout": "[Ident(name=status, pos=0), Op(symbol===, pos=7), Str(value=open, pos=10), Op(symbol=&&, pos=17), Paren(open=true, pos=20), Ident(name=priority, pos=21), Op(symbol=>=, pos=30), Num(value=2.0, pos=33), Op(symbol=||, pos=35), Ident(name=tag, pos=38), Op(symbol=!=, pos=42), Str(value=x'y, pos=45), Paren(open=false, pos=51)]\nkotlin.Unit\n",
+       "stderr": ""
+      },
+      {
+       "input": {
+        "code": "println(toJson(mapOf(\"a\" to 1, \"b\" to listOf(1, 2)), indent = 0))"
+       },
+       "exit": 0,
+       "stdout": "{\"a\":1,\"b\":[1,2]}\nkotlin.Unit\n",
+       "stderr": ""
+      },
+      {
+       "input": {
+        "code": "val c = TokenJsonCache(2); c.json(\"a == 1\"); c.json(\"b == 2\"); c.json(\"c == 3\"); println(c.evicted)"
+       },
+       "exit": 0,
+       "stdout": "[a == 1]\nkotlin.Unit\n",
+       "stderr": ""
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "capped": false,
+     "output": "FAIL errors: java.lang.AssertionError: a = b: expected TokenizeException, got null\nFAIL errors cached: java.lang.AssertionError: expected <{\"error\":\"tokenize\",\"pos\":2}> but was <[{\"type\":\"ident\",\"pos\":0,\"value\":\"a\"},{\"type\":\"op\",\"pos\":2,\"value\":\"=\"},{\"type\":\"ident\",\"pos\":4,\"value\":\"b\"}]>\n27/29 passed",
+     "seconds": 378.6,
+     "completion_tokens": 2906,
+     "prompt_tokens": 5093,
+     "reply": "All eight results match the task requirements:\n\n1. `LruCache(0)` throws `IllegalArgumentException` from the constructor \u2713\n2. Eviction on insert past capacity calls `onEvict` correctly \u2713\n3. `contains` reports `true` for a null-valued key \u2713\n4. `5.` throws `TokenizeException` with pos of first char (0) \u2713\n5. Unterminated string reports opening quote pos (0) \u2713\n6. Complex tokenization with escapes and operators is correct \u2713\n7. Compact JSON output has no spaces \u2713\n8. LRU eviction tracked in `evicted` \u2713\n\nThe file is correct as-is.\n\n```kotlin\nimport java.util.LinkedHashMap\n\n// ===================== Part 1: LruCache =====================\n\nclass LruCache<K, V>(val capacity: Int, private val onEvict: (K, V) -> Unit = { _, _ -> }) {\n    init {\n        if (capacity < 1) throw IllegalArgumentException(\"capacity must be >= 1\")\n    }\n\n    private val map = LinkedHashMap<K, V>(16, 0.75f, true)\n\n    operator fun get(key: K): V? = map[key]\n\n    operator fun set(key: K, value: V) {\n        if (map.containsKey(key)) {\n            map[key] = value\n            return\n        }\n        if (map.size >= capacity) {\n            val it = map.entries.iterator()\n            val eldest = it.next()\n            it.remove()\n            onEvict(eldest.key, eldest.value)\n        }\n        map[key] = value\n    }\n\n    fun remove(key: K): V? = map.remove(key)\n\n    val size: Int\n        get() = map.size\n\n    fun keys(): List<K> = map.keys.toList()\n\n    operator fun contains(key: K): Boolean = map.containsKey(key)\n}\n\n// ===================== Part 2: Tokenizer =====================\n\nsealed class Token {\n    abstract val pos: Int\n    data class Ident(val name: String, override val pos: Int) : Token()\n    data class Str(val value: String, override val pos: Int) : Token()\n    data class Num(val value: Double, override val pos: Int) : Token()\n    data class Op(val symbol: String, override val pos: Int) : Token()\n    data class Paren(val open: Boolean, override val pos: Int) : Token()\n}\n\nclass TokenizeException(message: String, val pos: Int) : Exception(message)\n\nfun tokenize(input: String): List<Token> {\n    val tokens = mutableListOf<Token>()\n    var i = 0\n    val n = input.length\n\n    fun isIdentStart(c: Char) = c in 'A'..'Z' || c in 'a'..'z' || c == '_'\n    fun isIdentPart(c: Char) = isIdentStart(c) || c in '0'..'9' || c == '.'\n    fun isDigit(c: Char) = c in '0'..'9'\n\n    while (i < n) {\n        val c = input[i]\n        when {\n            c == ' ' || c == '\\t' || c == '\\n' -> i++\n            isIdentStart(c) -> {\n                val start = i\n                i++\n                while (i < n && isIdentPart(input[i])) i++\n                tokens.add(Token.Ident(input.substring(start, i), start))\n            }\n            c == '(' -> { tokens.add(Token.Paren(true, i)); i++ }\n            c == ')' -> { tokens.add(Token.Paren(false, i)); i++ }\n            c == '\\'' || c == '\"' -> {\n                val quote = c\n                val start = i\n                i++\n                val sb = StringBuilder()\n                var closed = false\n                while (i < n) {\n                    val ch = input[i]\n                    if (ch == '\\\\') {\n                        if (i + 1 >= n) {\n                            throw TokenizeException(\"Unterminated string\", start)\n                        }\n                        val esc = input[i + 1]\n                        when (esc) {\n                            'n' -> sb.append('\\n')\n                            else -> sb.append(esc)\n                        }\n                        i += 2\n                    } else if (ch == quote) {\n                        i++\n                        closed = true\n                        break\n                    } else {\n                        sb.append(ch)\n                        i++\n                    }\n                }\n                if (!closed) throw TokenizeException(\"Unterminated string\", start)\n                tokens.add(Token.Str(sb.toString(), start))\n            }\n            isDigit(c) -> {\n                val start = i\n                i++\n                while (i < n && isDigit(input[i])) i++\n                if (i < n && input[i] == '.') {\n                    i++\n                    if (i >= n || !isDigit(input[i])) {\n                        throw TokenizeException(\"Malformed number\", start)\n                    }\n                    while (i < n && isDigit(input[i])) i++\n                }\n                val text = input.substring(start, i)\n                tokens.add(Token.Num(text.toDouble(), start))\n            }\n            c == '-' -> {\n                val prev = tokens.lastOrNull()\n                val allowed = prev == null ||\n                    (prev is Token.Op) ||\n                    (prev is Token.Paren && prev.open)\n                if (!allowed) throw TokenizeException(\"Unexpected '-'\", i)\n                val start = i\n                i++\n                if (i >= n || !isDigit(input[i])) {\n                    throw TokenizeException(\"Malformed number\", start)\n                }\n                while (i < n && isDigit(input[i])) i++\n                if (i < n && input[i] == '.') {\n                    i++\n                    if (i >= n || !isDigit(input[i])) {\n                        throw TokenizeException(\"Malformed number\", start)\n                    }\n                    while (i < n && isDigit(input[i])) i++\n                }\n                val text = input.substring(start, i)\n                tokens.add(Token.Num(text.toDouble(), start))\n            }\n            c == '=' || c == '!' || c == '<' || c == '>' -> {\n                val start = i\n                val two = if (i + 1 < n) input.substring(i, i + 2) else \"\"\n                val sym: String = when {\n                    two == \"==\" || two == \"!=\" || two == \"<=\" || two == \">=\" -> two\n                    c == '=' || c == '<' || c == '>' || c == '!' -> c.toString()\n                    else -> throw TokenizeException(\"Unexpected character '$c'\", i)\n                }\n                tokens.add(Token.Op(sym, start))\n                i += sym.length\n            }\n            c == '&' || c == '|' -> {\n                val start = i\n                val two = if (i + 1 < n) input.substring(i, i + 2) else \"\"\n                if (two != \"&&\" && two != \"||\") {\n                    throw TokenizeException(\"Unexpected character '$c'\", i)\n                }\n                tokens.add(Token.Op(two, start))\n                i += 2\n            }\n            else -> throw TokenizeException(\"Unexpected character '$c'\", i)\n        }\n    }\n    return tokens\n}\n\n// ===================== Part 3: toJson =====================\n\nfun toJson(value: Any?, indent: Int = 0): String {\n    val sb = StringBuilder()\n    writeJson(sb, value, indent, 0)\n    return sb.toString()\n}\n\nprivate fun writeJson(sb: StringBuilder, value: Any?, indent: Int, level: Int) {\n    when (value) {\n        null -> sb.append(\"null\")\n        is Boolean -> sb.append(if (value) \"true\" else \"false\")\n        is String -> writeJsonString(sb, value)\n        is Int -> sb.append(value.toString())\n        is Long -> sb.append(value.toString())\n        is Double -> {\n            if (!value.isFinite()) throw IllegalArgumentException(\"non-finite double\")\n            sb.append(value.toString())\n        }\n        is Float -> {\n            if (!value.isFinite()) throw IllegalArgumentException(\"non-finite float\")\n            sb.append(value.toString())\n        }\n        is Enum<*> -> writeJsonString(sb, value.name)\n        is Map<*, *> -> {\n            val entries = value.entries.toList()\n            if (entries.isEmpty()) {\n                sb.append(\"{}\")\n                return\n            }\n            sb.append('{')\n            var first = true\n            for (e in entries) {\n                val k = e.key\n                if (k !is String) throw IllegalArgumentException(\"map key must be String\")\n                if (!first) sb.append(',')\n                first = false\n                if (indent > 0) {\n                    sb.append('\\n')\n                    appendIndent(sb, indent * (level + 1))\n                }\n                writeJsonString(sb, k)\n                sb.append(':')\n                if (indent > 0) sb.append(' ')\n                writeJson(sb, e.value, indent, level + 1)\n            }\n            if (indent > 0) {\n                sb.append('\\n')\n                appendIndent(sb, indent * level)\n            }\n            sb.append('}')\n        }\n        is List<*> -> writeJsonArray(sb, value, indent, level)\n        is Array<*> -> writeJsonArray(sb, value.toList(), indent, level)\n        else -> throw IllegalArgumentException(\"Unsupported type: ${value::class}\")\n    }\n}\n\nprivate fun writeJsonArray(sb: StringBuilder, list: List<*>, indent: Int, level: Int) {\n    if (list.isEmpty()) {\n        sb.append(\"[]\")\n        return\n    }\n    sb.append('[')\n    var first = true\n    for (elem in list) {\n        if (!first) sb.append(',')\n        first = false\n        if (indent > 0) {\n            sb.append('\\n')\n            appendIndent(sb, indent * (level + 1))\n        }\n        writeJson(sb, elem, indent, level + 1)\n    }\n    if (indent > 0) {\n        sb.append('\\n')\n        appendIndent(sb, indent * level)\n    }\n    sb.append(']')\n}\n\nprivate fun appendIndent(sb: StringBuilder, count: Int) {\n    for (i in 0 until count) sb.append(' ')\n}\n\nprivate fun writeJsonString(sb: StringBuilder, s: String) {\n    sb.append('\"')\n    for (c in s) {\n        when (c) {\n            '\"' -> sb.append(\"\\\\\\\"\")\n            '\\\\' -> sb.append(\"\\\\\\\\\")\n            '\\b' -> sb.append(\"\\\\b\")\n            '\\u000C' -> sb.append(\"\\\\f\")\n            '\\n' -> sb.append(\"\\\\n\")\n            '\\r' -> sb.append(\"\\\\r\")\n            '\\t' -> sb.append(\"\\\\t\")\n            else -> {\n                if (c < ' ') {\n                    sb.append(\"\\\\u00\")\n                    val code = c.code\n                    sb.append(\"0123456789abcdef\"[code shr 4])\n                    sb.append(\"0123456789abcdef\"[code and 0xF])\n                } else {\n                    sb.append(c)\n                }\n            }\n        }\n    }\n    sb.append('\"')\n}\n\n// ===================== Part 4: TokenJsonCache =====================\n\nclass TokenJsonCache(capacity: Int) {\n    private val evictedList = mutableListOf<String>()\n    private var missCount = 0\n\n    private val cache: LruCache<String, Any>\n\n    init {\n        if (capacity < 1) throw IllegalArgumentException(\"capacity must be >= 1\")\n        cache = LruCache(capacity) { key, _ -> evictedList.add(key) }\n    }\n\n    val evicted: List<String>\n        get() = evictedList.toList()\n\n    val misses: Int\n        get() = missCount\n\n    fun json(filter: String, indent: Int = 0): String {\n        val cached = cache[filter]\n        if (cached != null) {\n            return toJson(cached, indent)\n        }\n        missCount++\n        val result: Any = try {\n            val tokens = tokenize(filter)\n            tokens.map { t ->\n                val m = LinkedHashMap<String, Any?>()\n                when (t) {\n                    is Token.Ident -> {\n                        m[\"type\"] = \"ident\"\n                        m[\"pos\"] = t.pos\n                        m[\"value\"] = t.name\n                    }\n                    is Token.Str -> {\n                        m[\"type\"] = \"str\"\n                        m[\"pos\"] = t.pos\n                        m[\"value\"] = t.value\n                    }\n                    is Token.Num -> {\n                        m[\"type\"] = \"num\"\n                        m[\"pos\"] = t.pos\n                        m[\"value\"] = t.value\n                    }\n                    is Token.Op -> {\n                        m[\"type\"] = \"op\"\n                        m[\"pos\"] = t.pos\n                        m[\"value\"] = t.symbol\n                    }\n                    is Token.Paren -> {\n                        m[\"type\"] = \"paren\"\n                        m[\"pos\"] = t.pos\n                        m[\"value\"] = if (t.open) \"(\" else \")\"\n                    }\n                }\n                m\n            }\n        } catch (e: TokenizeException) {\n            val m = LinkedHashMap<String, Any?>()\n            m[\"error\"] = \"tokenize\"\n            m[\"pos\"] = e.pos\n            m\n        }\n        cache[filter] = result\n        return toJson(result, indent)\n    }\n}\n```",
+     "probe_runs": [
+      {
+       "input": {
+        "code": "val c = LruCache<String, Int>(0)"
+       },
+       "exit": 1,
+       "stdout": "",
+       "stderr": "Exception in thread \"main\" java.lang.IllegalArgumentException: capacity must be >= 1\n\tat LruCache.<init>(solution.kt:7)\n\tat LruCache.<init>(solution.kt:5)\n\tat CeProbeKt.ceProbe0(CeProbe.kt:2)\n\tat CeProbeKt.main(CeProbe.kt:27)\n"
+      },
+      {
+       "input": {
+        "code": "val evicted = mutableListOf<Pair<String,Int>>(); val c = LruCache<String, Int>(2) { k,v -> evicted.add(k to v) }; c[\"a\"] = 1; c[\"b\"] = 2; c[\"c\"] = 3; println(evicted)"
+       },
+       "exit": 0,
+       "stdout": "[(a, 1)]\nkotlin.Unit\n",
+       "stderr": ""
+      },
+      {
+       "input": {
+        "code": "val c = LruCache<String, Int?>(2); c[\"a\"] = null; println(c.contains(\"a\")); println(c.get(\"a\"))"
+       },
+       "exit": 0,
+       "stdout": "true\nnull\nkotlin.Unit\n",
+       "stderr": ""
+      },
+      {
+       "input": {
+        "code": "try { tokenize(\"5.\") } catch (e: TokenizeException) { println(e.pos) }"
+       },
+       "exit": 0,
+       "stdout": "0\nkotlin.Unit\n",
+       "stderr": ""
+      },
+      {
+       "input": {
+        "code": "try { tokenize(\"\\\"abc\") } catch (e: TokenizeException) { println(e.pos) }"
+       },
+       "exit": 0,
+       "stdout": "0\nkotlin.Unit\n",
+       "stderr": ""
+      },
+      {
+       "input": {
+        "code": "println(tokenize(\"status == \\\"open\\\" && (priority >= 2 || tag != 'x\\\\'y')\").map { it.toString() })"
+       },
+       "exit": 0,
+       "stdout": "[Ident(name=status, pos=0), Op(symbol===, pos=7), Str(value=open, pos=10), Op(symbol=&&, pos=17), Paren(open=true, pos=20), Ident(name=priority, pos=21), Op(symbol=>=, pos=30), Num(value=2.0, pos=33), Op(symbol=||, pos=35), Ident(name=tag, pos=38), Op(symbol=!=, pos=42), Str(value=x'y, pos=45), Paren(open=false, pos=51)]\nkotlin.Unit\n",
+       "stderr": ""
+      },
+      {
+       "input": {
+        "code": "println(toJson(mapOf(\"a\" to 1, \"b\" to listOf(1, 2)), indent = 0))"
+       },
+       "exit": 0,
+       "stdout": "{\"a\":1,\"b\":[1,2]}\nkotlin.Unit\n",
+       "stderr": ""
+      },
+      {
+       "input": {
+        "code": "val c = TokenJsonCache(2); c.json(\"a == 1\"); c.json(\"b == 2\"); c.json(\"c == 3\"); println(c.evicted)"
+       },
+       "exit": 0,
+       "stdout": "[a == 1]\nkotlin.Unit\n",
+       "stderr": ""
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "capped": false,
+     "output": "FAIL errors: java.lang.AssertionError: a = b: expected TokenizeException, got null\nFAIL errors cached: java.lang.AssertionError: expected <{\"error\":\"tokenize\",\"pos\":2}> but was <[{\"type\":\"ident\",\"pos\":0,\"value\":\"a\"},{\"type\":\"op\",\"pos\":2,\"value\":\"=\"},{\"type\":\"ident\",\"pos\":4,\"value\":\"b\"}]>\n27/29 passed",
+     "seconds": 351.6,
+     "completion_tokens": 2778,
+     "prompt_tokens": 8765,
+     "reply": "All eight results match the task requirements, so the file remains unchanged:\n\n```kotlin\nimport java.util.LinkedHashMap\n\n// ===================== Part 1: LruCache =====================\n\nclass LruCache<K, V>(val capacity: Int, private val onEvict: (K, V) -> Unit = { _, _ -> }) {\n    init {\n        if (capacity < 1) throw IllegalArgumentException(\"capacity must be >= 1\")\n    }\n\n    private val map = LinkedHashMap<K, V>(16, 0.75f, true)\n\n    operator fun get(key: K): V? = map[key]\n\n    operator fun set(key: K, value: V) {\n        if (map.containsKey(key)) {\n            map[key] = value\n            return\n        }\n        if (map.size >= capacity) {\n            val it = map.entries.iterator()\n            val eldest = it.next()\n            it.remove()\n            onEvict(eldest.key, eldest.value)\n        }\n        map[key] = value\n    }\n\n    fun remove(key: K): V? = map.remove(key)\n\n    val size: Int\n        get() = map.size\n\n    fun keys(): List<K> = map.keys.toList()\n\n    operator fun contains(key: K): Boolean = map.containsKey(key)\n}\n\n// ===================== Part 2: Tokenizer =====================\n\nsealed class Token {\n    abstract val pos: Int\n    data class Ident(val name: String, override val pos: Int) : Token()\n    data class Str(val value: String, override val pos: Int) : Token()\n    data class Num(val value: Double, override val pos: Int) : Token()\n    data class Op(val symbol: String, override val pos: Int) : Token()\n    data class Paren(val open: Boolean, override val pos: Int) : Token()\n}\n\nclass TokenizeException(message: String, val pos: Int) : Exception(message)\n\nfun tokenize(input: String): List<Token> {\n    val tokens = mutableListOf<Token>()\n    var i = 0\n    val n = input.length\n\n    fun isIdentStart(c: Char) = c in 'A'..'Z' || c in 'a'..'z' || c == '_'\n    fun isIdentPart(c: Char) = isIdentStart(c) || c in '0'..'9' || c == '.'\n    fun isDigit(c: Char) = c in '0'..'9'\n\n    while (i < n) {\n        val c = input[i]\n        when {\n            c == ' ' || c == '\\t' || c == '\\n' -> i++\n            isIdentStart(c) -> {\n                val start = i\n                i++\n                while (i < n && isIdentPart(input[i])) i++\n                tokens.add(Token.Ident(input.substring(start, i), start))\n            }\n            c == '(' -> { tokens.add(Token.Paren(true, i)); i++ }\n            c == ')' -> { tokens.add(Token.Paren(false, i)); i++ }\n            c == '\\'' || c == '\"' -> {\n                val quote = c\n                val start = i\n                i++\n                val sb = StringBuilder()\n                var closed = false\n                while (i < n) {\n                    val ch = input[i]\n                    if (ch == '\\\\') {\n                        if (i + 1 >= n) {\n                            throw TokenizeException(\"Unterminated string\", start)\n                        }\n                        val esc = input[i + 1]\n                        when (esc) {\n                            'n' -> sb.append('\\n')\n                            else -> sb.append(esc)\n                        }\n                        i += 2\n                    } else if (ch == quote) {\n                        i++\n                        closed = true\n                        break\n                    } else {\n                        sb.append(ch)\n                        i++\n                    }\n                }\n                if (!closed) throw TokenizeException(\"Unterminated string\", start)\n                tokens.add(Token.Str(sb.toString(), start))\n            }\n            isDigit(c) -> {\n                val start = i\n                i++\n                while (i < n && isDigit(input[i])) i++\n                if (i < n && input[i] == '.') {\n                    i++\n                    if (i >= n || !isDigit(input[i])) {\n                        throw TokenizeException(\"Malformed number\", start)\n                    }\n                    while (i < n && isDigit(input[i])) i++\n                }\n                val text = input.substring(start, i)\n                tokens.add(Token.Num(text.toDouble(), start))\n            }\n            c == '-' -> {\n                val prev = tokens.lastOrNull()\n                val allowed = prev == null ||\n                    (prev is Token.Op) ||\n                    (prev is Token.Paren && prev.open)\n                if (!allowed) throw TokenizeException(\"Unexpected '-'\", i)\n                val start = i\n                i++\n                if (i >= n || !isDigit(input[i])) {\n                    throw TokenizeException(\"Malformed number\", start)\n                }\n                while (i < n && isDigit(input[i])) i++\n                if (i < n && input[i] == '.') {\n                    i++\n                    if (i >= n || !isDigit(input[i])) {\n                        throw TokenizeException(\"Malformed number\", start)\n                    }\n                    while (i < n && isDigit(input[i])) i++\n                }\n                val text = input.substring(start, i)\n                tokens.add(Token.Num(text.toDouble(), start))\n            }\n            c == '=' || c == '!' || c == '<' || c == '>' -> {\n                val start = i\n                val two = if (i + 1 < n) input.substring(i, i + 2) else \"\"\n                val sym: String = when {\n                    two == \"==\" || two == \"!=\" || two == \"<=\" || two == \">=\" -> two\n                    c == '=' || c == '<' || c == '>' || c == '!' -> c.toString()\n                    else -> throw TokenizeException(\"Unexpected character '$c'\", i)\n                }\n                tokens.add(Token.Op(sym, start))\n                i += sym.length\n            }\n            c == '&' || c == '|' -> {\n                val start = i\n                val two = if (i + 1 < n) input.substring(i, i + 2) else \"\"\n                if (two != \"&&\" && two != \"||\") {\n                    throw TokenizeException(\"Unexpected character '$c'\", i)\n                }\n                tokens.add(Token.Op(two, start))\n                i += 2\n            }\n            else -> throw TokenizeException(\"Unexpected character '$c'\", i)\n        }\n    }\n    return tokens\n}\n\n// ===================== Part 3: toJson =====================\n\nfun toJson(value: Any?, indent: Int = 0): String {\n    val sb = StringBuilder()\n    writeJson(sb, value, indent, 0)\n    return sb.toString()\n}\n\nprivate fun writeJson(sb: StringBuilder, value: Any?, indent: Int, level: Int) {\n    when (value) {\n        null -> sb.append(\"null\")\n        is Boolean -> sb.append(if (value) \"true\" else \"false\")\n        is String -> writeJsonString(sb, value)\n        is Int -> sb.append(value.toString())\n        is Long -> sb.append(value.toString())\n        is Double -> {\n            if (!value.isFinite()) throw IllegalArgumentException(\"non-finite double\")\n            sb.append(value.toString())\n        }\n        is Float -> {\n            if (!value.isFinite()) throw IllegalArgumentException(\"non-finite float\")\n            sb.append(value.toString())\n        }\n        is Enum<*> -> writeJsonString(sb, value.name)\n        is Map<*, *> -> {\n            val entries = value.entries.toList()\n            if (entries.isEmpty()) {\n                sb.append(\"{}\")\n                return\n            }\n            sb.append('{')\n            var first = true\n            for (e in entries) {\n                val k = e.key\n                if (k !is String) throw IllegalArgumentException(\"map key must be String\")\n                if (!first) sb.append(',')\n                first = false\n                if (indent > 0) {\n                    sb.append('\\n')\n                    appendIndent(sb, indent * (level + 1))\n                }\n                writeJsonString(sb, k)\n                sb.append(':')\n                if (indent > 0) sb.append(' ')\n                writeJson(sb, e.value, indent, level + 1)\n            }\n            if (indent > 0) {\n                sb.append('\\n')\n                appendIndent(sb, indent * level)\n            }\n            sb.append('}')\n        }\n        is List<*> -> writeJsonArray(sb, value, indent, level)\n        is Array<*> -> writeJsonArray(sb, value.toList(), indent, level)\n        else -> throw IllegalArgumentException(\"Unsupported type: ${value::class}\")\n    }\n}\n\nprivate fun writeJsonArray(sb: StringBuilder, list: List<*>, indent: Int, level: Int) {\n    if (list.isEmpty()) {\n        sb.append(\"[]\")\n        return\n    }\n    sb.append('[')\n    var first = true\n    for (elem in list) {\n        if (!first) sb.append(',')\n        first = false\n        if (indent > 0) {\n            sb.append('\\n')\n            appendIndent(sb, indent * (level + 1))\n        }\n        writeJson(sb, elem, indent, level + 1)\n    }\n    if (indent > 0) {\n        sb.append('\\n')\n        appendIndent(sb, indent * level)\n    }\n    sb.append(']')\n}\n\nprivate fun appendIndent(sb: StringBuilder, count: Int) {\n    for (i in 0 until count) sb.append(' ')\n}\n\nprivate fun writeJsonString(sb: StringBuilder, s: String) {\n    sb.append('\"')\n    for (c in s) {\n        when (c) {\n            '\"' -> sb.append(\"\\\\\\\"\")\n            '\\\\' -> sb.append(\"\\\\\\\\\")\n            '\\b' -> sb.append(\"\\\\b\")\n            '\\u000C' -> sb.append(\"\\\\f\")\n            '\\n' -> sb.append(\"\\\\n\")\n            '\\r' -> sb.append(\"\\\\r\")\n            '\\t' -> sb.append(\"\\\\t\")\n            else -> {\n                if (c < ' ') {\n                    sb.append(\"\\\\u00\")\n                    val code = c.code\n                    sb.append(\"0123456789abcdef\"[code shr 4])\n                    sb.append(\"0123456789abcdef\"[code and 0xF])\n                } else {\n                    sb.append(c)\n                }\n            }\n        }\n    }\n    sb.append('\"')\n}\n\n// ===================== Part 4: TokenJsonCache =====================\n\nclass TokenJsonCache(capacity: Int) {\n    private val evictedList = mutableListOf<String>()\n    private var missCount = 0\n\n    private val cache: LruCache<String, Any>\n\n    init {\n        if (capacity < 1) throw IllegalArgumentException(\"capacity must be >= 1\")\n        cache = LruCache(capacity) { key, _ -> evictedList.add(key) }\n    }\n\n    val evicted: List<String>\n        get() = evictedList.toList()\n\n    val misses: Int\n        get() = missCount\n\n    fun json(filter: String, indent: Int = 0): String {\n        val cached = cache[filter]\n        if (cached != null) {\n            return toJson(cached, indent)\n        }\n        missCount++\n        val result: Any = try {\n            val tokens = tokenize(filter)\n            tokens.map { t ->\n                val m = LinkedHashMap<String, Any?>()\n                when (t) {\n                    is Token.Ident -> {\n                        m[\"type\"] = \"ident\"\n                        m[\"pos\"] = t.pos\n                        m[\"value\"] = t.name\n                    }\n                    is Token.Str -> {\n                        m[\"type\"] = \"str\"\n                        m[\"pos\"] = t.pos\n                        m[\"value\"] = t.value\n                    }\n                    is Token.Num -> {\n                        m[\"type\"] = \"num\"\n                        m[\"pos\"] = t.pos\n                        m[\"value\"] = t.value\n                    }\n                    is Token.Op -> {\n                        m[\"type\"] = \"op\"\n                        m[\"pos\"] = t.pos\n                        m[\"value\"] = t.symbol\n                    }\n                    is Token.Paren -> {\n                        m[\"type\"] = \"paren\"\n                        m[\"pos\"] = t.pos\n                        m[\"value\"] = if (t.open) \"(\" else \")\"\n                    }\n                }\n                m\n            }\n        } catch (e: TokenizeException) {\n            val m = LinkedHashMap<String, Any?>()\n            m[\"error\"] = \"tokenize\"\n            m[\"pos\"] = e.pos\n            m\n        }\n        cache[filter] = result\n        return toJson(result, indent)\n    }\n}\n```",
+     "unchanged": true
+    }
+   ],
+   "probes": {
+    "reply": "```json\n[\n  {\n    \"code\": \"val c = LruCache<String, Int>(0)\"\n  },\n  {\n    \"code\": \"val evicted = mutableListOf<Pair<String,Int>>(); val c = LruCache<String, Int>(2) { k,v -> evicted.add(k to v) }; c[\\\"a\\\"] = 1; c[\\\"b\\\"] = 2; c[\\\"c\\\"] = 3; println(evicted)\"\n  },\n  {\n    \"code\": \"val c = LruCache<String, Int?>(2); c[\\\"a\\\"] = null; println(c.contains(\\\"a\\\")); println(c.get(\\\"a\\\"))\"\n  },\n  {\n    \"code\": \"try { tokenize(\\\"5.\\\") } catch (e: TokenizeException) { println(e.pos) }\"\n  },\n  {\n    \"code\": \"try { tokenize(\\\"\\\\\\\"abc\\\") } catch (e: TokenizeException) { println(e.pos) }\"\n  },\n  {\n    \"code\": \"println(tokenize(\\\"status == \\\\\\\"open\\\\\\\" && (priority >= 2 || tag != 'x\\\\\\\\'y')\\\").map { it.toString() })\"\n  },\n  {\n    \"code\": \"println(toJson(mapOf(\\\"a\\\" to 1, \\\"b\\\" to listOf(1, 2)), indent = 0))\"\n  },\n  {\n    \"code\": \"val c = TokenJsonCache(2); c.json(\\\"a == 1\\\"); c.json(\\\"b == 2\\\"); c.json(\\\"c == 3\\\"); println(c.evicted)\"\n  }\n]\n```",
+    "seconds": 17.6,
+    "inputs": [
+     {
+      "code": "val c = LruCache<String, Int>(0)"
+     },
+     {
+      "code": "val evicted = mutableListOf<Pair<String,Int>>(); val c = LruCache<String, Int>(2) { k,v -> evicted.add(k to v) }; c[\"a\"] = 1; c[\"b\"] = 2; c[\"c\"] = 3; println(evicted)"
+     },
+     {
+      "code": "val c = LruCache<String, Int?>(2); c[\"a\"] = null; println(c.contains(\"a\")); println(c.get(\"a\"))"
+     },
+     {
+      "code": "try { tokenize(\"5.\") } catch (e: TokenizeException) { println(e.pos) }"
+     },
+     {
+      "code": "try { tokenize(\"\\\"abc\") } catch (e: TokenizeException) { println(e.pos) }"
+     },
+     {
+      "code": "println(tokenize(\"status == \\\"open\\\" && (priority >= 2 || tag != 'x\\\\'y')\").map { it.toString() })"
+     },
+     {
+      "code": "println(toJson(mapOf(\"a\" to 1, \"b\" to listOf(1, 2)), indent = 0))"
+     },
+     {
+      "code": "val c = TokenJsonCache(2); c.json(\"a == 1\"); c.json(\"b == 2\"); c.json(\"c == 3\"); println(c.evicted)"
+     }
+    ]
+   }
+  }
+ ]
+}

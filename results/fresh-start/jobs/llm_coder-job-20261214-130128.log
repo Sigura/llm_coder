@@ -1,0 +1,280 @@
+== checks
+== study loop (2026-12-14 13:01:30)
+== fresh-start-ctl-joined-s1-r2: done, skipped
+== fresh-start-new-joined-s1-r1: done, skipped
+== fresh-start-reg-joined-s1-r1: done, skipped
+== fresh-start-new-joined-s1-r2: done, skipped
+== fresh-start-reg-joined-s1-r2: done, skipped
+== fresh-start-ctl-joined2-s1-r2: done, skipped
+== fresh-start-new-joined2-s1-r1: done, skipped
+== fresh-start-reg-joined2-s1-r1: done, skipped
+== fresh-start-new-joined2-s1-r2: done, skipped
+== fresh-start-reg-joined2-s1-r2: done, skipped
+== fresh-start-ctl-joined-s2-r2: done, skipped
+== fresh-start-new-joined-s2-r1: done, skipped
+== fresh-start-reg-joined-s2-r1: done, skipped
+== fresh-start-new-joined-s2-r2: done, skipped
+== fresh-start-reg-joined-s2-r2: done, skipped
+== fresh-start-ctl-joined2-s2-r2: done, skipped
+== fresh-start-new-joined2-s2-r1: done, skipped
+== fresh-start-reg-joined2-s2-r1: done, skipped
+== fresh-start-new-joined2-s2-r2: done, skipped
+== fresh-start-reg-joined2-s2-r2: done, skipped
+== fresh-start-ctl-small-s1-r2: done, skipped
+== fresh-start-new-small-s1-r1: done, skipped
+== fresh-start-reg-small-s1-r1 from 20261205-190022-deepseek-v4.1-flash-kt-solo-a3-s1.json, 2 replayed (2026-12-14 13:01:30)
+resuming /home/sigura/llm_coder/llm/worktrees/loop-experiments/results/fresh-start/fresh-start-reg-small-s1-r1.partial.json: 10 tasks done
+py_e_flatten                 --+   384.0 s
+py_e_logstats                --+   199.8 s
+py_expr_eval                 --+   844.2 s
+py_fix_lru                   +     125.6 s
+py_fix_merge_intervals       -+    842.8 s
+py_grid_route                +    1741.9 s
+py_ini_interp                +     437.6 s
+py_semver_range              --+  1370.5 s
+py_shell_split               +     403.0 s
+py_typed_load                +     233.2 s
+sh_access_log                --+  1277.2 s
+sh_csv_col                   +     191.0 s
+sh_e_ext_count               +     402.1 s
+sh_e_lowercase               +     135.7 s
+sh_e_replace                 +     189.7 s
+sh_env_export                -+    338.5 s
+sh_retry                     --+   565.5 s
+sh_rotate                    ---+  1321.5 s
+sh_wordfreq                  +     111.5 s
+all      pass@1 19/29  pass@2 21/29  pass@3 28/29  pass@4 29/29  tests@1 25.662/29  tests@2 26.419/29  tests@3 28.6/29  tests@4 29.0/29  13188.7 s  90670 tokens  0 attempts capped
+kotlin   pass@1 4/4  pass@2 4/4  pass@3 4/4  pass@4 4/4  tests@1 4.0/4  tests@2 4.0/4  tests@3 4.0/4  tests@4 4.0/4  1252.4 s  3289 tokens  0 attempts capped
+python   pass@1 10/16  pass@2 11/16  pass@3 16/16  pass@4 16/16  tests@1 14.32/16  tests@2 14.997/16  tests@3 16.0/16  tests@4 16.0/16  7403.6 s  55639 tokens  0 attempts capped
+bash     pass@1 5/9  pass@2 6/9  pass@3 8/9  pass@4 9/9  tests@1 7.342/9  tests@2 7.422/9  tests@3 8.6/9  tests@4 9.0/9  4532.7 s  31742 tokens  0 attempts capped
+wrote /home/sigura/llm_coder/llm/worktrees/loop-experiments/results/fresh-start/20261214-133914-fresh-start-reg-small-s1-r1.json
+== fresh-start-new-small-s1-r2 from 20261205-190022-deepseek-v4.1-flash-kt-solo-a3-s1.json, 2 replayed (2026-12-14 13:39:14)
+kt_fix_money                 +     499.8 s
+kt_lru                       +     347.7 s
+kt_render                    +     150.9 s
+kt_tokens                    +     254.0 s
+py_apply_patch               +     317.4 s
+py_async_limit               +      68.1 s
+py_cron_next                 +     196.7 s
+py_e_config_merge            +      31.7 s
+py_e_duration                ---+   389.2 s
+py_e_fix_paginate            +      27.1 s
+py_e_flatten                 ---+   531.6 s
+py_e_logstats                --+   241.0 s
+py_expr_eval                 ----  1201.9 s
+py_fix_lru                   +     125.6 s
+py_fix_merge_intervals       -+    842.8 s
+py_grid_route                +    1741.9 s
+py_ini_interp                +     437.6 s
+py_semver_range              ---+  1998.9 s
+py_shell_split               +     403.0 s
+py_typed_load                +     233.2 s
+sh_access_log                --+  1190.7 s
+sh_csv_col                   +     191.0 s
+sh_e_ext_count               +     402.1 s
+sh_e_lowercase               +     135.7 s
+sh_e_replace                 +     189.7 s
+sh_env_export                -+    338.5 s
+sh_retry                     ----   605.7 s
+sh_rotate                    ----  3336.6 s
+sh_wordfreq                  +     111.5 s
+all      pass@1 19/29  pass@2 21/29  pass@3 23/29  pass@4 26/29  tests@1 25.662/29  tests@2 26.419/29  tests@3 26.944/29  tests@4 27.711/29  16541.6 s  118125 tokens  0 attempts capped
+kotlin   pass@1 4/4  pass@2 4/4  pass@3 4/4  pass@4 4/4  tests@1 4.0/4  tests@2 4.0/4  tests@3 4.0/4  tests@4 4.0/4  1252.4 s  3289 tokens  0 attempts capped
+python   pass@1 10/16  pass@2 11/16  pass@3 12/16  pass@4 15/16  tests@1 14.32/16  tests@2 14.997/16  tests@3 15.122/16  tests@4 15.889/16  8787.7 s  63537 tokens  0 attempts capped
+bash     pass@1 5/9  pass@2 6/9  pass@3 7/9  pass@4 7/9  tests@1 7.342/9  tests@2 7.422/9  tests@3 7.822/9  tests@4 7.822/9  6501.5 s  51299 tokens  0 attempts capped
+wrote /home/sigura/llm_coder/llm/worktrees/loop-experiments/results/fresh-start/20261214-151515-fresh-start-new-small-s1-r2.json
+== fresh-start-reg-small-s1-r2 from 20261205-190022-deepseek-v4.1-flash-kt-solo-a3-s1.json, 2 replayed (2026-12-14 15:15:15)
+kt_fix_money                 +     499.8 s
+kt_lru                       +     347.7 s
+kt_render                    +     150.9 s
+kt_tokens                    +     254.0 s
+py_apply_patch               +     317.4 s
+py_async_limit               +      68.1 s
+py_cron_next                 +     196.7 s
+py_e_config_merge            +      31.7 s
+py_e_duration                ----   202.8 s
+py_e_fix_paginate            +      27.1 s
+py_e_flatten                 --+   468.5 s
+py_e_logstats                --+   197.5 s
+py_expr_eval                 --+   914.2 s
+py_fix_lru                   +     125.6 s
+py_fix_merge_intervals       -+    842.8 s
+py_grid_route                +    1741.9 s
+py_ini_interp                +     437.6 s
+py_semver_range              --+  1502.8 s
+py_shell_split               +     403.0 s
+py_typed_load                +     233.2 s
+sh_access_log                --+  1659.0 s
+sh_csv_col                   +     191.0 s
+sh_e_ext_count               +     402.1 s
+sh_e_lowercase               +     135.7 s
+sh_e_replace                 +     189.7 s
+sh_env_export                -+    338.5 s
+sh_retry                     --+   664.0 s
+sh_rotate                    ----  1056.9 s
+sh_wordfreq                  +     111.5 s
+all      pass@1 19/29  pass@2 21/29  pass@3 27/29  pass@4 27/29  tests@1 25.662/29  tests@2 26.419/29  tests@3 28.2/29  tests@4 28.2/29  13711.7 s  96328 tokens  0 attempts capped
+kotlin   pass@1 4/4  pass@2 4/4  pass@3 4/4  pass@4 4/4  tests@1 4.0/4  tests@2 4.0/4  tests@3 4.0/4  tests@4 4.0/4  1252.4 s  3289 tokens  0 attempts capped
+python   pass@1 10/16  pass@2 11/16  pass@3 15/16  pass@4 15/16  tests@1 14.32/16  tests@2 14.997/16  tests@3 15.6/16  tests@4 15.6/16  7710.9 s  57231 tokens  0 attempts capped
+bash     pass@1 5/9  pass@2 6/9  pass@3 8/9  pass@4 8/9  tests@1 7.342/9  tests@2 7.422/9  tests@3 8.6/9  tests@4 8.6/9  4748.4 s  35808 tokens  0 attempts capped
+wrote /home/sigura/llm_coder/llm/worktrees/loop-experiments/results/fresh-start/20261214-160358-fresh-start-reg-small-s1-r2.json
+== fresh-start-ctl-small-s2-r2 from 20261205-235233-deepseek-v4.1-flash-kt-solo-a3-s2.json, 2 replayed (2026-12-14 16:03:58)
+kt_fix_money                 +      79.1 s
+kt_lru                       +      37.7 s
+kt_render                    +     111.2 s
+kt_tokens                    +     143.2 s
+py_apply_patch               +     174.6 s
+py_async_limit               -+    172.1 s
+py_cron_next                 +     161.8 s
+py_e_config_merge            +      33.1 s
+py_e_duration                -+    127.7 s
+py_e_fix_paginate            -+    213.0 s
+py_e_flatten                 -+    291.1 s
+py_e_logstats                +     121.3 s
+py_expr_eval                 +     331.8 s
+py_fix_lru                   +     129.3 s
+py_fix_merge_intervals       +     145.1 s
+py_grid_route                --+  1142.2 s
+py_ini_interp                -+    640.0 s
+py_semver_range              --+  1687.0 s
+py_shell_split               -+    749.0 s
+py_typed_load                --+   897.4 s
+sh_access_log                +     814.4 s
+sh_csv_col                   --+  8383.0 s
+sh_e_ext_count               +      82.2 s
+sh_e_lowercase               +     245.4 s
+sh_e_replace                 +     229.4 s
+sh_env_export                -+    468.8 s
+sh_retry                     ----   669.2 s
+sh_rotate                    ----  2080.7 s
+sh_wordfreq                  +     172.7 s
+all      pass@1 16/29  pass@2 23/29  pass@3 27/29  pass@4 27/29  tests@1 24.063/29  tests@2 27.095/29  tests@3 27.822/29  tests@4 27.822/29  20533.5 s  144258 tokens  0 attempts capped
+kotlin   pass@1 4/4  pass@2 4/4  pass@3 4/4  pass@4 4/4  tests@1 4.0/4  tests@2 4.0/4  tests@3 4.0/4  tests@4 4.0/4  371.2 s  3041 tokens  0 attempts capped
+python   pass@1 7/16  pass@2 13/16  pass@3 16/16  pass@4 16/16  tests@1 12.621/16  tests@2 15.473/16  tests@3 16.0/16  tests@4 16.0/16  7016.5 s  44952 tokens  0 attempts capped
+bash     pass@1 5/9  pass@2 6/9  pass@3 7/9  pass@4 7/9  tests@1 7.442/9  tests@2 7.622/9  tests@3 7.822/9  tests@4 7.822/9  13145.8 s  96265 tokens  0 attempts capped
+wrote /home/sigura/llm_coder/llm/worktrees/loop-experiments/results/fresh-start/20261214-175656-fresh-start-ctl-small-s2-r2.json
+== fresh-start-new-small-s2-r1 from 20261205-235233-deepseek-v4.1-flash-kt-solo-a3-s2.json, 2 replayed (2026-12-14 17:56:56)
+kt_fix_money                 +      79.1 s
+kt_lru                       +      37.7 s
+kt_render                    +     111.2 s
+kt_tokens                    +     143.2 s
+py_apply_patch               +     174.6 s
+py_async_limit               -+    172.1 s
+py_cron_next                 +     161.8 s
+py_e_config_merge            +      33.1 s
+py_e_duration                -+    127.7 s
+py_e_fix_paginate            -+    213.0 s
+py_e_flatten                 -+    291.1 s
+py_e_logstats                +     121.3 s
+py_expr_eval                 +     331.8 s
+py_fix_lru                   +     129.3 s
+py_fix_merge_intervals       +     145.1 s
+py_grid_route                ---+   701.0 s
+py_ini_interp                -+    640.0 s
+py_semver_range              ---+  2099.2 s
+py_shell_split               -+    749.0 s
+py_typed_load                --+   715.5 s
+sh_access_log                +     814.4 s
+sh_csv_col                   ----  5768.9 s
+sh_e_ext_count               +      82.2 s
+sh_e_lowercase               +     245.4 s
+sh_e_replace                 +     229.4 s
+sh_env_export                -+    468.8 s
+sh_retry                     --+   600.3 s
+sh_rotate                    --+  1043.1 s
+sh_wordfreq                  +     172.7 s
+all      pass@1 16/29  pass@2 23/29  pass@3 26/29  pass@4 28/29  tests@1 24.063/29  tests@2 27.095/29  tests@3 28.475/29  tests@4 28.8/29  16602.0 s  110210 tokens  0 attempts capped
+kotlin   pass@1 4/4  pass@2 4/4  pass@3 4/4  pass@4 4/4  tests@1 4.0/4  tests@2 4.0/4  tests@3 4.0/4  tests@4 4.0/4  371.2 s  3041 tokens  0 attempts capped
+python   pass@1 7/16  pass@2 13/16  pass@3 14/16  pass@4 16/16  tests@1 12.621/16  tests@2 15.473/16  tests@3 15.675/16  tests@4 16.0/16  6805.6 s  41494 tokens  0 attempts capped
+bash     pass@1 5/9  pass@2 6/9  pass@3 8/9  pass@4 8/9  tests@1 7.442/9  tests@2 7.622/9  tests@3 8.8/9  tests@4 8.8/9  9425.2 s  65675 tokens  0 attempts capped
+wrote /home/sigura/llm_coder/llm/worktrees/loop-experiments/results/fresh-start/20261214-184402-fresh-start-new-small-s2-r1.json
+== fresh-start-reg-small-s2-r1 from 20261205-235233-deepseek-v4.1-flash-kt-solo-a3-s2.json, 2 replayed (2026-12-14 18:44:02)
+kt_fix_money                 +      79.1 s
+kt_lru                       +      37.7 s
+kt_render                    +     111.2 s
+kt_tokens                    +     143.2 s
+py_apply_patch               +     174.6 s
+py_async_limit               -+    172.1 s
+py_cron_next                 +     161.8 s
+py_e_config_merge            +      33.1 s
+py_e_duration                -+    127.7 s
+py_e_fix_paginate            -+    213.0 s
+py_e_flatten                 -+    291.1 s
+py_e_logstats                +     121.3 s
+py_expr_eval                 +     331.8 s
+py_fix_lru                   +     129.3 s
+py_fix_merge_intervals       +     145.1 s
+py_grid_route                ---+  1018.8 s
+py_ini_interp                -+    640.0 s
+py_semver_range              --+  1651.3 s
+py_shell_split               -+    749.0 s
+py_typed_load                ---+  1021.4 s
+sh_access_log                +     814.4 s
+sh_csv_col                   ----  6500.1 s
+sh_e_ext_count               +      82.2 s
+sh_e_lowercase               +     245.4 s
+sh_e_replace                 +     229.4 s
+sh_env_export                -+    468.8 s
+sh_retry                     ---+   719.9 s
+sh_rotate                    ----  1251.5 s
+sh_wordfreq                  +     172.7 s
+all      pass@1 16/29  pass@2 23/29  pass@3 24/29  pass@4 27/29  tests@1 24.063/29  tests@2 27.095/29  tests@3 27.295/29  tests@4 28.5/29  17837.0 s  120949 tokens  0 attempts capped
+kotlin   pass@1 4/4  pass@2 4/4  pass@3 4/4  pass@4 4/4  tests@1 4.0/4  tests@2 4.0/4  tests@3 4.0/4  tests@4 4.0/4  371.2 s  3041 tokens  0 attempts capped
+python   pass@1 7/16  pass@2 13/16  pass@3 14/16  pass@4 16/16  tests@1 12.621/16  tests@2 15.473/16  tests@3 15.673/16  tests@4 16.0/16  6981.4 s  43447 tokens  0 attempts capped
+bash     pass@1 5/9  pass@2 6/9  pass@3 6/9  pass@4 7/9  tests@1 7.442/9  tests@2 7.622/9  tests@3 7.622/9  tests@4 8.5/9  10484.4 s  74461 tokens  0 attempts capped
+wrote /home/sigura/llm_coder/llm/worktrees/loop-experiments/results/fresh-start/20261214-195207-fresh-start-reg-small-s2-r1.json
+== fresh-start-new-small-s2-r2 from 20261205-235233-deepseek-v4.1-flash-kt-solo-a3-s2.json, 2 replayed (2026-12-14 19:52:07)
+kt_fix_money                 +      79.1 s
+kt_lru                       +      37.7 s
+kt_render                    +     111.2 s
+kt_tokens                    +     143.2 s
+py_apply_patch               +     174.6 s
+py_async_limit               -+    172.1 s
+py_cron_next                 +     161.8 s
+py_e_config_merge            +      33.1 s
+py_e_duration                -+    127.7 s
+py_e_fix_paginate            -+    213.0 s
+py_e_flatten                 -+    291.1 s
+py_e_logstats                +     121.3 s
+py_expr_eval                 +     331.8 s
+py_fix_lru                   +     129.3 s
+py_fix_merge_intervals       +     145.1 s
+py_grid_route                --+  1680.5 s
+py_ini_interp                -+    640.0 s
+py_semver_range              --+  1604.0 s
+py_shell_split               -+    749.0 s
+py_typed_load                --+   760.6 s
+sh_access_log                +     814.4 s
+sh_csv_col                   ---+  5844.2 s
+sh_e_ext_count               +      82.2 s
+sh_e_lowercase               +     245.4 s
+sh_e_replace                 +     229.4 s
+sh_env_export                -+    468.8 s
+sh_retry                     ----   945.7 s
+sh_rotate                    ----  1320.7 s
+sh_wordfreq                  +     172.7 s
+all      pass@1 16/29  pass@2 23/29  pass@3 26/29  pass@4 27/29  tests@1 24.063/29  tests@2 27.095/29  tests@3 27.622/29  tests@4 27.822/29  17829.7 s  118059 tokens  0 attempts capped
+kotlin   pass@1 4/4  pass@2 4/4  pass@3 4/4  pass@4 4/4  tests@1 4.0/4  tests@2 4.0/4  tests@3 4.0/4  tests@4 4.0/4  371.2 s  3041 tokens  0 attempts capped
+python   pass@1 7/16  pass@2 13/16  pass@3 16/16  pass@4 16/16  tests@1 12.621/16  tests@2 15.473/16  tests@3 16.0/16  tests@4 16.0/16  7335.0 s  47799 tokens  0 attempts capped
+bash     pass@1 5/9  pass@2 6/9  pass@3 6/9  pass@4 7/9  tests@1 7.442/9  tests@2 7.622/9  tests@3 7.622/9  tests@4 7.822/9  10123.5 s  67219 tokens  0 attempts capped
+wrote /home/sigura/llm_coder/llm/worktrees/loop-experiments/results/fresh-start/20261214-205943-fresh-start-new-small-s2-r2.json
+== fresh-start-reg-small-s2-r2 from 20261205-235233-deepseek-v4.1-flash-kt-solo-a3-s2.json, 2 replayed (2026-12-14 20:59:43)
+kt_fix_money                 +      79.1 s
+kt_lru                       +      37.7 s
+kt_render                    +     111.2 s
+kt_tokens                    +     143.2 s
+py_apply_patch               +     174.6 s
+py_async_limit               -+    172.1 s
+py_cron_next                 +     161.8 s
+py_e_config_merge            +      33.1 s
+py_e_duration                -+    127.7 s
+py_e_fix_paginate            -+    213.0 s
+py_e_flatten                 -+    291.1 s
+py_e_logstats                +     121.3 s
+py_expr_eval                 +     331.8 s
+py_fix_lru                   +     129.3 s
+py_fix_merge_intervals       +     145.1 s
+py_grid_route                --+  1187.8 s
+py_ini_interp                -+    640.0 s
+py_semver_range              --+  1752.5 s
+py_shell_split               -+    749.0 s

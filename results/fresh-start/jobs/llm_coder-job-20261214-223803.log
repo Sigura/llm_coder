@@ -1,0 +1,52 @@
+== checks
+== study loop (2026-12-14 22:38:05)
+== fresh-start-ctl-joined-s1-r2: done, skipped
+== fresh-start-new-joined-s1-r1: done, skipped
+== fresh-start-reg-joined-s1-r1: done, skipped
+== fresh-start-new-joined-s1-r2: done, skipped
+== fresh-start-reg-joined-s1-r2: done, skipped
+== fresh-start-ctl-joined2-s1-r2: done, skipped
+== fresh-start-new-joined2-s1-r1: done, skipped
+== fresh-start-reg-joined2-s1-r1: done, skipped
+== fresh-start-new-joined2-s1-r2: done, skipped
+== fresh-start-reg-joined2-s1-r2: done, skipped
+== fresh-start-ctl-joined-s2-r2: done, skipped
+== fresh-start-new-joined-s2-r1: done, skipped
+== fresh-start-reg-joined-s2-r1: done, skipped
+== fresh-start-new-joined-s2-r2: done, skipped
+== fresh-start-reg-joined-s2-r2: done, skipped
+== fresh-start-ctl-joined2-s2-r2: done, skipped
+== fresh-start-new-joined2-s2-r1: done, skipped
+== fresh-start-reg-joined2-s2-r1: done, skipped
+== fresh-start-new-joined2-s2-r2: done, skipped
+== fresh-start-reg-joined2-s2-r2: done, skipped
+== fresh-start-ctl-small-s1-r2: done, skipped
+== fresh-start-new-small-s1-r1: done, skipped
+== fresh-start-reg-small-s1-r1: done, skipped
+== fresh-start-new-small-s1-r2: done, skipped
+== fresh-start-reg-small-s1-r2: done, skipped
+== fresh-start-ctl-small-s2-r2: done, skipped
+== fresh-start-new-small-s2-r1: done, skipped
+== fresh-start-reg-small-s2-r1: done, skipped
+== fresh-start-new-small-s2-r2: done, skipped
+== fresh-start-reg-small-s2-r2 from 20261205-235233-deepseek-v4.1-flash-kt-solo-a3-s2.json, 2 replayed (2026-12-14 22:38:05)
+resuming /home/sigura/llm_coder/llm/worktrees/loop-experiments/results/fresh-start/fresh-start-reg-small-s2-r2.partial.json: 21 tasks done
+sh_csv_col                   --+  7820.4 s
+sh_e_ext_count               +      82.2 s
+sh_e_lowercase               +     245.4 s
+sh_e_replace                 +     229.4 s
+sh_env_export                -+    468.8 s
+sh_retry                     --+   693.8 s
+sh_rotate                    ----  3396.2 s
+sh_wordfreq                  +     172.7 s
+all      pass@1 16/29  pass@2 23/29  pass@3 28/29  pass@4 28/29  tests@1 24.063/29  tests@2 27.095/29  tests@3 28.6/29  tests@4 28.6/29  21402.4 s  144688 tokens  0 attempts capped
+kotlin   pass@1 4/4  pass@2 4/4  pass@3 4/4  pass@4 4/4  tests@1 4.0/4  tests@2 4.0/4  tests@3 4.0/4  tests@4 4.0/4  371.2 s  3041 tokens  0 attempts capped
+python   pass@1 7/16  pass@2 13/16  pass@3 16/16  pass@4 16/16  tests@1 12.621/16  tests@2 15.473/16  tests@3 16.0/16  tests@4 16.0/16  7107.9 s  42623 tokens  0 attempts capped
+bash     pass@1 5/9  pass@2 6/9  pass@3 8/9  pass@4 8/9  tests@1 7.442/9  tests@2 7.622/9  tests@3 8.6/9  tests@4 8.6/9  13923.3 s  99024 tokens  0 attempts capped
+wrote /home/sigura/llm_coder/llm/worktrees/loop-experiments/results/fresh-start/20261215-001440-fresh-start-reg-small-s2-r2.json
+== fresh-start-ctl-small-s3-r2: cut (SKIP), skipped
+== fresh-start-new-small-s3-r1: cut (SKIP), skipped
+== fresh-start-reg-small-s3-r1: cut (SKIP), skipped
+== fresh-start-new-small-s3-r2: cut (SKIP), skipped
+== fresh-start-reg-small-s3-r2: cut (SKIP), skipped
+== all runs done (2026-12-15 00:14:40)

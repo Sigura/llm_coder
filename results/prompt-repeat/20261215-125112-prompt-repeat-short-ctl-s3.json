@@ -1,0 +1,240 @@
+{
+ "args": {
+  "url": "http://172.17.0.1:8080",
+  "model": "deepseek-v4.1-flash",
+  "label": "prompt-repeat-short-ctl-s3",
+  "tasks": "*",
+  "exclude": null,
+  "task_dir": "/home/sigura/llm_coder/llm/worktrees/prompt-repeat/results/prompt-repeat/short-tasks",
+  "langs": "python,bash,kotlin",
+  "attempts": 1,
+  "seed": 3,
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "top_k": null,
+  "min_p": null,
+  "presence_penalty": null,
+  "repeat_penalty": null,
+  "max_tokens": 32768,
+  "review_url": null,
+  "review_model": null,
+  "review_think": false,
+  "review_max_tokens": 600,
+  "review_temperature": 0.2,
+  "feedback": "off",
+  "feedback_rounds": 2,
+  "feedback_before_review": false,
+  "review_when": "always",
+  "replay_first": null,
+  "replay_attempts": 1,
+  "keep_best": false,
+  "logprobs_from": 0,
+  "visible_tests": null,
+  "test_report": true,
+  "feedback_extra": null,
+  "replay_draft": false,
+  "review_extra": null,
+  "review_marks": 0,
+  "test_draft": false,
+  "fresh_start": false,
+  "regressed_tests": false,
+  "probe_url": null,
+  "probe_model": null,
+  "probe_key_file": null,
+  "probe_count": 8,
+  "probe_max_tokens": 3000,
+  "out_dir": "/home/sigura/llm_coder/llm/worktrees/prompt-repeat/results/prompt-repeat",
+  "system_extra": null,
+  "review_placebo": false,
+  "context_pad": 0,
+  "pad_dir": null,
+  "repeat_prompt": null,
+  "pad_prompt": null,
+  "think_retry": false,
+  "meta": [
+   "study=rounds-repshort",
+   "engine=kt",
+   "build=fp8"
+  ],
+  "no_think": true,
+  "key_file": "/home/sigura/llm_coder/llm/secrets/deepseek-v4.1-flash-1017.key",
+  "review_key_file": null,
+  "ref": false,
+  "rescore": null
+ },
+ "meta": {
+  "started": "2026-12-15 12:47:33",
+  "study": "rounds-repshort",
+  "engine": "kt",
+  "build": "fp8",
+  "server": {
+   "url": "http://172.17.0.1:8080",
+   "/props": "error: HTTP Error 404: Not Found",
+   "/get_server_info": {
+    "model_path": "/home/sigura/llm_coder/llm/models/deepseek-v4.1-flash-1017-fp8/08c8657f02291e11b6f6b63e0e16014f8e748518",
+    "version": "0.5.24.dev410+g3edea93cb",
+    "quantization": null,
+    "kv_cache_dtype": "fp8_e4m3",
+    "context_length": 655360,
+    "chunked_prefill_size": 16384
+   },
+   "/v1/models": [
+    "deepseek-v4.1-flash"
+   ]
+  },
+  "tools": {
+   "python3": "Python 3.15.2 (/home/sigura/.devbox/conda/envs/llm_coder/bin/python3)",
+   "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu) (/usr/bin/bash)",
+   "awk": "mawk 1.3.4 20240123 (/usr/bin/awk)",
+   "kotlinc": "info: kotlinc-jvm 2.4.255-SNAPSHOT (JRE 21.0.10-internal-adhoc.rattler.src) (/home/sigura/.devbox/conda/envs/llm_coder/bin/kotlinc)",
+   "java": "openjdk version \"21.0.10-internal\" 2026-01-20 (/home/sigura/.devbox/conda/envs/llm_coder/bin/java)",
+   "node": "v22.23.4 (/usr/bin/node)",
+   "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (/usr/bin/gcc)",
+   "g++": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (/usr/bin/g++)",
+   "glslangValidator": "Glslang Version: 11:15.1.0 (/usr/bin/glslangValidator)"
+  }
+ },
+ "summary": {
+  "all": {
+   "tasks": 5,
+   "pass@1": 3,
+   "tests@1": 4.067,
+   "capped": 0,
+   "seconds": 217.4,
+   "completion_tokens": 3394
+  },
+  "python": {
+   "tasks": 4,
+   "pass@1": 2,
+   "tests@1": 3.067,
+   "capped": 0,
+   "seconds": 166.0,
+   "completion_tokens": 2599
+  },
+  "bash": {
+   "tasks": 1,
+   "pass@1": 1,
+   "tests@1": 1.0,
+   "capped": 0,
+   "seconds": 51.4,
+   "completion_tokens": 795
+  }
+ },
+ "results": [
+  {
+   "id": "py_e_config_merge",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "7/7 passed",
+     "seconds": 21.0,
+     "completion_tokens": 284,
+     "prompt_tokens": 213,
+     "reply": "```python\nimport copy\n\n\ndef merge(base: dict, *overrides: dict) -> dict:\n    result = copy.deepcopy(base)\n\n    for override in overrides:\n        _merge_into(result, override)\n\n    return result\n\n\ndef _merge_into(target: dict, override: dict) -> None:\n    for key, value in override.items():\n        if isinstance(key, str) and key.endswith(\"+\"):\n            base_key = key[:-1]\n\n            if isinstance(value, list):\n                append_items = copy.deepcopy(value)\n            else:\n                append_items = [copy.deepcopy(value)]\n\n            existing = target.get(base_key)\n            if existing is None:\n                target[base_key] = append_items\n            elif isinstance(existing, list):\n                existing.extend(append_items)\n            else:\n                raise TypeError(\n                    f\"cannot append to non-list value for key {base_key!r}: \"\n                    f\"{type(existing).__name__}\"\n                )\n            continue\n\n        if value is None:\n            target.pop(key, None)\n            continue\n\n        existing = target.get(key)\n        if isinstance(value, dict) and isinstance(existing, dict):\n            _merge_into(existing, value)\n        elif isinstance(value, dict):\n            target[key] = copy.deepcopy(value)\n        else:\n            target[key] = copy.deepcopy(value)\n```",
+     "tests": {
+      "test_deep_merge": true,
+      "test_replace_list_and_scalar_with_dict": true,
+      "test_delete": true,
+      "test_append": true,
+      "test_append_type_error": true,
+      "test_no_mutation_no_sharing": true,
+      "test_no_overrides": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "py_e_duration",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": false,
+     "capped": false,
+     "output": "FAIL test_parse:   File \"/tmp/ce-py_e_duration-1xgmvf3y/solution.py\", line 24, in parse_duration\n      number, unit = part.group(1), part.group(2).lower()\n                     ^^^^^^^^^^\n  AttributeError: 'NoneType' object has no attribute 'group'\nFAIL test_parse_errors:   File \"/tmp/ce-py_e_duration-1xgmvf3y/solution.py\", line 24, in parse_duration\n      number, unit = part.group(1), part.group(2).lower()\n                     ^^^^^^^^^^\n  AttributeError: 'NoneType' object has no attribute 'group'\nFAIL test_roundtrip:   File \"/tmp/ce-py_e_duration-1xgmvf3y/solution.py\", line 24, in parse_duration\n      number, unit = part.group(1), part.group(2).lower()\n                     ^^^^^^^^^^\n  AttributeError: 'NoneType' object has no attribute 'group'\n2/5 passed",
+     "seconds": 29.1,
+     "completion_tokens": 415,
+     "prompt_tokens": 248,
+     "reply": "```python\nimport re\n\n_DURATION_RE = re.compile(\n    r'^(?P<parts>\\d+[dhms](?: ?\\d+[dhms])*)$',\n    re.IGNORECASE,\n)\n_PART_RE = re.compile(r'^(\\d+)([dhms])$', re.IGNORECASE)\n\n_UNIT_SECONDS = {'d': 86400, 'h': 3600, 'm': 60, 's': 1}\n_UNIT_ORDER = {'d': 0, 'h': 1, 'm': 2, 's': 3}\n\n\ndef parse_duration(s: str) -> int:\n    if not isinstance(s, str) or s == '':\n        raise ValueError('empty input')\n    match = _DURATION_RE.match(s)\n    if match is None:\n        raise ValueError(f'invalid duration: {s!r}')\n\n    total = 0\n    last_order = -1\n    for raw in match.group('parts').split(' '):\n        part = _PART_RE.match(raw)\n        number, unit = part.group(1), part.group(2).lower()\n        order = _UNIT_ORDER[unit]\n        if order <= last_order:\n            raise ValueError(f'wrong or repeated unit in: {raw!r}')\n        last_order = order\n        total += int(number) * _UNIT_SECONDS[unit]\n    return total\n\n\ndef format_duration(seconds: int) -> str:\n    if seconds < 0:\n        raise ValueError('negative duration')\n\n    if seconds == 0:\n        return '0s'\n\n    parts = []\n    remaining = seconds\n    for unit in ('d', 'h', 'm', 's'):\n        size = _UNIT_SECONDS[unit]\n        count, remaining = divmod(remaining, size)\n        if count:\n            parts.append(f'{count}{unit}')\n    return ''.join(parts)\n```",
+     "tests": {
+      "test_parse": false,
+      "test_parse_errors": false,
+      "test_format": true,
+      "test_roundtrip": false,
+      "test_format_negative": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "py_e_flatten",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": false,
+     "capped": false,
+     "output": "FAIL test_unflatten:            ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\n    File \"/tmp/ce-py_e_flatten-v0ouzmpm/solution.py\", line 105, in unflatten\n      raise ValueError(\"lists must be dense at %r\" % (key,))\n  ValueError: lists must be dense at 'x.1'\nFAIL test_more_conflicts:     ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    File \"/tmp/ce-py_e_flatten-v0ouzmpm/test.py\", line 12, in raises\n      raise AssertionError(f\"{fn.__name__}{args} did not raise {exc.__name__}\")\n  AssertionError: unflatten({'a': {'b': 1}, 'a.b': 1},) did not raise ValueError\n4/6 passed",
+     "seconds": 69.2,
+     "completion_tokens": 1181,
+     "prompt_tokens": 277,
+     "reply": "```python\ndef flatten(obj, sep=\".\"):\n    if not isinstance(obj, dict):\n        raise TypeError(\"top-level object must be a dict\")\n\n    result = {}\n\n    def check_key(key):\n        if not isinstance(key, str):\n            raise ValueError(\"keys must be strings\")\n        if sep in key:\n            raise ValueError(\"keys must not contain the separator\")\n        return key\n\n    def is_index_segment(segment):\n        if not isinstance(segment, str):\n            return False\n        if segment == \"\":\n            return False\n        if not segment.isdigit():\n            return False\n        if len(segment) > 1 and segment[0] == \"0\":\n            return False\n        return True\n\n    def walk(node, path):\n        # node is dict or list\n        if isinstance(node, dict):\n            if not node:\n                result[sep.join(path)] = {}\n                return\n            for k, v in node.items():\n                check_key(k)\n                walk_value(v, path + [k])\n        else:  # list\n            if not node:\n                result[sep.join(path)] = []\n                return\n            for i, v in enumerate(node):\n                walk_value(v, path + [str(i)])\n\n    def walk_value(v, path):\n        if isinstance(v, dict):\n            if not v:\n                result[sep.join(path)] = {}\n            else:\n                walk(v, path)\n        elif isinstance(v, list):\n            if not v:\n                result[sep.join(path)] = []\n            else:\n                walk(v, path)\n        else:\n            result[sep.join(path)] = v\n\n    for k, v in obj.items():\n        check_key(k)\n        walk_value(v, [k])\n\n    return result\n\n\ndef unflatten(flat, sep=\".\"):\n    if not isinstance(flat, dict):\n        raise TypeError(\"top-level object must be a dict\")\n\n    def is_index_segment(segment):\n        if not segment:\n            return False\n        if not segment.isdigit():\n            return False\n        if len(segment) > 1 and segment[0] == \"0\":\n            return False\n        return True\n\n    root = {}\n\n    for key, value in flat.items():\n        if not isinstance(key, str):\n            raise ValueError(\"keys must be strings\")\n        parts = key.split(sep) if key != \"\" else [\"\"]\n        if any(p == \"\" for p in parts):\n            raise ValueError(\"invalid key: %r\" % (key,))\n\n        # Navigate/create containers\n        container = root\n        for i, part in enumerate(parts):\n            last = (i == len(parts) - 1)\n            is_idx = is_index_segment(part)\n\n            if last:\n                if is_idx:\n                    # Need container to be a list\n                    if isinstance(container, dict):\n                        # Could be currently empty dict placeholder; convert\n                        pass\n                    if not isinstance(container, (list, dict)):\n                        raise ValueError(\"conflict at %r\" % (key,))\n                    if isinstance(container, dict):\n                        idx = int(part)\n                        # We need to convert container dict into list? Only allowed if empty placeholder.\n                        # Instead handle by requiring container is list.\n                        raise ValueError(\"conflict: expected list at %r\" % (key,))\n                    idx = int(part)\n                    if idx != len(container):\n                        raise ValueError(\"lists must be dense at %r\" % (key,))\n                    container.append(value)\n                else:\n                    if isinstance(container, list):\n                        raise ValueError(\"conflict at %r\" % (key,))\n                    if part in container:\n                        raise ValueError(\"conflict at %r\" % (key,))\n                    container[part] = value\n            else:\n                if is_idx:\n                    idx = int(part)\n                    if isinstance(container, list):\n                        pass\n                    elif isinstance(container, dict):\n                        raise ValueError(\"conflict at %r\" % (key,))\n                    else:\n                        raise ValueError(\"conflict at %r\" % (key,))\n                    # we are inside a list; the current element at idx must exist or we create it\n                    if idx < len(container):\n                        existing = container[idx]\n                    elif idx == len(container):\n                        existing = None\n                        # placeholder created lazily below\n                    else:\n                        raise ValueError(\"lists must be dense at %r\" % (key,))\n\n                    # Determine next container type\n                    next_is_idx = is_index_segment(parts[i + 1])\n                    new_container = [] if next_is_idx else {}\n\n                    if idx < len(container):\n                        if isinstance(existing, (dict, list)) and not existing:\n                            # empty placeholder; convert\n                            container[idx] = new_container\n                            container = new_container\n                        elif isinstance(existing, (dict, list)):\n                            container = existing\n                        else:\n                            raise ValueError(\"conflict at %r\" % (key,))\n                    else:\n                        container.append(new_container)\n                        container = new_container\n                else:\n                    if isinstance(container, list):\n                        raise ValueError(\"conflict at %r\" % (key,))\n                    if part in container:\n                        existing = container[part]\n                        if isinstance(existing, (dict, list)):\n                            container = existing\n                        else:\n                            raise ValueError(\"conflict at %r\" % (key,))\n                    else:\n                        next_is_idx = is_index_segment(parts[i + 1])\n                        new_container = [] if next_is_idx else {}\n                        container[part] = new_container\n                        container = new_container\n\n    return root\n```",
+     "tests": {
+      "test_flatten": true,
+      "test_sep": true,
+      "test_unflatten": false,
+      "test_roundtrip": true,
+      "test_errors": true,
+      "test_more_conflicts": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "py_e_logstats",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "8/8 passed",
+     "seconds": 46.7,
+     "completion_tokens": 719,
+     "prompt_tokens": 285,
+     "reply": "```python\nfrom datetime import datetime\nfrom typing import Iterable, Optional\n\nLEVELS = (\"DEBUG\", \"INFO\", \"WARN\", \"ERROR\")\n\n\ndef _parse_timestamp(ts: str) -> Optional[datetime]:\n    # Strict format: YYYY-MM-DDTHH:MM:SSZ\n    if len(ts) != 20 or ts[4] != \"-\" or ts[7] != \"-\" or ts[10] != \"T\" \\\n            or ts[13] != \":\" or ts[16] != \":\" or ts[19] != \"Z\":\n        return None\n    try:\n        return datetime.strptime(ts, \"%Y-%m-%dT%H:%M:%SZ\")\n    except ValueError:\n        return None\n\n\ndef summarize(lines: Iterable[str]) -> dict:\n    counts = {lvl: 0 for lvl in LEVELS}\n    errors_by_component = {}\n    hour_counts = {}\n    first_error = None\n    first_error_ts = None\n    invalid = 0\n\n    for line in lines:\n        # Remove trailing newline only; message may contain anything.\n        if line.endswith(\"\\n\"):\n            line = line[:-1]\n        if line.endswith(\"\\r\"):\n            line = line[:-1]\n        if line.strip() == \"\":\n            continue\n\n        # Split into at most 4 parts on single spaces:\n        # timestamp, level, [component] message\n        parts = line.split(\" \", 3)\n        ok = True\n        if len(parts) < 4:\n            ok = False\n        else:\n            ts_str, level, rest = parts[0], parts[1], parts[3]\n            # parts[2] is component-with-brackets, but message is parts[3]\n            # Need to validate: parts[2] should be \"[component]\"\n            bracket = parts[2]\n            if not (bracket.startswith(\"[\") and bracket.endswith(\"]\") and len(bracket) >= 3):\n                ok = False\n            else:\n                component = bracket[1:-1]\n                if \" \" in component or component == \"\":\n                    ok = False\n            if level not in LEVELS:\n                ok = False\n            ts = _parse_timestamp(ts_str)\n            if ts is None:\n                ok = False\n\n        if not ok:\n            invalid += 1\n            continue\n\n        message = rest\n        counts[level] += 1\n\n        hour_key = ts_str[:13]\n        hour_counts[hour_key] = hour_counts.get(hour_key, 0) + 1\n\n        if level == \"ERROR\":\n            errors_by_component[component] = errors_by_component.get(component, 0) + 1\n            if first_error_ts is None or ts < first_error_ts:\n                first_error_ts = ts\n                first_error = message\n\n    if hour_counts:\n        max_count = max(hour_counts.values())\n        busiest_hour = min(h for h, c in hour_counts.items() if c == max_count)\n    else:\n        busiest_hour = None\n\n    return {\n        \"counts\": counts,\n        \"errors_by_component\": errors_by_component,\n        \"busiest_hour\": busiest_hour,\n        \"first_error\": first_error,\n        \"invalid\": invalid,\n    }\n```",
+     "tests": {
+      "test_counts": true,
+      "test_errors_by_component": true,
+      "test_busiest_hour": true,
+      "test_first_error": true,
+      "test_invalid": true,
+      "test_empty": true,
+      "test_generator_input": true,
+      "test_edge_lines": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "sh_e_ext_count",
+   "lang": "bash",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "4/4 passed",
+     "seconds": 51.4,
+     "completion_tokens": 795,
+     "prompt_tokens": 266,
+     "reply": "Here is `solution.sh`:\n\n```bash\n#!/usr/bin/env bash\n# Count regular files under DIR by extension and print \"EXT COUNT\" lines\n# sorted by count descending, then extension ascending (byte order).\n\nset -u\n\nif [ \"$#\" -ne 1 ]; then\n    echo \"usage: $0 DIR\" >&2\n    exit 1\nfi\n\ndir=$1\nif [ ! -e \"$dir\" ]; then\n    echo \"$0: $dir: No such file or directory\" >&2\n    exit 1\nfi\nif [ ! -d \"$dir\" ]; then\n    echo \"$0: $dir: Not a directory\" >&2\n    exit 1\nfi\n\n# Use find -print0 to handle filenames with spaces/newlines.\n# awk (mawk) computes extensions and tallies counts using NUL-separated input.\nfind \"$dir\" \\( -type d \\( -name .git -o -name node_modules \\) -prune \\) -o \\\n     \\( -type f -print0 \\) 2>/dev/null |\nawk -v RS='\\0' '\n{\n    # Strip directory part: take text after last \"/\"\n    base = $0\n    n = split(base, parts, \"/\")\n    base = parts[n]\n\n    # Determine extension\n    # Find last dot\n    dotpos = 0\n    for (i = 1; i <= length(base); i++) {\n        if (substr(base, i, 1) == \".\") dotpos = i\n    }\n\n    if (dotpos == 0 || dotpos == 1) {\n        ext = \"(none)\"\n    } else {\n        ext = tolower(substr(base, dotpos + 1))\n    }\n\n    count[ext]++\n}\nEND {\n    # Emit \"EXT COUNT\" lines; sort via external sort for byte order tiebreak.\n    for (e in count) {\n        printf \"%s\\t%d\\n\", e, count[e]\n    }\n}' |\n# Sort: count descending (field 2, numeric, reverse), then extension ascending (field 1, byte order)\nLC_ALL=C sort -t $'\\t' -k2,2nr -k1,1 |\nawk -F '\\t' '{ printf \"%s %d\\n\", $1, $2 }'\n```\n\n### How it works\n\n1. **Argument validation** \u2014 errors to stderr with exit 1 for missing or non-directory `DIR`.\n\n2. **`find`** with `-print0`:\n   - `-type d \\( -name .git -o -name node_modules \\) -prune` skips those directories entirely (at any depth).\n   - `-type f` only counts regular files (symlinks are excluded, since `find` doesn't follow symlinks by default).\n   - `-print0` makes the output safe for names containing spaces and newlines.\n\n3. **`awk` with `RS='\\0'`** (mawk) \u2014 for each path, extracts the basename by splitting on `/`, finds the last `.`:\n   - No dot, or only a leading dot \u2192 `(none)`.\n   - Otherwise \u2192 lowercased text after the last dot (`tar.gz` \u2192 `gz`).\n\n4. **Sorting** \u2014 `LC_ALL=C sort` with `-k2,2nr` (count desc) then `-k1,1` (extension ascending byte order). A tab separator is used internally to avoid clashing with extension contents, then reformatted to the required `EXT COUNT` output.\n\n5. **Byte-order tiebreak** \u2014 enforced via `LC_ALL=C`, so `.` and `-` compare by raw byte values as required.",
+     "tests": {
+      "counts": true,
+      "missing": true,
+      "file_arg": true,
+      "empty": true
+     }
+    }
+   ]
+  }
+ ]
+}

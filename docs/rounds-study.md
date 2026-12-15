@@ -740,6 +740,94 @@ Limits:
   none in the others. These raise minutes, not solves. DeepSeek did not restart; no request was rejected.
 - Tools: Python 3.15.2, kotlinc 2.4.255-SNAPSHOT (JRE 21.0.10), as in the earlier runs.
 
+## C1-C5: loop experiments (done, Dec 13-15)
+
+C1 fresh start, C3 regressed tests named in the feedback, C4 six rounds (with and without review), C5 the best
+scenario as one setup, C2 a probe run as feedback. Jobs `llm_coder-job-20261213-115241` (C1, C3: 35 runs) and
+`-115243` (C4, C5, C2 after the seeds 3-4 job `-114236`). All three share DeepSeek, so every run is under load.
+A DeepSeek OOM on Dec 14 stopped the first and the seeds 3-4 job; they resumed as `-20261214-130128` and `-130131`.
+
+Harder tasks, seeds 1-2, all arms done (Dec 14, 09:59). Solved of 12 by round 4, seed 1 / seed 2:
+
+| arm | sample 1 | sample 2 |
+|---|---|---|
+| control | 11 / 8 (stored) | 11 / 9 |
+| fresh start | 8 / 9 | 9 / 9 |
+| regressed names | 10 / 9 | 9 / 7 |
+
+Of the 14 task-runs that failed round 2, against control sample 2 (only arm / only control, sign test): fresh
+start 2/5 (p = 0.45) and 2/4 (p = 0.69); regressed names 1/2 (p = 1.00) and 2/6 (p = 0.29). Noise, control sample
+1 against sample 2: 1/2 (p = 1.00). No arm is beyond noise on the harder tasks (rule 10). Table:
+`python3 results/fresh-start/table.py`.
+
+Small tasks, seed 1, all arms done (Dec 14, 16:03). Solved of 29 by round 4, sample 1 / sample 2: control 26 / 26
+(sample 1 stored), fresh start 26 / 26, regressed names 29 / 27. Of the 8 task-runs that failed round 2, against
+control sample 2: fresh start 2/2 (p = 1.00) and 1/1 (p = 1.00); regressed names 3/0 (p = 0.25) and 1/0 (p = 1.00).
+The regressed-names gain is not from C3: no small run had a regression to name (0 blocks after rounds 2 and 3), so
+those prompts were the control's.
+
+Small tasks, seeds 1-2, all arms done (Dec 15, 00:14; seed 3 cut, see below). Solved of 29 by round 4, seed 1 / seed 2:
+
+| arm | sample 1 | sample 2 |
+|---|---|---|
+| control | 26 / 27 (stored) | 26 / 27 |
+| fresh start | 26 / 28 | 26 / 27 |
+| regressed names | 29 / 27 | 27 / 28 |
+
+Of the 14 task-runs that failed round 2, against control sample 2 (only arm / only control): fresh start 4/3 and 1/1
+(p = 1.00); regressed names 4/1 (p = 0.38) and 2/0 (p = 0.50). Noise, control sample 1 against sample 2: 3/3. C3 sent
+a block in 5 of 37 fed rounds; a named test passed again 3 of 4 times after round 2, the control got the same
+tests back 4 of 4 times without a block.
+
+C1 and C3 result: no gain beyond noise on either task set (rule 10). A fresh start does not beat continuing the
+conversation, and naming regressed tests does not bring them back more often than the next round does by itself.
+
+Cut on Dec 14, 21:31: C1 small seed 3. Seeds 1-2 against control sample 2 are 4/3 and 1/1; even 6/0 on seed 3
+gives p = 0.09 and 0.07, so the result cannot change (rule 10). C3 small seed 3 and its control were cut at 21:46:
+C3 sent 3 blocks in 22 small task-runs, and a named test passed again no more often than without a block (after
+round 2: small 1 of 2 against the control's 2 of 2; harder 3 of 4 and 2 of 4 against 2 of 4). C2 now runs before C4
+and C5. C5 small tasks cut at 22:45: the control solves 26-28 of 29, so C5 can gain at most 6 task-runs over 3
+seeds, and the gate's effect there is known (ff-study); the harder tasks decide C5. C5 cut completely at 23:40: on the harder
+tasks the gate acts only on crash or syntax failures (2 of 60 classified), so C5 can differ from control by about
+one task, below the noise. C4 with review cut at 22:50: review shows no gain (B1-B3,
+seeds 3-4) and is not the default, so its rounds 5-6 cannot change a decision; C4 without review stays, now on seeds 1-4 (seeds 3-4 added at
+23:28: 9 task-runs unsolved at round 4 go live instead of 5). C2 sample 2 is conditional (23:35): sample 1 runs first, and
+sample 2 runs only if sample 1 shows a gain of 3+ task-runs, since it can only confirm an effect.
+
+C2 sample 1 done (Dec 15, 07:16). Solved of 12 by the last file (what one would ship without tests), seed 1 / seed 2:
+round-1 draft alone 2 / 2; probe inputs 5 / 1; real test output (stored control, round 4) 11 / 8. Probes gained 3
+task-runs and lost 1 (py_build passed in round 1 and failed after a probe round): 3/1, p = 0.63. Four files near
+passing were broken by probe rounds (hidden-test share 0.93 to 0.00, 0.85 to 0.00, 1.00 to 0.00, 0.86 to 0.52), and
+nothing catches that without tests. Sample 2 was cut (net gain +2, below the 3+ trigger). C2 result: probe output
+is no substitute for test output (6 against 19 of 24), and an unguarded probe loop can make a passing file fail.
+Table: `python3 results/probe-feedback/table.py`. Jobs:
+`llm_coder-job-20261214-213116` (C3, control), `-213118` (C2, C4, C5). Notes: `results/fresh-start/queue-notes.md`.
+
+Seeds 3-4 (`results/rounds-seeds34`, done Dec 14, 22:05), solved of 6 at N=1-4, one sample each:
+DeepSeek alone seed 3: 2, 3, 4, 5 (joined) and 2, 2, 5, 5 (joined2); seed 4: 1, 4, 4, 4 and 2, 3, 5, 6. With
+Qwen3.8 review seed 3: 1, 2, 3, 4 (joined) and 1, 3, 6, 6 (joined2); seed 4: 1, 3, 5, 6 and 2, 4, 5, 5. Summed over
+the 24 task-runs at N=2 / N=4: alone 12 / 20, with review 12 / 21. Review is within noise here too (rule 10).
+
+C4 (six rounds, DeepSeek alone, seeds 1-2 done Dec 15, 08:34; seeds 3-4 cut). Rounds 1-4 replayed from the stored
+runs, 5-6 live. Solved of 12 by round N, N = 1-6, and minutes per solved task at N = 4 / N = 6:
+
+| seed | N=1 | N=2 | N=3 | N=4 | N=5 | N=6 | quality N=4 / N=6 | min/solved N=4 / N=6 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 2 | 5 | 9 | 11 | 11 | 11 | 0.997 / 0.997 | 32.3 / 34.4 |
+| 2 | 2 | 5 | 6 | 8 | 9 | 9 | 0.972 / 0.990 | 36.0 / 37.6 |
+| mean | 2.0 | 5.0 | 7.5 | 9.5 | 10.0 | 10.0 | 0.985 / 0.993 | 33.9 / 35.9 |
+
+Rounds 5-6 solved 1 of the 5 task-runs unsolved at round 4 (py_table seed 2, round 5); py_release, sh_ops,
+py_splitter and sh_files stayed at 0.90-0.96 of the hidden tests. Decision rule: 0-2 of 9 solved
+means 4 rounds are enough, 6+ argues for 6. Seeds 3-4 were cut at 08:36: they add only 4 task-runs unsolved at round
+4 (py_patcher, py_table, py_scheduler, sh_log_report), so the total stays at most 5 of 9, below 6. C4 result: keep 4
+rounds. Rounds 5-6 add one solve in 5 task-runs (noise, rule 10) and raise minutes per solved task by about 6%.
+Table: `python3 results/six-rounds/table.py`. Job `llm_coder-job-20261215-012101`.
+
+## D1-D3: prompt repetition
+
+The prompt sent twice: [prompt-repeat.md](prompt-repeat.md). No gain: round 1 on the harder tasks repeat 8 of 24 against controls 5 and 6; on short prompts 14 against 16 of 25.
+
 ## Reproduce
 
 ```
@@ -755,6 +843,9 @@ python3 results/review-on-failure/table.py --diffs DIR  # B2 tables, plus the di
 python3 results/reviewer-marks/table.py            # B1 tables
 FULL_SAMPLES=1 FULL_SETS="joined joined2" stack/scripts/rounds-next.sh full  # B3 (burnish --review-marks, --test-draft)
 python3 results/review-marks-full/table.py --diffs DIR  # B3 tables, plus the diffs for the test-fitting check
+EVAL=... STORED=... stack/scripts/rounds-next.sh loop  # C1, C3 (burnish --fresh-start, --regressed-tests)
+EVAL=... STORED=... stack/scripts/rounds-next.sh six whole probe sixrev  # C4, C5, C2
+python3 results/fresh-start/table.py               # C1, C3 tables; the same for six-rounds, whole-scenario, probe-feedback
 ```
 
 Result files: `results/rounds-study/*-rounds-*.json` (one per setup, task set and seed), `*-logprobs.jsonl` (token
