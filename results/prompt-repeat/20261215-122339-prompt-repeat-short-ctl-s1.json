@@ -1,0 +1,240 @@
+{
+ "args": {
+  "url": "http://172.17.0.1:8080",
+  "model": "deepseek-v4.1-flash",
+  "label": "prompt-repeat-short-ctl-s1",
+  "tasks": "*",
+  "exclude": null,
+  "task_dir": "/home/sigura/llm_coder/llm/worktrees/prompt-repeat/results/prompt-repeat/short-tasks",
+  "langs": "python,bash,kotlin",
+  "attempts": 1,
+  "seed": 1,
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "top_k": null,
+  "min_p": null,
+  "presence_penalty": null,
+  "repeat_penalty": null,
+  "max_tokens": 32768,
+  "review_url": null,
+  "review_model": null,
+  "review_think": false,
+  "review_max_tokens": 600,
+  "review_temperature": 0.2,
+  "feedback": "off",
+  "feedback_rounds": 2,
+  "feedback_before_review": false,
+  "review_when": "always",
+  "replay_first": null,
+  "replay_attempts": 1,
+  "keep_best": false,
+  "logprobs_from": 0,
+  "visible_tests": null,
+  "test_report": true,
+  "feedback_extra": null,
+  "replay_draft": false,
+  "review_extra": null,
+  "review_marks": 0,
+  "test_draft": false,
+  "fresh_start": false,
+  "regressed_tests": false,
+  "probe_url": null,
+  "probe_model": null,
+  "probe_key_file": null,
+  "probe_count": 8,
+  "probe_max_tokens": 3000,
+  "out_dir": "/home/sigura/llm_coder/llm/worktrees/prompt-repeat/results/prompt-repeat",
+  "system_extra": null,
+  "review_placebo": false,
+  "context_pad": 0,
+  "pad_dir": null,
+  "repeat_prompt": null,
+  "pad_prompt": null,
+  "think_retry": false,
+  "meta": [
+   "study=rounds-repshort",
+   "engine=kt",
+   "build=fp8"
+  ],
+  "no_think": true,
+  "key_file": "/home/sigura/llm_coder/llm/secrets/deepseek-v4.1-flash-1017.key",
+  "review_key_file": null,
+  "ref": false,
+  "rescore": null
+ },
+ "meta": {
+  "started": "2026-12-15 12:19:15",
+  "study": "rounds-repshort",
+  "engine": "kt",
+  "build": "fp8",
+  "server": {
+   "url": "http://172.17.0.1:8080",
+   "/props": "error: HTTP Error 404: Not Found",
+   "/get_server_info": {
+    "model_path": "/home/sigura/llm_coder/llm/models/deepseek-v4.1-flash-1017-fp8/08c8657f02291e11b6f6b63e0e16014f8e748518",
+    "version": "0.5.24.dev410+g3edea93cb",
+    "quantization": null,
+    "kv_cache_dtype": "fp8_e4m3",
+    "context_length": 655360,
+    "chunked_prefill_size": 16384
+   },
+   "/v1/models": [
+    "deepseek-v4.1-flash"
+   ]
+  },
+  "tools": {
+   "python3": "Python 3.15.2 (/home/sigura/.devbox/conda/envs/llm_coder/bin/python3)",
+   "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu) (/usr/bin/bash)",
+   "awk": "mawk 1.3.4 20240123 (/usr/bin/awk)",
+   "kotlinc": "info: kotlinc-jvm 2.4.255-SNAPSHOT (JRE 21.0.10-internal-adhoc.rattler.src) (/home/sigura/.devbox/conda/envs/llm_coder/bin/kotlinc)",
+   "java": "openjdk version \"21.0.10-internal\" 2026-01-20 (/home/sigura/.devbox/conda/envs/llm_coder/bin/java)",
+   "node": "v22.23.4 (/usr/bin/node)",
+   "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (/usr/bin/gcc)",
+   "g++": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (/usr/bin/g++)",
+   "glslangValidator": "Glslang Version: 11:15.1.0 (/usr/bin/glslangValidator)"
+  }
+ },
+ "summary": {
+  "all": {
+   "tasks": 5,
+   "pass@1": 3,
+   "tests@1": 4.267,
+   "capped": 0,
+   "seconds": 261.8,
+   "completion_tokens": 3943
+  },
+  "python": {
+   "tasks": 4,
+   "pass@1": 2,
+   "tests@1": 3.267,
+   "capped": 0,
+   "seconds": 233.5,
+   "completion_tokens": 3549
+  },
+  "bash": {
+   "tasks": 1,
+   "pass@1": 1,
+   "tests@1": 1.0,
+   "capped": 0,
+   "seconds": 28.3,
+   "completion_tokens": 394
+  }
+ },
+ "results": [
+  {
+   "id": "py_e_config_merge",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "7/7 passed",
+     "seconds": 94.6,
+     "completion_tokens": 1463,
+     "prompt_tokens": 213,
+     "reply": "```python\nfrom __future__ import annotations\n\nimport copy\nfrom typing import Any, Dict\n\n\ndef merge(base: dict, *overrides: dict) -> dict:\n    \"\"\"Deep-merge configuration layers; later layers win.\n\n    Semantics\n    ---------\n    * Dicts merge recursively; any other override value replaces the base value\n      (lists are replaced, not concatenated).\n    * An override value of ``None`` deletes the key from the result.\n    * A key ending in ``+`` (e.g. ``\"plugins+\"``) appends to the base list at the\n      unprefixed key (``\"plugins\"``). Missing base -> new list. If a non-list base\n      value exists, ``TypeError`` is raised. The ``+`` key never appears in output.\n    * Inputs are never mutated; the result shares no mutable dicts/lists with the\n      inputs (deep-copied).\n    \"\"\"\n    for layer in overrides:\n        if not isinstance(layer, dict):\n            raise TypeError(\n                f\"merge() overrides must be dicts, got {type(layer).__name__}\"\n            )\n\n    # Start from a deep copy of base so nothing is shared with the caller.\n    result: Dict[Any, Any] = copy.deepcopy(base)\n\n    for layer in overrides:\n        _apply_layer(result, layer)\n\n    return result\n\n\ndef _apply_layer(result: Dict[Any, Any], layer: dict) -> None:\n    append_keys = set()\n    for key, value in layer.items():\n        if isinstance(key, str) and key.endswith(\"+\"):\n            append_keys.add(key[:-1])\n        else:\n            append_keys.discard(key)\n\n    for key, value in layer.items():\n        if isinstance(key, str) and key.endswith(\"+\"):\n            target = key[:-1]\n            _append(result, target, value)\n            continue\n\n        if value is None:\n            _delete(result, key)\n            continue\n\n        # If the same key is also being appended in this layer, don't clobber the\n        # accumulated list; instead merge the new value first, then append on top.\n        # (Handled implicitly: we apply the merge below, and the append branch\n        # overrides afterwards, so order matters \u2014 process appends last.)\n        if key in result and isinstance(result[key], dict) and isinstance(value, dict):\n            _apply_layer(result[key], value)\n        else:\n            result[key] = copy.deepcopy(value)\n\n    # Appends run last so they see the fully-applied layer state for the target key.\n    for key, value in layer.items():\n        if isinstance(key, str) and key.endswith(\"+\"):\n            # Already applied above in the first pass; skip re-application.\n            continue\n\n\ndef _append(result: Dict[Any, Any], target: Any, value: Any) -> None:\n    if not isinstance(value, list):\n        # Appending a non-list is ill-defined; be strict about it.\n        raise TypeError(\n            f\"append value for key {target!r} must be a list, got {type(value).__name__}\"\n        )\n\n    if target in result:\n        existing = result[target]\n        if not isinstance(existing, list):\n            raise TypeError(\n                f\"cannot append to key {target!r}: base value is \"\n                f\"{type(existing).__name__}, not a list\"\n            )\n        result[target].extend(copy.deepcopy(value))\n    else:\n        result[target] = copy.deepcopy(value)\n\n\ndef _delete(result: Dict[Any, Any], key: Any) -> None:\n    result.pop(key, None)\n```\n\nWait \u2014 I need to fix an ordering bug: the second pass in `_apply_layer` is empty and appends are applied in the first loop, which means a sibling key in the same layer could overwrite the append target after it's been extended. Let me correct the file so appends are genuinely applied last, and only once.\n\n```python\nfrom __future__ import annotations\n\nimport copy\nfrom typing import Any, Dict\n\n\ndef merge(base: dict, *overrides: dict) -> dict:\n    \"\"\"Deep-merge configuration layers; later layers win.\n\n    Semantics\n    ---------\n    * Dicts merge recursively; any other override value replaces the base value\n      (lists are replaced, not concatenated).\n    * An override value of ``None`` deletes the key from the result.\n    * A key ending in ``+`` (e.g. ``\"plugins+\"``) appends to the base list at the\n      unprefixed key (``\"plugins\"``). Missing base -> new list. If a non-list base\n      value exists, ``TypeError`` is raised. The ``+`` key never appears in output.\n    * Inputs are never mutated; the result shares no mutable dicts/lists with the\n      inputs (deep-copied).\n    \"\"\"\n    for layer in overrides:\n        if not isinstance(layer, dict):\n            raise TypeError(\n                f\"merge() overrides must be dicts, got {type(layer).__name__}\"\n            )\n\n    # Deep copy of base: result shares no mutable containers with inputs.\n    result: Dict[Any, Any] = copy.deepcopy(base)\n\n    for layer in overrides:\n        _apply_layer(result, layer)\n\n    return result\n\n\ndef _apply_layer(result: Dict[Any, Any], layer: dict) -> None:\n    # Apply plain keys/deletions first...\n    for key, value in layer.items():\n        if isinstance(key, str) and key.endswith(\"+\"):\n            continue\n\n        if value is None:\n            result.pop(key, None)\n            continue\n\n        if (\n            key in result\n            and isinstance(result[key], dict)\n            and isinstance(value, dict)\n        ):\n            _apply_layer(result[key], value)\n        else:\n            result[key] = copy.deepcopy(value)\n\n    # ...then appends, so they build on the final state for their target key.\n    for key, value in layer.items():\n        if isinstance(key, str) and key.endswith(\"+\"):\n            _append(result, key[:-1], value)\n\n\ndef _append(result: Dict[Any, Any], target: Any, value: Any) -> None:\n    if not isinstance(value, list):\n        raise TypeError(\n            f\"append value for key {target!r} must be a list, \"\n            f\"got {type(value).__name__}\"\n        )\n\n    if target in result:\n        existing = result[target]\n        if not isinstance(existing, list):\n            raise TypeError(\n                f\"cannot append to key {target!r}: base value is \"\n                f\"{type(existing).__name__}, not a list\"\n            )\n        existing.extend(copy.deepcopy(value))\n    else:\n        result[target] = copy.deepcopy(value)\n```",
+     "tests": {
+      "test_deep_merge": true,
+      "test_replace_list_and_scalar_with_dict": true,
+      "test_delete": true,
+      "test_append": true,
+      "test_append_type_error": true,
+      "test_no_mutation_no_sharing": true,
+      "test_no_overrides": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "py_e_duration",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": false,
+     "capped": false,
+     "output": "FAIL test_parse:            ~~~~~~~~~~~~~~^^^^^^^^^\n    File \"/tmp/ce-py_e_duration-x7eplqwv/solution.py\", line 14, in parse_duration\n      raise ValueError(f'invalid duration: {s!r}')\n  ValueError: invalid duration: '1h30m'\nFAIL test_roundtrip:            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n    File \"/tmp/ce-py_e_duration-x7eplqwv/solution.py\", line 14, in parse_duration\n      raise ValueError(f'invalid duration: {s!r}')\n  ValueError: invalid duration: '1m1s'\n3/5 passed",
+     "seconds": 33.7,
+     "completion_tokens": 459,
+     "prompt_tokens": 248,
+     "reply": "```python\nimport re\n\n_UNITS = ('d', 'h', 'm', 's')\n_SECONDS_PER = {'d': 86400, 'h': 3600, 'm': 60, 's': 1}\n\n_PART_RE = re.compile(r'(\\d+)([a-zA-Z]+)')\n_WHOLE_RE = re.compile(r'^\\d+[a-zA-Z]+(?: \\d+[a-zA-Z]+)*$')\n\n\ndef parse_duration(s: str) -> int:\n    if not isinstance(s, str) or s == '':\n        raise ValueError('empty duration')\n    if not _WHOLE_RE.match(s):\n        raise ValueError(f'invalid duration: {s!r}')\n\n    parts = s.split(' ')\n    seen = set()\n    last_index = -1\n    total = 0\n\n    for part in parts:\n        m = _PART_RE.fullmatch(part)\n        if not m:\n            raise ValueError(f'invalid part: {part!r}')\n        number, unit = m.group(1), m.group(2).lower()\n        if unit not in _SECONDS_PER:\n            raise ValueError(f'unknown unit: {unit!r}')\n        if unit in seen:\n            raise ValueError(f'repeated unit: {unit!r}')\n        index = _UNITS.index(unit)\n        if index <= last_index:\n            raise ValueError(f'units out of order: {s!r}')\n        seen.add(unit)\n        last_index = index\n        total += int(number) * _SECONDS_PER[unit]\n\n    return total\n\n\ndef format_duration(seconds: int) -> str:\n    if not isinstance(seconds, int) or isinstance(seconds, bool):\n        raise ValueError('seconds must be an integer')\n    if seconds < 0:\n        raise ValueError('seconds must be non-negative')\n    if seconds == 0:\n        return '0s'\n\n    out = []\n    remaining = seconds\n    for unit in _UNITS:\n        value, remaining = divmod(remaining, _SECONDS_PER[unit])\n        if value:\n            out.append(f'{value}{unit}')\n    return ''.join(out)\n```",
+     "tests": {
+      "test_parse": false,
+      "test_parse_errors": true,
+      "test_format": true,
+      "test_roundtrip": false,
+      "test_format_negative": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "py_e_flatten",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": false,
+     "capped": false,
+     "output": "FAIL test_unflatten:            ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^\n    File \"/tmp/ce-py_e_flatten-bgy3x3ku/solution.py\", line 101, in unflatten\n      raise ValueError(\"non-dense list index at %r\" % (key,))\n  ValueError: non-dense list index at 'x.1'\nFAIL test_more_conflicts:   File \"/tmp/ce-py_e_flatten-bgy3x3ku/test.py\", line 45, in test_more_conflicts\n      assert flatten({}) == {}\n             ^^^^^^^^^^^^^^^^^\n  AssertionError\n4/6 passed",
+     "seconds": 68.7,
+     "completion_tokens": 1113,
+     "prompt_tokens": 277,
+     "reply": "```python\ndef flatten(obj, sep=\".\"):\n    if not isinstance(obj, dict):\n        raise TypeError(\"top-level object must be a dict\")\n    if not isinstance(sep, str):\n        raise TypeError(\"sep must be a string\")\n    if sep == \"\":\n        raise ValueError(\"sep must not be empty\")\n    result = {}\n\n    def is_index(seg):\n        return seg.isdigit() and (seg == \"0\" or seg[0] != \"0\")\n\n    def check_key(k):\n        if not isinstance(k, str):\n            raise ValueError(\"dict keys must be strings\")\n        if sep in k:\n            raise ValueError(\"dict key contains separator: %r\" % (k,))\n        if is_index(k):\n            raise ValueError(\"dict key must not look like a list index: %r\" % (k,))\n\n    def leaf(d, path):\n        result[sep.join(path)] = d\n\n    def walk(value, path):\n        if isinstance(value, dict):\n            if not value:\n                leaf({}, path)\n                return\n            for k, v in value.items():\n                check_key(k)\n                walk(v, path + [k])\n        elif isinstance(value, list):\n            if not value:\n                leaf([], path)\n                return\n            for i, v in enumerate(value):\n                walk(v, path + [str(i)])\n        else:\n            leaf(value, path)\n\n    walk(obj, [])\n    return result\n\n\ndef unflatten(flat, sep=\".\"):\n    if not isinstance(flat, dict):\n        raise TypeError(\"flat must be a dict\")\n    if not isinstance(sep, str):\n        raise TypeError(\"sep must be a string\")\n    if sep == \"\":\n        raise ValueError(\"sep must not be empty\")\n\n    def is_index(seg):\n        return seg.isdigit() and (seg == \"0\" or seg[0] != \"0\")\n\n    root = {}\n\n    def get_container(container, seg):\n        if isinstance(container, dict):\n            return container[seg]\n        else:\n            return container[int(seg)]\n\n    for key, value in flat.items():\n        if not isinstance(key, str):\n            raise ValueError(\"keys must be strings\")\n        if key == \"\":\n            raise ValueError(\"empty key not allowed\")\n        segs = key.split(sep)\n        parts = []\n        for s in segs:\n            if s == \"\":\n                raise ValueError(\"empty path segment in %r\" % (key,))\n            if is_index(s):\n                parts.append(int(s))\n            else:\n                parts.append(s)\n\n        # Walk/create along path; final leaf must not exist\n        cur = root\n        created_chain = []\n        for i, p in enumerate(parts):\n            last = (i == len(parts) - 1)\n\n            # Determine expected type for next segment\n            if last:\n                if isinstance(cur, dict):\n                    if not isinstance(p, str):\n                        # index into a dict at leaf: treat as dict key? must be str\n                        raise ValueError(\"list index in dict context: %r\" % (key,))\n                    if p in cur:\n                        raise ValueError(\"conflict at %r\" % (key,))\n                    cur[p] = value\n                else:\n                    idx = p\n                    if not isinstance(idx, int):\n                        raise ValueError(\"non-index into list: %r\" % (key,))\n                    if idx < len(cur):\n                        raise ValueError(\"conflict at %r\" % (key,))\n                    if idx != len(cur):\n                        raise ValueError(\"non-dense list index at %r\" % (key,))\n                    cur.append(value)\n            else:\n                nxt = parts[i + 1]\n                if isinstance(cur, dict):\n                    if not isinstance(p, str):\n                        raise ValueError(\"list index in dict context: %r\" % (key,))\n                    if p in cur:\n                        existing = cur[p]\n                        expected_type = list if isinstance(nxt, int) else dict\n                        if not isinstance(existing, expected_type):\n                            raise ValueError(\"conflict at %r\" % (key,))\n                        # existing should be a container created in same pass\n                        cur = existing\n                    else:\n                        new = [] if isinstance(nxt, int) else {}\n                        cur[p] = new\n                        cur = new\n                else:\n                    idx = p\n                    if not isinstance(idx, int):\n                        raise ValueError(\"non-index into list: %r\" % (key,))\n                    if idx < len(cur):\n                        existing = cur[idx]\n                        expected_type = list if isinstance(nxt, int) else dict\n                        if not isinstance(existing, expected_type):\n                            raise ValueError(\"conflict at %r\" % (key,))\n                        cur = existing\n                    else:\n                        if idx != len(cur):\n                            raise ValueError(\"non-dense list index at %r\" % (key,))\n                        new = [] if isinstance(nxt, int) else {}\n                        cur.append(new)\n                        cur = new\n\n    # Finally verify all lists are dense (they are by construction, but be safe)\n    def verify(v):\n        if isinstance(v, list):\n            for item in v:\n                verify(item)\n        elif isinstance(v, dict):\n            for item in v.values():\n                verify(item)\n\n    verify(root)\n    return root\n```",
+     "tests": {
+      "test_flatten": true,
+      "test_sep": true,
+      "test_unflatten": false,
+      "test_roundtrip": true,
+      "test_errors": true,
+      "test_more_conflicts": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "py_e_logstats",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "8/8 passed",
+     "seconds": 36.5,
+     "completion_tokens": 514,
+     "prompt_tokens": 285,
+     "reply": "```python\nimport re\nfrom datetime import datetime\n\nLEVELS = (\"DEBUG\", \"INFO\", \"WARN\", \"ERROR\")\n\n_LINE_RE = re.compile(r'^(\\S+) (DEBUG|INFO|WARN|ERROR) \\[([^\\]]*)\\] ?(.*)$')\n\n_TS_RE = re.compile(r'^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$')\n\n\ndef _parse_timestamp(ts):\n    \"\"\"Return a datetime if the timestamp is valid, else None.\"\"\"\n    if not _TS_RE.match(ts):\n        return None\n    try:\n        return datetime.strptime(ts, \"%Y-%m-%dT%H:%M:%SZ\")\n    except ValueError:\n        return None\n\n\ndef summarize(lines):\n    counts = {level: 0 for level in LEVELS}\n    errors_by_component = {}\n    hour_counts = {}\n    first_error = None\n    first_error_dt = None\n    invalid = 0\n\n    for index, raw in enumerate(lines):\n        line = raw.rstrip(\"\\n\").rstrip(\"\\r\")\n        if line.strip() == \"\":\n            continue\n\n        match = _LINE_RE.match(line)\n        if not match:\n            invalid += 1\n            continue\n\n        ts, level, component, message = match.groups()\n\n        dt = _parse_timestamp(ts)\n        if dt is None:\n            invalid += 1\n            continue\n\n        counts[level] += 1\n\n        hour_key = ts[:13]\n        hour_counts[hour_key] = hour_counts.get(hour_key, 0) + 1\n\n        if level == \"ERROR\":\n            errors_by_component[component] = errors_by_component.get(component, 0) + 1\n\n            if first_error_dt is None or dt < first_error_dt:\n                first_error_dt = dt\n                first_error = message\n\n    busiest_hour = None\n    best = -1\n    for hour in sorted(hour_counts):\n        if hour_counts[hour] > best:\n            best = hour_counts[hour]\n            busiest_hour = hour\n\n    return {\n        \"counts\": counts,\n        \"errors_by_component\": errors_by_component,\n        \"busiest_hour\": busiest_hour,\n        \"first_error\": first_error,\n        \"invalid\": invalid,\n    }\n```",
+     "tests": {
+      "test_counts": true,
+      "test_errors_by_component": true,
+      "test_busiest_hour": true,
+      "test_first_error": true,
+      "test_invalid": true,
+      "test_empty": true,
+      "test_generator_input": true,
+      "test_edge_lines": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "sh_e_ext_count",
+   "lang": "bash",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "4/4 passed",
+     "seconds": 28.3,
+     "completion_tokens": 394,
+     "prompt_tokens": 266,
+     "reply": "```bash\n#!/usr/bin/env bash\nset -uo pipefail\n\nif [ \"$#\" -ne 1 ]; then\n    echo \"usage: $0 DIR\" >&2\n    exit 1\nfi\n\ndir=$1\n\nif [ ! -d \"$dir\" ]; then\n    echo \"error: not a directory: $dir\" >&2\n    exit 1\nfi\n\nfind \"$dir\" \\\n    \\( -type d \\( -name .git -o -name node_modules \\) -prune \\) \\\n    -o \\( -type f -print0 \\) \\\n| awk -v RS='\\0' '\n{\n    # basename: strip everything up to the last /\n    n = length($0)\n    # find last slash\n    slash = 0\n    for (i = n; i >= 1; i--) {\n        if (substr($0, i, 1) == \"/\") { slash = i; break }\n    }\n    base = substr($0, slash + 1)\n\n    # find last dot in basename\n    dot = 0\n    m = length(base)\n    for (i = m; i >= 1; i--) {\n        if (substr(base, i, 1) == \".\") { dot = i; break }\n    }\n\n    if (dot == 0 || dot == 1) {\n        ext = \"(none)\"\n    } else {\n        ext = tolower(substr(base, dot + 1))\n    }\n    cnt[ext]++\n}\nEND {\n    for (e in cnt) {\n        print cnt[e] \"\\t\" e\n    }\n}\n' \\\n| LC_ALL=C sort -t \"$(printf '\\t')\" -k1,1nr -k2,2 \\\n| awk -F '\\t' '{ print $2 \" \" $1 }'\n```",
+     "tests": {
+      "counts": true,
+      "missing": true,
+      "file_arg": true,
+      "empty": true
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,240 @@
+{
+ "args": {
+  "url": "http://172.17.0.1:8080",
+  "model": "deepseek-v4.1-flash",
+  "label": "prompt-repeat-short-ctl-s4",
+  "tasks": "*",
+  "exclude": null,
+  "task_dir": "/home/sigura/llm_coder/llm/worktrees/prompt-repeat/results/prompt-repeat/short-tasks",
+  "langs": "python,bash,kotlin",
+  "attempts": 1,
+  "seed": 4,
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "top_k": null,
+  "min_p": null,
+  "presence_penalty": null,
+  "repeat_penalty": null,
+  "max_tokens": 32768,
+  "review_url": null,
+  "review_model": null,
+  "review_think": false,
+  "review_max_tokens": 600,
+  "review_temperature": 0.2,
+  "feedback": "off",
+  "feedback_rounds": 2,
+  "feedback_before_review": false,
+  "review_when": "always",
+  "replay_first": null,
+  "replay_attempts": 1,
+  "keep_best": false,
+  "logprobs_from": 0,
+  "visible_tests": null,
+  "test_report": true,
+  "feedback_extra": null,
+  "replay_draft": false,
+  "review_extra": null,
+  "review_marks": 0,
+  "test_draft": false,
+  "fresh_start": false,
+  "regressed_tests": false,
+  "probe_url": null,
+  "probe_model": null,
+  "probe_key_file": null,
+  "probe_count": 8,
+  "probe_max_tokens": 3000,
+  "out_dir": "/home/sigura/llm_coder/llm/worktrees/prompt-repeat/results/prompt-repeat",
+  "system_extra": null,
+  "review_placebo": false,
+  "context_pad": 0,
+  "pad_dir": null,
+  "repeat_prompt": null,
+  "pad_prompt": null,
+  "think_retry": false,
+  "meta": [
+   "study=rounds-repshort",
+   "engine=kt",
+   "build=fp8"
+  ],
+  "no_think": true,
+  "key_file": "/home/sigura/llm_coder/llm/secrets/deepseek-v4.1-flash-1017.key",
+  "review_key_file": null,
+  "ref": false,
+  "rescore": null
+ },
+ "meta": {
+  "started": "2026-12-15 13:02:19",
+  "study": "rounds-repshort",
+  "engine": "kt",
+  "build": "fp8",
+  "server": {
+   "url": "http://172.17.0.1:8080",
+   "/props": "error: HTTP Error 404: Not Found",
+   "/get_server_info": {
+    "model_path": "/home/sigura/llm_coder/llm/models/deepseek-v4.1-flash-1017-fp8/08c8657f02291e11b6f6b63e0e16014f8e748518",
+    "version": "0.5.24.dev410+g3edea93cb",
+    "quantization": null,
+    "kv_cache_dtype": "fp8_e4m3",
+    "context_length": 655360,
+    "chunked_prefill_size": 16384
+   },
+   "/v1/models": [
+    "deepseek-v4.1-flash"
+   ]
+  },
+  "tools": {
+   "python3": "Python 3.15.2 (/home/sigura/.devbox/conda/envs/llm_coder/bin/python3)",
+   "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu) (/usr/bin/bash)",
+   "awk": "mawk 1.3.4 20240123 (/usr/bin/awk)",
+   "kotlinc": "info: kotlinc-jvm 2.4.255-SNAPSHOT (JRE 21.0.10-internal-adhoc.rattler.src) (/home/sigura/.devbox/conda/envs/llm_coder/bin/kotlinc)",
+   "java": "openjdk version \"21.0.10-internal\" 2026-01-20 (/home/sigura/.devbox/conda/envs/llm_coder/bin/java)",
+   "node": "v22.23.4 (/usr/bin/node)",
+   "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (/usr/bin/gcc)",
+   "g++": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (/usr/bin/g++)",
+   "glslangValidator": "Glslang Version: 11:15.1.0 (/usr/bin/glslangValidator)"
+  }
+ },
+ "summary": {
+  "all": {
+   "tasks": 5,
+   "pass@1": 4,
+   "tests@1": 4.833,
+   "capped": 0,
+   "seconds": 569.0,
+   "completion_tokens": 8422
+  },
+  "python": {
+   "tasks": 4,
+   "pass@1": 3,
+   "tests@1": 3.833,
+   "capped": 0,
+   "seconds": 417.5,
+   "completion_tokens": 6341
+  },
+  "bash": {
+   "tasks": 1,
+   "pass@1": 1,
+   "tests@1": 1.0,
+   "capped": 0,
+   "seconds": 151.5,
+   "completion_tokens": 2081
+  }
+ },
+ "results": [
+  {
+   "id": "py_e_config_merge",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "7/7 passed",
+     "seconds": 22.8,
+     "completion_tokens": 266,
+     "prompt_tokens": 213,
+     "reply": "```python\nimport copy\n\n\ndef merge(base: dict, *overrides: dict) -> dict:\n    result = copy.deepcopy(base)\n    for override in overrides:\n        if not isinstance(override, dict):\n            raise TypeError(\"overrides must be dicts\")\n        _apply(result, override)\n    return result\n\n\ndef _apply(target: dict, override: dict) -> None:\n    for key, value in override.items():\n        if key.endswith(\"+\"):\n            real_key = key[:-1]\n            items = copy.deepcopy(value)\n            if not isinstance(items, list):\n                raise TypeError(\n                    f\"append value for {real_key!r} must be a list\"\n                )\n            if real_key in target:\n                existing = target[real_key]\n                if not isinstance(existing, list):\n                    raise TypeError(\n                        f\"cannot append to non-list base value for {real_key!r}\"\n                    )\n                existing.extend(items)\n            else:\n                target[real_key] = items\n            continue\n\n        if value is None:\n            target.pop(key, None)\n            continue\n\n        if isinstance(value, dict) and isinstance(target.get(key), dict):\n            _apply(target[key], value)\n        else:\n            target[key] = copy.deepcopy(value)\n```",
+     "tests": {
+      "test_deep_merge": true,
+      "test_replace_list_and_scalar_with_dict": true,
+      "test_delete": true,
+      "test_append": true,
+      "test_append_type_error": true,
+      "test_no_mutation_no_sharing": true,
+      "test_no_overrides": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "py_e_duration",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "5/5 passed",
+     "seconds": 291.3,
+     "completion_tokens": 4610,
+     "prompt_tokens": 248,
+     "reply": "We need a robust parser and formatter. Let's define the unit order: d, h, m, s with factors. Parse: input must be non-empty string. We need to handle optional single spaces between parts. Parts are `<integer><unit>`. Units case-insensitive and in order d>h>m>s each at most once. Values can exceed next unit (no carry normalization needed). Wrong order, repeated units, missing numbers, unknown units, other characters -> ValueError.\n\nApproach: Tokenize with regex. We need to handle spaces: \"optionally separated by single spaces\". So input may be like \"1h 30m\" \u2014 a single space between parts. Are leading/trailing spaces allowed? \"optionally separated by single spaces\" implies spaces only between parts, no leading/trailing. Empty input raises ValueError. Let's be careful: \"one or more `<integer><unit>` parts ... optionally separated by single spaces\". So `1h 30m` valid, `1h30m` valid. Leading/trailing spaces should likely be invalid (other characters). Let's enforce no leading/trailing spaces.\n\nWe need to ensure integers are non-negative? The spec says `<integer>`. Examples include `0s`. Negative? Not specified. Input `-1h` would have '-' which is \"other characters\" -> ValueError. Let's treat digits only (no sign). Could `+1h`? Not valid per \"other characters\". So use `[0-9]+`.\n\nParsing: Use regex fullmatch or finditer. We can split by space first; each part must match `^(\\d+)([dhms])$` case-insensitive. But also need to ensure spaces are single: if split by space, no empty parts (would indicate double space or leading/trailing). But also parts must be separated by single spaces exactly. If `s` contains double spaces, split produces empty string -> invalid. Also if no spaces and input like \"1h30m\", split gives one part but we need to parse multiple parts without spaces. Hmm, split by space doesn't separate \"1h30m\". Need regex tokenization.\n\nBetter: Use a single regex to match entire string, or use `re.finditer` and verify coverage. Pattern for a part: `(\\d+)([dhms])` case-insensitive. We can scan.\n\nApproach: Use `re.finditer(r'(\\d+)([dhms])', s, re.IGNORECASE)` and also ensure that between matches there is either nothing or exactly one space. Let's do: pos = 0; for each match: check gap = s[pos:match.start()]; if pos>0: gap must be exactly \" \" (a single space). If pos==0: gap must be empty (no leading space). Then update pos = match.end(). At end, pos must equal len(s) (no trailing characters/space). This handles both \"1h30m\" (gap empty between matches) and \"1h 30m\" (gap single space). But wait: if pos>0, gap must be exactly one space? The spec says \"optionally separated by single spaces\". So between parts there can be zero or one space. So gap length 0 or 1, and if 1 it must be a space. For the first match gap must be empty. For subsequent matches gap can be empty or exactly \" \". Let's implement: if pos==0: gap must be \"\". else: gap in (\"\", \" \"). Actually \"optionally separated by single spaces\" means either separated by one space or none. So gap in (\"\", \" \"). That works.\n\nBut need to ensure that unit order: d, h, m, s, each at most once, strictly decreasing index. So keep last unit index (0 for d,1 h,2 m,3 s). For each match, unit index must be > last index (since order d,h,m,s). Actually order is d > h > m > s, so index increasing. Each at most once enforced by strictly increasing (since if same unit appears twice, index not > last). So track last_idx = -1; if idx <= last_idx: raise ValueError. Then sum value * factor.\n\nCase-insensitive: lower the unit.\n\nAlso need to ensure at least one part: if no matches raise ValueError. Also empty string: no matches -> ValueError.\n\nPotential issue: regex finditer may skip invalid characters; our gap check will catch any characters between matches. But what about a match that's part of a larger invalid token, e.g. \"1h30m\" is fine. \"1h30\" -> matches 1h, then pos=2, next match? none. End pos=2 != len=4 -> ValueError. Good. \"1hx30m\" -> match 1h at 0-2, pos=2. Next match 30m at 3-6, gap = \"x\" length 1 but not space -> ValueError. Good. \"1h 30m\" -> match 1h (0-2), pos=2. Next match 30m at 3-6, gap=\" \" -> ok. Good. \"1h  30m\" -> gap=\"  \" -> invalid. Good. \" 1h\" -> first match start=1, pos=0 gap=\" \" -> invalid. Good. \"1h \" -> end pos=2 != len=3 -> invalid. Good.\n\nBut careful: regex `(\\d+)([dhms])` might match digits followed by unit even if preceded by letters? E.g. \"a1h\" -> match starts at 1, pos=0 gap=\"a\" -> invalid. Good. \"1h2\" -> match 1h only, pos=2 != len=3 -> invalid. Good.\n\nWhat about \"1h30m\" with \"m\" meaning minutes and \"M\"? case-insensitive handles. What about \"1H30M\" valid.\n\nNow, values may be huge; Python ints handle.\n\nformat_duration(seconds: int) -> str: negative raises ValueError. 0 -> \"0s\". For positive: compute days = seconds // 86400, rem; hours = rem // 3600; minutes = rem // 60; secs = rem % 60. Build parts for nonzero values in order d, h, m, s. Return \"\".join(f\"{v}{u}\" ...). If seconds == 0, return \"0s\". Note: what if seconds is not an int? Spec says int. We can assume int, but negative check. Could also check isinstance? Not required. Keep simple.\n\nInverse property: parse_duration(format_duration(x)) == x for x>=0. Yes.\n\nEdge: parse_duration(\"0s\") -> 0. format_duration(0) -> \"0s\". Good.\n\nNeed to write solution.py with functions. Could include imports re. Let's produce complete file.\n\nLet's think of potential corner cases for parse: `1d2h3m4s` valid. `1d2h3m4s5h` -> 5h after s, index 1 <= last 3 -> ValueError. `1h1h` -> second h index 1 <= last 1 -> ValueError. `1h 1h` -> same. `1h0m` valid? 0m allowed? \"integer\" includes 0; examples include 0s. So yes. `1h00m` valid. `01h` valid? integer with leading zeros; `\\d+` matches, int(\"01\")=1. Should be fine. Could restrict? Not specified. Let's allow.\n\nWhat about unit uppercase: use re.IGNORECASE or lower.\n\nPotential ambiguity: \"1h30m\" no spaces. Our gap between matches is empty -> allowed. Good.\n\nLet's write code:\n\n```python\nimport re\n\n_UNIT_SECONDS = {'d': 86400, 'h': 3600, 'm': 60, 's': 1}\n_UNIT_ORDER = {'d': 0, 'h': 1, 'm': 2, 's': 3}\n\n_PART_RE = re.compile(r'(\\d+)([dhms])', re.IGNORECASE)\n\ndef parse_duration(s: str) -> int:\n    if not isinstance(s, str) or s == \"\":\n        raise ValueError(\"empty duration\")\n    total = 0\n    last_idx = -1\n    pos = 0\n    found = False\n    for m in _PART_RE.finditer(s):\n        found = True\n        digits, unit = m.group(1), m.group(2).lower()\n        gap = s[pos:m.start()]\n        if pos == 0:\n            if gap != \"\":\n                raise ValueError(f\"invalid duration: {s!r}\")\n        else:\n            if gap not in (\"\", \" \"):\n                raise ValueError(f\"invalid duration: {s!r}\")\n        idx = _UNIT_ORDER[unit]\n        if idx <= last_idx:\n            raise ValueError(f\"invalid unit order or repeated unit: {s!r}\")\n        last_idx = idx\n        total += int(digits) * _UNIT_SECONDS[unit]\n        pos = m.end()\n    if not found:\n        raise ValueError(f\"invalid duration: {s!r}\")\n    if pos != len(s):\n        raise ValueError(f\"invalid duration: {s!r}\")\n    return total\n\ndef format_duration(seconds: int) -> str:\n    if seconds < 0:\n        raise ValueError(\"negative duration\")\n    if seconds == 0:\n        return \"0s\"\n    parts = []\n    for unit, factor in (('d', 86400), ('h', 3600), ('m', 60), ('s', 1)):\n        if seconds >= factor:\n            value = seconds // factor\n            seconds %= factor\n            if value:\n                parts.append(f\"{value}{unit}\")\n    return \"\".join(parts)\n```\n\nWait: in format, using \"if seconds >= factor\" then value = seconds//factor; but for smaller units after larger consumed, seconds < factor for next? Actually loop: for d, value = seconds//86400; seconds %= 86400. Then h: value = seconds//3600; etc. The `if seconds >= factor` guard is not necessary; just do value = seconds // factor; seconds %= factor; if value: append. Let's simplify. For seconds=0 handled. For positive, some parts nonzero. But if seconds < factor, value=0, seconds unchanged. So just:\n\n```python\n    for unit, factor in (('d', 86400), ('h', 3600), ('m', 60), ('s', 1)):\n        value = seconds // factor\n        seconds %= factor\n        if value:\n            parts.append(f\"{value}{unit}\")\n```\n\nWorks. For seconds=86461: d=1, rem=61; h=0; m=1 rem=1; s=1 -> \"1d1m1s\". Good.\n\nOne nuance: parse_duration gap logic: For pos==0, gap must be empty. For pos>0, gap in (\"\", \" \"). But what about input like \"1h  30m\" where two spaces? gap=\"  \" not in -> invalid. Good. Input \"1h\\t30m\"? gap=\"\\t\" invalid. Good.\n\nBut there's a subtle case: regex finditer could find a match inside a larger number-letter sequence? e.g. \"1h30m\" fine. What about \"1h30m \" trailing space: pos after last match = 6? len=7? pos=6? Actually \"1h30m \" length 6? 1h=2, 30m=3 total 5 plus space=6. pos after last match =5, len=6 -> invalid. Good.\n\nWhat about \"1h30m\\n\"? invalid.\n\nWhat about \"1h30m30s\" no spaces -> gaps empty -> valid.\n\nWhat about \"1h30m30s30\"? matches 1h,30m,30s; pos after last = len-2? Wait \"1h30m30s30\" length 10? Let's see: 1h (2) 30m (3) 30s (3) 30 (2) =10. Last match 30s ends at 8, pos=8, len=10 -> invalid. Good.\n\nWhat about \"1h30m30s\" plus extra \"x\"? invalid via pos.\n\nWhat about unit missing: \"1h30\" -> only 1h match, pos=2 len=4 -> invalid.\n\nWhat about \"h30m\" -> regex matches 30m starting at 1, pos=0 gap=\"h\" -> invalid. Good.\n\nWhat about \"1h30m1\" -> invalid.\n\nWhat about \"1h30m1s\" -> valid.\n\nWhat about repeated with different case: \"1H1h\" -> second h idx 1 <= last 1 -> invalid.\n\nWhat about order: \"1m1h\" -> h idx1 <= last 2? Wait last_idx after m is 2; h idx=1 <=2 -> invalid. Good. \"1s1m\" -> m idx2 <= last3 -> invalid. \"1h1d\" -> d idx0 <= last1 -> invalid.\n\nWhat about \"1d1d\" -> invalid.\n\nEdge: `s` is not str? We can check `if not s` for empty string but if s is None, not s true, raise ValueError. But type hints. Use `if not isinstance(s, str) or s == \"\":`.\n\nShould we verify `seconds` is int for format? Spec says int. Negative check works for floats too but maybe not needed. Could add `if not isinstance(seconds, int) or isinstance(seconds, bool): raise ValueError`? Not required. Keep simple: negative raises ValueError. If float, `<0` works, but then // yields float; output weird. But spec says int. We can optionally enforce int. I'll add `if not isinstance(seconds, int) or isinstance(seconds, bool): raise ValueError(\"seconds must be an integer\")`? Might be overkill and could break if someone passes bool (True is int). But spec says int. I'll keep negative check only, maybe add type check? The prompt: \"Negative input raises ValueError.\" So only negative is specified. Don't add extra restrictions that might not be wanted. However, for robustness, if seconds is not int, our code may fail with TypeError or produce float. Not specified. I'll leave as is but maybe check `if seconds < 0`. That's fine.\n\nLet's consider whether `parse_duration` should allow spaces as separators only between parts and not around. We enforce. Good.\n\nPotential issue: regex `[dhms]` with `re.IGNORECASE` matches uppercase. Good.\n\nLet's test a few mentally:\n- parse_duration(\"1h30m\") -> matches 1h (0-2) gap \"\"; 30m (2-5) gap \"\"; total 3600+1800=5400. Good.\n- parse_duration(\"2d 4h\") -> 2d (0-2) gap \"\"; 4h (3-5) gap \" \" -> valid; 2*86400+4*3600=172800+14400=187200.\n- parse_duration(\"90s\") -> 90.\n- parse_duration(\"0s\") -> 0.\n- parse_duration(\"90m\") -> 5400.\n- parse_duration(\"1d1h1m1s\") -> 90061.\n- format_duration(86461) -> 1d1m1s? Wait 86461 = 86400 + 61 = 1 day, 1 minute, 1 second. Yes, no hours. Our loop: d=1 rem=61; h=0; m=1 rem=1; s=1 -> \"1d1m1s\". Good.\n- format_duration(5400) -> 1h30m. d=0; h=1 rem=1800; m=30 rem=0; s=0 -> \"1h30m\". Good.\n\nNow, is there any issue with regex finditer matching \"1h30m\" and gap between matches being empty? We allow. But what about \"1h30m\" where after first match pos=2, next match start=2 -> gap=\"\" allowed. Good.\n\nWhat about \"1h 30m 5s\" -> gaps \" \" each. Good.\n\nWhat about \"1h30m 5s\" -> gaps \"\" then \" \". Good.\n\nWhat about \"1h 30m5s\" -> gaps \" \" then \"\". Good.\n\nWhat about \"1h30m5s\" -> all empty. Good.\n\nWhat about \"1h 30m 5s \" trailing space -> pos after last match = len-1? Actually last match 5s ends before trailing space, pos != len -> invalid. Good.\n\nNow, maybe \"optionally separated by single spaces\" means exactly one space or none. We enforce.\n\nLet's write final file. Include docstrings maybe. Keep clean.\n\nOne more consideration: In parse, we use `_PART_RE.finditer`. If input is e.g. \"1h30m\" and there is a match \"1h\", then \"30m\". Good. But what about \"1h30m\" where \"30m\" could be interpreted as \"30\" and unit \"m\". Good.\n\nWhat about \"1h30m\" with unicode digits? `\\d` matches unicode digits by default in Python. `int()` can parse many unicode digits. But then gap check may allow. Spec says `<integer>` likely ASCII. Could use `[0-9]` to be strict. Let's use `[0-9]+` to avoid weird unicode digits. The prompt says other characters invalid. Using `[0-9]` is safer. Change regex to `r'([0-9]+)([dhms])'`. Then unicode digits won't match, causing invalid via gap or no match. Good.\n\nAlso, `re.IGNORECASE` on `[dhms]` fine.\n\nNow, final answer with code block only. The instruction: \"Reply with the complete contents of the requested file in a single fenced code block.\" So output only code block. No extra explanation. Let's ensure file content is complete.\n\nWe might add `__all__`? Not needed.\n\nLet's finalize.```python\nimport re\n\n_UNIT_SECONDS = {\n    \"d\": 86400,\n    \"h\": 3600,\n    \"m\": 60,\n    \"s\": 1,\n}\n\n_UNIT_ORDER = {\n    \"d\": 0,\n    \"h\": 1,\n    \"m\": 2,\n    \"s\": 3,\n}\n\n_PART_RE = re.compile(r\"([0-9]+)([dhms])\", re.IGNORECASE)\n\n\ndef parse_duration(s: str) -> int:\n    \"\"\"Parse a human-readable duration into seconds.\n\n    The input consists of one or more <integer><unit> parts, where units are\n    d, h, m, s in that order, each appearing at most once. Parts may optionally\n    be separated by a single space. Units are case-insensitive.\n\n    Raises ValueError for invalid input.\n    \"\"\"\n    if not isinstance(s, str) or s == \"\":\n        raise ValueError(\"empty duration\")\n\n    total = 0\n    last_order = -1\n    pos = 0\n    found = False\n\n    for match in _PART_RE.finditer(s):\n        found = True\n        digits, unit = match.group(1), match.group(2).lower()\n\n        gap = s[pos : match.start()]\n        if pos == 0:\n            if gap != \"\":\n                raise ValueError(f\"invalid duration: {s!r}\")\n        else:\n            if gap not in (\"\", \" \"):\n                raise ValueError(f\"invalid duration: {s!r}\")\n\n        order = _UNIT_ORDER[unit]\n        if order <= last_order:\n            raise ValueError(f\"invalid unit order or repeated unit: {s!r}\")\n\n        last_order = order\n        total += int(digits) * _UNIT_SECONDS[unit]\n        pos = match.end()\n\n    if not found:\n        raise ValueError(f\"invalid duration: {s!r}\")\n\n    if pos != len(s):\n        raise ValueError(f\"invalid duration: {s!r}\")\n\n    return total\n\n\ndef format_duration(seconds: int) -> str:\n    \"\"\"Format seconds as a canonical human-readable duration.\n\n    Larger units come first, zero parts are omitted, and there are no spaces.\n    For example, 5400 -> \"1h30m\", 0 -> \"0s\", 86461 -> \"1d1m1s\".\n\n    Raises ValueError for negative input.\n    \"\"\"\n    if seconds < 0:\n        raise ValueError(\"negative duration\")\n\n    if seconds == 0:\n        return \"0s\"\n\n    parts = []\n    for unit, factor in ((\"d\", 86400), (\"h\", 3600), (\"m\", 60), (\"s\", 1)):\n        value = seconds // factor\n        seconds %= factor\n        if value:\n            parts.append(f\"{value}{unit}\")\n\n    return \"\".join(parts)\n```",
+     "tests": {
+      "test_parse": true,
+      "test_parse_errors": true,
+      "test_format": true,
+      "test_roundtrip": true,
+      "test_format_negative": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "py_e_flatten",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": false,
+     "capped": false,
+     "output": "FAIL test_more_conflicts:     ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    File \"/tmp/ce-py_e_flatten-ydbltygw/test.py\", line 12, in raises\n      raise AssertionError(f\"{fn.__name__}{args} did not raise {exc.__name__}\")\n  AssertionError: unflatten({'a': {'b': 1}, 'a.b': 1},) did not raise ValueError\n5/6 passed",
+     "seconds": 68.2,
+     "completion_tokens": 986,
+     "prompt_tokens": 277,
+     "reply": "```python\ndef flatten(obj, sep=\".\"):\n    if not isinstance(obj, dict):\n        raise TypeError(\"top-level object must be a dict\")\n    if not isinstance(sep, str) or sep == \"\":\n        raise ValueError(\"sep must be a non-empty string\")\n\n    result = {}\n\n    def check_key(key):\n        if not isinstance(key, str):\n            raise ValueError(\"keys must be strings\")\n        if sep in key:\n            raise ValueError(\"keys must not contain the separator\")\n\n    def walk(value, path):\n        if isinstance(value, dict):\n            if not value:\n                result[sep.join(path)] = {}\n                return\n            for k, v in value.items():\n                check_key(k)\n                walk(v, path + [k])\n        elif isinstance(value, list):\n            if not value:\n                result[sep.join(path)] = []\n                return\n            for i, v in enumerate(value):\n                walk(v, path + [str(i)])\n        else:\n            result[sep.join(path)] = value\n\n    for k, v in obj.items():\n        check_key(k)\n        walk(v, [k])\n\n    return result\n\n\ndef _is_index_segment(segment):\n    if not isinstance(segment, str):\n        return False\n    if not segment.isdigit():\n        return False\n    if len(segment) > 1 and segment[0] == \"0\":\n        return False\n    return True\n\n\ndef _index_value(segment):\n    return int(segment)\n\n\ndef unflatten(flat, sep=\".\"):\n    if not isinstance(flat, dict):\n        raise TypeError(\"input must be a dict\")\n    if not isinstance(sep, str) or sep == \"\":\n        raise ValueError(\"sep must be a non-empty string\")\n\n    root = {}\n    root_set = False\n\n    for key, value in flat.items():\n        if not isinstance(key, str):\n            raise ValueError(\"keys must be strings\")\n        if sep in key:\n            segments = key.split(sep)\n        else:\n            segments = [key]\n        for seg in segments:\n            if seg == \"\":\n                raise ValueError(\"empty path segment\")\n\n        # Navigate/create containers along the path.\n        current = root\n        is_root = True\n        for i, seg in enumerate(segments):\n            last = i == len(segments) - 1\n            if _is_index_segment(seg):\n                idx = _index_value(seg)\n                if not isinstance(current, list):\n                    if is_root:\n                        # Convert root dict to list.\n                        root = []\n                        current = root\n                        root_set = True\n                    else:\n                        raise ValueError(\"conflict between dict and list\")\n                # Pad list with sentinel None placeholders (must be filled later).\n                while len(current) <= idx:\n                    current.append(_MISSING)\n                if last:\n                    if current[idx] is not _MISSING:\n                        raise ValueError(\"duplicate or conflicting path\")\n                    current[idx] = value\n                else:\n                    nxt = current[idx]\n                    if nxt is _MISSING:\n                        nxt = _new_container(segments[i + 1])\n                        current[idx] = nxt\n                    else:\n                        _check_container_type(nxt, segments[i + 1])\n                    current = nxt\n            else:\n                if not isinstance(current, dict):\n                    raise ValueError(\"conflict between dict and list\")\n                if last:\n                    if seg in current:\n                        raise ValueError(\"duplicate or conflicting path\")\n                    current[seg] = value\n                else:\n                    if seg not in current:\n                        current[seg] = _new_container(segments[i + 1])\n                    else:\n                        _check_container_type(current[seg], segments[i + 1])\n                    current = current[seg]\n            is_root = False\n\n    _verify_container(root)\n    return root\n\n\n_MISSING = object()\n\n\ndef _new_container(next_segment):\n    if _is_index_segment(next_segment):\n        return []\n    return {}\n\n\ndef _check_container_type(container, next_segment):\n    if _is_index_segment(next_segment):\n        if not isinstance(container, list):\n            raise ValueError(\"conflict between dict and list\")\n    else:\n        if not isinstance(container, dict):\n            raise ValueError(\"conflict between dict and list\")\n\n\ndef _verify_container(value):\n    \"\"\"Recursively check that lists are dense and no placeholders remain.\"\"\"\n    if isinstance(value, dict):\n        for v in value.values():\n            _verify_container(v)\n    elif isinstance(value, list):\n        for v in value:\n            if v is _MISSING:\n                raise ValueError(\"list is not dense\")\n            _verify_container(v)\n```",
+     "tests": {
+      "test_flatten": true,
+      "test_sep": true,
+      "test_unflatten": true,
+      "test_roundtrip": true,
+      "test_errors": true,
+      "test_more_conflicts": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "py_e_logstats",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "8/8 passed",
+     "seconds": 35.2,
+     "completion_tokens": 479,
+     "prompt_tokens": 285,
+     "reply": "```python\nimport re\nfrom datetime import datetime\nfrom typing import Iterable\n\n_LEVELS = (\"DEBUG\", \"INFO\", \"WARN\", \"ERROR\")\n\n# timestamp, level, component in brackets, message (may be empty / contain anything)\n_LINE_RE = re.compile(\n    r\"^(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z) (DEBUG|INFO|WARN|ERROR) \\[([^\\[\\]]+)\\] ?(.*)$\"\n)\n\n_TS_FORMAT = \"%Y-%m-%dT%H:%M:%SZ\"\n\n\ndef summarize(lines: Iterable[str]) -> dict:\n    counts = {level: 0 for level in _LEVELS}\n    errors_by_component = {}\n    invalid = 0\n\n    hour_counts = {}\n    first_error_ts = None\n    first_error_msg = None\n\n    for raw in lines:\n        line = raw.rstrip(\"\\r\\n\")\n        if line.strip() == \"\":\n            continue\n\n        m = _LINE_RE.match(line)\n        if not m:\n            invalid += 1\n            continue\n\n        ts_str, level, component, message = m.groups()\n\n        try:\n            ts = datetime.strptime(ts_str, _TS_FORMAT)\n        except ValueError:\n            invalid += 1\n            continue\n\n        counts[level] += 1\n\n        hour = ts_str[:13]\n        hour_counts[hour] = hour_counts.get(hour, 0) + 1\n\n        if level == \"ERROR\":\n            errors_by_component[component] = errors_by_component.get(component, 0) + 1\n            if first_error_ts is None or ts < first_error_ts:\n                first_error_ts = ts\n                first_error_msg = message\n\n    if hour_counts:\n        busiest_hour = min(hour_counts, key=lambda h: (-hour_counts[h], h))\n    else:\n        busiest_hour = None\n\n    return {\n        \"counts\": counts,\n        \"errors_by_component\": errors_by_component,\n        \"busiest_hour\": busiest_hour,\n        \"first_error\": first_error_msg,\n        \"invalid\": invalid,\n    }\n```",
+     "tests": {
+      "test_counts": true,
+      "test_errors_by_component": true,
+      "test_busiest_hour": true,
+      "test_first_error": true,
+      "test_invalid": true,
+      "test_empty": true,
+      "test_generator_input": true,
+      "test_edge_lines": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "sh_e_ext_count",
+   "lang": "bash",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "4/4 passed",
+     "seconds": 151.5,
+     "completion_tokens": 2081,
+     "prompt_tokens": 266,
+     "reply": "```bash\n#!/usr/bin/env bash\n# Count regular files under DIR by extension.\n\nif [ \"$#\" -ne 1 ]; then\n    echo \"usage: $0 DIR\" >&2\n    exit 1\nfi\n\ndir=$1\n\nif [ ! -d \"$dir\" ]; then\n    echo \"error: '$dir' is not a directory\" >&2\n    exit 1\nfi\n\n# Find regular files, skipping .git and node_modules subtrees, not following symlinks.\n# Use -print0 to handle newlines/spaces in filenames; feed to awk via a NUL-safe method:\n# we replace newlines is not safe, so use a record separator of NUL via gawk? mawk doesn't support RS=\"\\0\".\n# Instead use a two-step: find -printf '%p\\0' | while read -d '' ... but counting in shell is slow.\n# Better: use find -printf '%f\\n' but filenames may contain newlines.\n# Solution: use find's -printf to emit just the basename, and handle newlines by using\n# a NUL-delimited stream processed with a small helper that reads bytes.\n\n# We'll stream NUL-separated basenames into a shell loop that accumulates counts,\n# but for robustness and POSIX awk (mawk), we substitute newlines with a sentinel\n# that cannot appear... filenames can contain any byte except NUL and '/'.\n# So we convert NUL to '\\n'? No.\n#\n# Cleanest POSIX-awk approach: preprocess with `tr '\\0' '\\n'` won't work for embedded newlines.\n# We can use `sed -z` (GNU sed) to do per-record processing, converting each NUL-terminated\n# record's basename extension. GNU sed supports -z (NUL-delimited lines).\n#\n# Plan: find -printf '%f\\0' -> sed -z to output \"ext\\n\" per record (handling newlines in names)\n#       -> awk counts.\n\nfind \"$dir\" -type d \\( -name .git -o -name node_modules \\) -prune -o \\\n     -type f -printf '%f\\0' |\n\n# GNU sed -z: each NUL-delimited input line is a basename. Within it, we want the extension.\n# Since basename may contain newlines, we work within the NUL-record. sed -z treats NUL as\n# line separator, so embedded newlines stay inside the pattern space.\n#\n# Logic per record:\n#   - if no '.' in name -> (none)\n#   - else take substring after last '.', lowercase it; if the dot is the leading char\n#     and there's only that dot (i.e., name matches ^\\.[^.]*$) -> (none)\n#     Equivalent: if prefix before last dot is empty -> (none).\n#\n# We implement via sed -z with a loop to get the last dot's suffix.\n\nsed -z -e '\n  :loop\n  s/\\n/ /g\n' |\n\n# The above won't fully split; let's instead use awk on a NUL-transformed safe encoding.\n# We'll use a different robust approach: find -printf '%f\\0' | while IFS= read -r -d '' \n\n# Abandon sed complexity; use bash built-ins with read -d '' (bash 5.2 supports NUL delim).\n\n{\n  declare -A counts\n  while IFS= read -r -d '' base; do\n      # Determine extension\n      case $base in\n          *.*)\n              # has at least one dot\n              prefix=${base%.*}   # remove shortest suffix from last dot\n              # if prefix is empty -> leading-dot-only file like .bashrc\n              if [ -z \"$prefix\" ]; then\n                  ext=\"(none)\"\n              else\n                  ext=${base##*.}\n                  # lowercase\n                  ext=${ext,,}\n              fi\n              ;;\n          *)\n              ext=\"(none)\"\n              ;;\n      esac\n      counts[\"$ext\"]=$(( ${counts[\"$ext\"]:-0} + 1 ))\n  done\n\n  # Emit counts\n  for ext in \"${!counts[@]}\"; do\n      printf '%s %d\\n' \"$ext\" \"${counts[$ext]}\"\n  done\n} |\n\n# Sort: count descending (numeric), then extension ascending byte order.\nsort -k2,2nr -k1,1\n```\n\nWait \u2014 the pipeline structure above has a problem: the `while read` consumes from find, and we then need to feed sort. But the subshell/pipe for find and the brace block are fine as a pipeline. However I put comments and broken sed stages inside. Let me rewrite cleanly.\n\n```bash\n#!/usr/bin/env bash\n# Count regular files under DIR by extension.\n\nif [ \"$#\" -ne 1 ]; then\n    echo \"usage: $0 DIR\" >&2\n    exit 1\nfi\n\ndir=$1\n\nif [ ! -d \"$dir\" ]; then\n    echo \"error: '$dir' is not a directory\" >&2\n    exit 1\nfi\n\nfind \"$dir\" -type d \\( -name .git -o -name node_modules \\) -prune -o \\\n     -type f -printf '%f\\0' |\n{\n    declare -A counts\n    while IFS= read -r -d '' base; do\n        case $base in\n            *.*)\n                prefix=${base%.*}\n                if [ -z \"$prefix\" ]; then\n                    ext=\"(none)\"\n                else\n                    ext=${base##*.}\n                    ext=${ext,,}\n                fi\n                ;;\n            *)\n                ext=\"(none)\"\n                ;;\n        esac\n        counts[\"$ext\"]=$(( ${counts[\"$ext\"]:-0} + 1 ))\n    done\n\n    for ext in \"${!counts[@]}\"; do\n        printf '%s %d\\n' \"$ext\" \"${counts[$ext]}\"\n    done\n} |\nsort -k2,2nr -k1,1\n```\n\nNote: `sort -k2,2nr -k1,1` \u2014 with default locale, `-k1,1` may not be pure byte order. Add `LC_ALL=C` to sort for byte order and also affects `nr`. Also the counting uses `${ext,,}` which is locale-independent (bash lowercasing uses locale for some chars; for ASCII extensions fine, but to be safe set `LC_ALL=C` at top for consistency \u2014 but `${ext,,}` under LC_ALL=C lowercases ASCII only; that's \"byte order\" lowercasing, acceptable). I'll set `export LC_ALL=C` so sort uses byte order. Lowercasing with LC_ALL=C is ASCII-only which matches typical expectation.\n\nAlso `-printf '%f\\0'` requires GNU find; fine.\n\nAlso need `-type f` to not match symlinks (find -type f already excludes symlinks to files; symlinks themselves are -type l). Good. `-prune` on directories named .git/node_modules at any depth: since we prune those dirs, we won't descend. But files directly named `.git`? `.git` is a dir typically; if a *file* named `.git` exists, `-type d ... -prune` won't match it, and `-type f` will include it \u2014 correct, only skip dirs named .git.\n\nOne more: `find` starting at DIR but DIR itself being named .git \u2014 should we prune the root? The spec says skip anything inside directories named .git/node_modules. If DIR itself is named .git, is everything \"inside\" a .git dir? Arguably yes. But the -prune expression matches starting-point too if it's a dir named .git. With `find \"$dir\" -type d \\( ... \\) -prune`, the starting point is tested, so it will prune and output nothing. That seems consistent.\n\nFinal answer with `LC_ALL=C`.\n\nLet me finalize.```bash\n#!/usr/bin/env bash\n# solution.sh DIR\n# Count regular files under DIR recursively by extension.\n# Prints \"EXT COUNT\" lines sorted by count desc, then extension asc (byte order).\n\nexport LC_ALL=C\n\nif [ \"$#\" -ne 1 ]; then\n    echo \"usage: $0 DIR\" >&2\n    exit 1\nfi\n\ndir=$1\n\nif [ ! -d \"$dir\" ]; then\n    echo \"error: '$dir' is not a directory\" >&2\n    exit 1\nfi\n\nfind \"$dir\" -type d \\( -name .git -o -name node_modules \\) -prune -o \\\n     -type f -printf '%f\\0' |\n{\n    declare -A counts\n    while IFS= read -r -d '' base; do\n        case $base in\n            *.*)\n                prefix=${base%.*}          # strip from the last dot\n                if [ -z \"$prefix\" ]; then\n                    # leading-dot-only names such as .bashrc\n                    ext=\"(none)\"\n                else\n                    ext=${base##*.}\n                    ext=${ext,,}           # lowercase (ASCII under LC_ALL=C)\n                fi\n                ;;\n            *)\n                ext=\"(none)\"\n                ;;\n        esac\n        counts[\"$ext\"]=$(( ${counts[\"$ext\"]:-0} + 1 ))\n    done\n\n    for ext in \"${!counts[@]}\"; do\n        printf '%s %d\\n' \"$ext\" \"${counts[$ext]}\"\n    done\n} |\nsort -k2,2nr -k1,1\n```",
+     "tests": {
+      "counts": true,
+      "missing": true,
+      "file_arg": true,
+      "empty": true
+     }
+    }
+   ]
+  }
+ ]
+}

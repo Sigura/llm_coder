@@ -1,0 +1,240 @@
+{
+ "args": {
+  "url": "http://172.17.0.1:8080",
+  "model": "deepseek-v4.1-flash",
+  "label": "prompt-repeat-short-rep-s3",
+  "tasks": "*",
+  "exclude": null,
+  "task_dir": "/home/sigura/llm_coder/llm/worktrees/prompt-repeat/results/prompt-repeat/short-tasks",
+  "langs": "python,bash,kotlin",
+  "attempts": 1,
+  "seed": 3,
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "top_k": null,
+  "min_p": null,
+  "presence_penalty": null,
+  "repeat_penalty": null,
+  "max_tokens": 32768,
+  "review_url": null,
+  "review_model": null,
+  "review_think": false,
+  "review_max_tokens": 600,
+  "review_temperature": 0.2,
+  "feedback": "off",
+  "feedback_rounds": 2,
+  "feedback_before_review": false,
+  "review_when": "always",
+  "replay_first": null,
+  "replay_attempts": 1,
+  "keep_best": false,
+  "logprobs_from": 0,
+  "visible_tests": null,
+  "test_report": true,
+  "feedback_extra": null,
+  "replay_draft": false,
+  "review_extra": null,
+  "review_marks": 0,
+  "test_draft": false,
+  "fresh_start": false,
+  "regressed_tests": false,
+  "probe_url": null,
+  "probe_model": null,
+  "probe_key_file": null,
+  "probe_count": 8,
+  "probe_max_tokens": 3000,
+  "out_dir": "/home/sigura/llm_coder/llm/worktrees/prompt-repeat/results/prompt-repeat",
+  "system_extra": null,
+  "review_placebo": false,
+  "context_pad": 0,
+  "pad_dir": null,
+  "repeat_prompt": "first",
+  "pad_prompt": null,
+  "think_retry": false,
+  "meta": [
+   "study=rounds-repshort",
+   "engine=kt",
+   "build=fp8"
+  ],
+  "no_think": true,
+  "key_file": "/home/sigura/llm_coder/llm/secrets/deepseek-v4.1-flash-1017.key",
+  "review_key_file": null,
+  "ref": false,
+  "rescore": null
+ },
+ "meta": {
+  "started": "2026-12-15 12:51:13",
+  "study": "rounds-repshort",
+  "engine": "kt",
+  "build": "fp8",
+  "server": {
+   "url": "http://172.17.0.1:8080",
+   "/props": "error: HTTP Error 404: Not Found",
+   "/get_server_info": {
+    "model_path": "/home/sigura/llm_coder/llm/models/deepseek-v4.1-flash-1017-fp8/08c8657f02291e11b6f6b63e0e16014f8e748518",
+    "version": "0.5.24.dev410+g3edea93cb",
+    "quantization": null,
+    "kv_cache_dtype": "fp8_e4m3",
+    "context_length": 655360,
+    "chunked_prefill_size": 16384
+   },
+   "/v1/models": [
+    "deepseek-v4.1-flash"
+   ]
+  },
+  "tools": {
+   "python3": "Python 3.15.2 (/home/sigura/.devbox/conda/envs/llm_coder/bin/python3)",
+   "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu) (/usr/bin/bash)",
+   "awk": "mawk 1.3.4 20240123 (/usr/bin/awk)",
+   "kotlinc": "info: kotlinc-jvm 2.4.255-SNAPSHOT (JRE 21.0.10-internal-adhoc.rattler.src) (/home/sigura/.devbox/conda/envs/llm_coder/bin/kotlinc)",
+   "java": "openjdk version \"21.0.10-internal\" 2026-01-20 (/home/sigura/.devbox/conda/envs/llm_coder/bin/java)",
+   "node": "v22.23.4 (/usr/bin/node)",
+   "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (/usr/bin/gcc)",
+   "g++": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (/usr/bin/g++)",
+   "glslangValidator": "Glslang Version: 11:15.1.0 (/usr/bin/glslangValidator)"
+  }
+ },
+ "summary": {
+  "all": {
+   "tasks": 5,
+   "pass@1": 2,
+   "tests@1": 3.883,
+   "capped": 0,
+   "seconds": 663.9,
+   "completion_tokens": 11065
+  },
+  "python": {
+   "tasks": 4,
+   "pass@1": 2,
+   "tests@1": 3.633,
+   "capped": 0,
+   "seconds": 236.2,
+   "completion_tokens": 3746
+  },
+  "bash": {
+   "tasks": 1,
+   "pass@1": 0,
+   "tests@1": 0.25,
+   "capped": 0,
+   "seconds": 427.7,
+   "completion_tokens": 7319
+  }
+ },
+ "results": [
+  {
+   "id": "py_e_config_merge",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "7/7 passed",
+     "seconds": 20.4,
+     "completion_tokens": 280,
+     "prompt_tokens": 388,
+     "reply": "```python\nimport copy\n\n\ndef merge(base: dict, *overrides: dict) -> dict:\n    result = copy.deepcopy(base)\n\n    for override in overrides:\n        for key, value in override.items():\n            if key.endswith(\"+\") and len(key) > 1:\n                target_key = key[:-1]\n                if target_key in result:\n                    existing = result[target_key]\n                    if not isinstance(existing, list):\n                        raise TypeError(\n                            f\"Cannot append to non-list value for key {target_key!r}\"\n                        )\n                    if not isinstance(value, list):\n                        raise TypeError(\n                            f\"Append value for key {key!r} must be a list\"\n                        )\n                    result[target_key] = existing + copy.deepcopy(value)\n                else:\n                    if not isinstance(value, list):\n                        raise TypeError(\n                            f\"Append value for key {key!r} must be a list\"\n                        )\n                    result[target_key] = copy.deepcopy(value)\n            elif value is None:\n                result.pop(key, None)\n            else:\n                if (\n                    key in result\n                    and isinstance(result[key], dict)\n                    and isinstance(value, dict)\n                ):\n                    result[key] = merge(result[key], value)\n                else:\n                    result[key] = copy.deepcopy(value)\n\n    return result\n```",
+     "tests": {
+      "test_deep_merge": true,
+      "test_replace_list_and_scalar_with_dict": true,
+      "test_delete": true,
+      "test_append": true,
+      "test_append_type_error": true,
+      "test_no_mutation_no_sharing": true,
+      "test_no_overrides": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "py_e_duration",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": false,
+     "capped": false,
+     "output": "FAIL test_parse_errors:     ~~~~~~^^^\n    File \"/tmp/ce-py_e_duration-tyl9xwq_/test.py\", line 9, in raises\n      raise AssertionError(f\"accepted {s!r}\")\n  AssertionError: accepted ' 1h'\n4/5 passed",
+     "seconds": 39.5,
+     "completion_tokens": 609,
+     "prompt_tokens": 458,
+     "reply": "```python\n\"\"\"Human-readable duration parsing and formatting.\"\"\"\n\nimport re\n\n_UNITS = ((\"d\", 86400), (\"h\", 3600), (\"m\", 60), (\"s\", 1))\n_UNIT_INDEX = {u: i for i, (u, _) in enumerate(_UNITS)}\n_UNIT_SECONDS = dict(_UNITS)\n\n\ndef parse_duration(s: str) -> int:\n    \"\"\"Parse a human-readable duration string into an integer number of seconds.\n\n    Input consists of one or more ``<integer><unit>`` parts using units\n    ``d``, ``h``, ``m``, ``s`` (case-insensitive), appearing in that order,\n    each at most once, optionally separated by single spaces.\n    \"\"\"\n    if not isinstance(s, str):\n        raise ValueError(\"duration must be a string\")\n    if s == \"\":\n        raise ValueError(\"empty duration\")\n\n    total = 0\n    pos = 0\n    length = len(s)\n    last_index = -1\n    found_any = False\n\n    while pos < length:\n        # Skip a single separating space between parts.\n        if s[pos] == \" \":\n            pos += 1\n            if pos >= length:\n                raise ValueError(\"trailing space in duration\")\n\n        # Parse the integer part.\n        start = pos\n        while pos < length and s[pos].isdigit():\n            pos += 1\n        if pos == start:\n            raise ValueError(\"missing number in duration part\")\n        value = int(s[start:pos])\n\n        # Parse the unit part.\n        if pos >= length:\n            raise ValueError(\"missing unit in duration part\")\n        unit = s[pos].lower()\n        pos += 1\n        if unit not in _UNIT_INDEX:\n            raise ValueError(\"unknown unit: %r\" % s[pos - 1])\n\n        index = _UNIT_INDEX[unit]\n        if index <= last_index:\n            raise ValueError(\"units out of order or repeated: %r\" % unit)\n        last_index = index\n\n        total += value * _UNIT_SECONDS[unit]\n        found_any = True\n\n    if not found_any:\n        raise ValueError(\"empty duration\")\n\n    return total\n\n\ndef format_duration(seconds: int) -> str:\n    \"\"\"Format an integer number of seconds into canonical duration form.\"\"\"\n    if not isinstance(seconds, int) or isinstance(seconds, bool):\n        raise ValueError(\"seconds must be an integer\")\n    if seconds < 0:\n        raise ValueError(\"seconds must be non-negative\")\n    if seconds == 0:\n        return \"0s\"\n\n    parts = []\n    remaining = seconds\n    for unit, size in _UNITS:\n        if remaining >= size:\n            count, remaining = divmod(remaining, size)\n            parts.append(\"%d%s\" % (count, unit))\n\n    return \"\".join(parts)\n```",
+     "tests": {
+      "test_parse": true,
+      "test_parse_errors": false,
+      "test_format": true,
+      "test_roundtrip": true,
+      "test_format_negative": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "py_e_flatten",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": false,
+     "capped": false,
+     "output": "FAIL test_more_conflicts:     ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    File \"/tmp/ce-py_e_flatten-26ay6qcc/test.py\", line 12, in raises\n      raise AssertionError(f\"{fn.__name__}{args} did not raise {exc.__name__}\")\n  AssertionError: unflatten({'a': {'b': 1}, 'a.b': 1},) did not raise ValueError\n5/6 passed",
+     "seconds": 128.1,
+     "completion_tokens": 2116,
+     "prompt_tokens": 516,
+     "reply": "```python\n\"\"\"Flatten / unflatten nested dict/list structures into flat path-keyed dicts.\n\nThe two functions are inverses of each other::\n\n    unflatten(flatten(obj)) == obj   # for the value subset described below\n\nSupported container values are ``dict`` and ``list``.  Everything else (including\ntuples, sets, custom objects, ``None``, ...) is treated as an opaque leaf.\n\nFlattening rules\n----------------\n* Path segments are joined with ``sep`` (default ``\".\"``).\n* Dict keys are used as segments; list items use their integer index (``a.0.b``).\n* Empty dicts and empty lists are kept as leaf values (``{\"a\": {}}`` -> ``{\"a\": {}}``).\n* The top-level object must be a dict, else ``TypeError``.\n* Every key must be a ``str`` not containing ``sep``, else ``ValueError``.\n* Traversal is depth-first, preserving the input's insertion order.\n\nUnflattening rules\n------------------\n* A path segment that is a non-negative integer without leading zeros\n  (``0``, ``12``) creates a list; any other segment creates a dict.\n* Lists must be dense: their indices must be exactly ``0..n-1`` (else ``ValueError``).\n* Conflicts (prefix collisions, type mismatches, ...) raise ``ValueError``.\n\"\"\"\n\nfrom __future__ import annotations\n\n__all__ = [\"flatten\", \"unflatten\"]\n\n\n# ---------------------------------------------------------------------------\n# helpers\n# ---------------------------------------------------------------------------\n\ndef _is_list_index(segment: str) -> bool:\n    \"\"\"Return True if *segment* is a non-negative integer without leading zeros.\"\"\"\n    return segment.isdigit() and (segment == \"0\" or not segment.startswith(\"0\"))\n\n\ndef _check_key(key, sep: str) -> None:\n    if not isinstance(key, str):\n        raise ValueError(f\"dictionary key must be a string, got {type(key).__name__}: {key!r}\")\n    if sep in key:\n        raise ValueError(f\"key {key!r} must not contain the separator {sep!r}\")\n\n\ndef _flatten_into(obj, prefix, sep, out) -> None:\n    \"\"\"Recursively flatten *obj* into *out* using *prefix* (a list of segments).\"\"\"\n    if isinstance(obj, dict):\n        if not obj:  # empty dict -> leaf\n            out[sep.join(prefix)] = {}\n            return\n        for key, value in obj.items():\n            _check_key(key, sep)\n            prefix.append(key)\n            _flatten_into(value, prefix, sep, out)\n            prefix.pop()\n    elif isinstance(obj, list):\n        if not obj:  # empty list -> leaf\n            out[sep.join(prefix)] = []\n            return\n        for index, value in enumerate(obj):\n            prefix.append(str(index))\n            _flatten_into(value, prefix, sep, out)\n            prefix.pop()\n    else:\n        out[sep.join(prefix)] = obj\n\n\n# ---------------------------------------------------------------------------\n# public API\n# ---------------------------------------------------------------------------\n\ndef flatten(obj, sep: str = \".\") -> dict:\n    \"\"\"Flatten a nested dict/list structure into a single-level dict of path keys.\n\n    Raises ``TypeError`` if *obj* is not a dict, and ``ValueError`` if any dict\n    key is not a string or contains *sep*.\n    \"\"\"\n    if not isinstance(obj, dict):\n        raise TypeError(f\"top-level object must be a dict, got {type(obj).__name__}\")\n    if not isinstance(sep, str) or not sep:\n        raise ValueError(\"sep must be a non-empty string\")\n\n    started_empty = {}\n    if not obj:  # top-level empty dict: nothing to flatten\n        return started_empty\n\n    out: dict = {}\n    _flatten_into(obj, [], sep, out)\n    return out\n\n\ndef unflatten(flat: dict, sep: str = \".\") -> dict:\n    \"\"\"Rebuild a nested dict/list structure from a flat path-keyed dict.\n\n    ``unflatten(flatten(obj, sep), sep) == obj`` holds for supported inputs.\n    \"\"\"\n    if not isinstance(flat, dict):\n        raise TypeError(f\"flat input must be a dict, got {type(flat).__name__}\")\n    if not isinstance(sep, str) or not sep:\n        raise ValueError(\"sep must be a non-empty string\")\n\n    # Sentinel used to mark entries that are known containers but whose\n    # concrete type (dict vs list) may only be finalized once their presence\n    # is confirmed.  We store real dicts/lists directly and decide the type of\n    # intermediate nodes lazily based on the first segment that reaches them.\n    root: dict = {}\n\n    for path, value in flat.items():\n        if not isinstance(path, str):\n            raise ValueError(f\"path key must be a string, got {type(path).__name__}: {path!r}\")\n        segments = path.split(sep)\n        if any(segment == \"\" for segment in segments):\n            raise ValueError(f\"path {path!r} contains an empty segment\")\n\n        _insert(root, segments, value, path)\n\n    # Validate that every list built is dense and normalize containers.\n    _finalize(root, path=\"\")\n    return root\n\n\n# ---------------------------------------------------------------------------\n# unflatten internals\n# ---------------------------------------------------------------------------\n\ndef _insert(root: dict, segments, value, path: str) -> None:\n    \"\"\"Insert *value* at *segments* under *root*, maintaining conflict checks.\"\"\"\n    parent = root\n    current_path = []\n\n    for i, segment in enumerate(segments):\n        current_path.append(segment)\n        is_last = i == len(segments) - 1\n        want_list = _is_list_index(segment)\n\n        # The *current* container is `parent`. It was created for the previous\n        # segment; verify it matches the expectation for that segment's shape.\n        if isinstance(parent, dict):\n            existing = parent.get(segment, _MISSING)\n            if is_last:\n                if existing is _MISSING:\n                    parent[segment] = value\n                else:\n                    raise ValueError(_conflict(path, \"already defined\"))\n            else:\n                nxt_segment = segments[i + 1]\n                want_child_list = _is_list_index(nxt_segment)\n                if existing is _MISSING:\n                    child = [] if want_child_list else {}\n                    parent[segment] = child\n                    parent = child\n                else:\n                    child = existing\n                    if isinstance(child, (dict, list)):\n                        _check_child_type(child, want_child_list, path)\n                        parent = child\n                    else:\n                        raise ValueError(_conflict(path, \"prefix collision with a leaf\"))\n        else:  # parent is a list\n            index = _parse_index(segment, path)\n            existing = _get_list_index(parent, index)\n            if is_last:\n                if existing is _MISSING:\n                    _set_list_index(parent, index, value)\n                else:\n                    raise ValueError(_conflict(path, \"already defined\"))\n            else:\n                want_child_list = _is_list_index(segments[i + 1])\n                if existing is _MISSING:\n                    child = [] if want_child_list else {}\n                    _set_list_index(parent, index, child)\n                    parent = child\n                else:\n                    child = existing\n                    if isinstance(child, (dict, list)):\n                        _check_child_type(child, want_child_list, path)\n                        parent = child\n                    else:\n                        raise ValueError(_conflict(path, \"prefix collision with a leaf\"))\n\n\n_MISSING = object()\n_GAP = object()\n\n\ndef _check_child_type(child, want_list: bool, path: str) -> None:\n    if want_list and not isinstance(child, list):\n        raise ValueError(_conflict(path, \"expected a list but found a dict\"))\n    if not want_list and not isinstance(child, dict):\n        raise ValueError(_conflict(path, \"expected a dict but found a list\"))\n\n\ndef _parse_index(segment: str, path: str) -> int:\n    # segment was already validated as a list index by the caller\n    if not _is_list_index(segment):\n        raise ValueError(_conflict(path, f\"invalid list index segment {segment!r}\"))\n    return int(segment)\n\n\ndef _get_list_index(lst: list, index: int):\n    if index < len(lst):\n        val = lst[index]\n        return _MISSING if val is _GAP else val\n    return _MISSING\n\n\ndef _set_list_index(lst: list, index: int, value) -> None:\n    if index < len(lst):\n        if lst[index] is not _GAP:\n            raise ValueError(f\"duplicate list index {index}\")\n        lst[index] = value\n        return\n    # pad with gaps\n    while len(lst) < index:\n        lst.append(_GAP)\n    lst.append(value)\n\n\ndef _finalize(node, path: str):\n    \"\"\"Recursively verify lists are dense and strip internal gap markers.\"\"\"\n    if isinstance(node, dict):\n        for key, value in node.items():\n            child_path = f\"{path}.{key}\" if path else key\n            if isinstance(value, (dict, list)):\n                _finalize(value, child_path)\n    elif isinstance(node, list):\n        # verify density\n        for i, value in enumerate(node):\n            if value is _GAP:\n                raise ValueError(_conflict(path, f\"list is missing index {i}\"))\n            if isinstance(value, (dict, list)):\n                child_path = f\"{path}.{i}\" if path else str(i)\n                _finalize(value, child_path)\n\n\ndef _conflict(path: str, reason: str) -> str:\n    return f\"cannot unflatten path {path!r}: {reason}\"\n```",
+     "tests": {
+      "test_flatten": true,
+      "test_sep": true,
+      "test_unflatten": true,
+      "test_roundtrip": true,
+      "test_errors": true,
+      "test_more_conflicts": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "py_e_logstats",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "8/8 passed",
+     "seconds": 48.2,
+     "completion_tokens": 741,
+     "prompt_tokens": 532,
+     "reply": "```python\nfrom __future__ import annotations\n\nimport re\n\n_TS_RE = re.compile(\n    r\"^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})Z$\"\n)\n_LINE_RE = re.compile(\n    r\"^(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z) (DEBUG|INFO|WARN|ERROR) \\[([^\\]]*)\\] (.*)$\"\n)\n\n_LEVELS = [\"DEBUG\", \"INFO\", \"WARN\", \"ERROR\"]\n\n_DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]\n\n\ndef _is_leap(year: int) -> bool:\n    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n\n\ndef _valid_timestamp(ts: str) -> bool:\n    m = _TS_RE.match(ts)\n    if not m:\n        return False\n    year, month, day, hour, minute, second = (int(g) for g in m.groups())\n    if not (1 <= month <= 12):\n        return False\n    if not (0 <= hour <= 23 and 0 <= minute <= 59 and 0 <= second <= 59):\n        return False\n    max_day = _DAYS_IN_MONTH[month - 1]\n    if month == 2 and _is_leap(year):\n        max_day = 29\n    if not (1 <= day <= max_day):\n        return False\n    return True\n\n\ndef summarize(lines) -> dict:\n    counts = {level: 0 for level in _LEVELS}\n    errors_by_component: dict = {}\n    hour_counts: dict = {}\n    first_error = None\n    first_error_key = None\n    invalid = 0\n\n    for index, raw in enumerate(lines):\n        line = raw.rstrip(\"\\r\\n\")\n        if line.strip() == \"\":\n            continue\n\n        m = _LINE_RE.match(line)\n        if not m:\n            invalid += 1\n            continue\n\n        ts, level, component, message = m.groups()\n        if not _valid_timestamp(ts):\n            invalid += 1\n            continue\n\n        counts[level] += 1\n\n        hour = ts[:13]\n        hour_counts[hour] = hour_counts.get(hour, 0) + 1\n\n        if level == \"ERROR\":\n            errors_by_component[component] = errors_by_component.get(component, 0) + 1\n            key = (ts, index)\n            if first_error_key is None or key < first_error_key:\n                first_error_key = key\n                first_error = message\n\n    if hour_counts:\n        best_hour = None\n        best_count = -1\n        for hour in sorted(hour_counts):\n            c = hour_counts[hour]\n            if c > best_count:\n                best_count = c\n                best_hour = hour\n    else:\n        best_hour = None\n\n    return {\n        \"counts\": counts,\n        \"errors_by_component\": errors_by_component,\n        \"busiest_hour\": best_hour,\n        \"first_error\": first_error,\n        \"invalid\": invalid,\n    }\n```",
+     "tests": {
+      "test_counts": true,
+      "test_errors_by_component": true,
+      "test_busiest_hour": true,
+      "test_first_error": true,
+      "test_invalid": true,
+      "test_empty": true,
+      "test_generator_input": true,
+      "test_edge_lines": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "sh_e_ext_count",
+   "lang": "bash",
+   "attempts": [
+    {
+     "passed": false,
+     "capped": false,
+     "output": "FAIL counts\n  expected: $'py 3\\n(none) 2\\nmd 2\\ngz 1\\njs 1\\ntxt 1'\n  actual:   ''\nFAIL missing\n  expected: 1\n  actual:   2\nFAIL file_arg\n  expected: 1\n  actual:   2\n1/4 passed\nsolution.sh: line 1: syntax error near unexpected token `2'\nsolution.sh: line 1: `(none) 2'\nsolution.sh: line 1: syntax error near unexpected token `2'\nsolution.sh: line 1: `(none) 2'",
+     "seconds": 427.7,
+     "completion_tokens": 7319,
+     "prompt_tokens": 494,
+     "reply": "```bash\n#!/usr/bin/env bash\n# Count regular files under DIR recursively by extension.\n# Usage: solution.sh DIR\n\nset -u\n\nif [ \"$#\" -ne 1 ]; then\n    echo \"usage: $0 DIR\" >&2\n    exit 1\nfi\n\ndir=$1\n\nif [ ! -d \"$dir\" ]; then\n    echo \"error: '$dir' is not a directory\" >&2\n    exit 1\nfi\n\n# find -print0 lists NUL-separated full paths of regular files, not following\n# symlinks, pruning .git and node_modules at any depth.\nfind \"$dir\" \\\n    \\( -type d \\( -name .git -o -name node_modules \\) -prune \\) -o \\\n    \\( -type f -print0 \\) |\nwhile IFS= read -r -d '' path; do\n    base=${path##*/}\n    # Find the position of the last dot in the basename.\n    if [[ $base == *.* ]]; then\n        ext=${base##*.}\n        # If the dot was the leading character (e.g., \".bashrc\" -> empty stem),\n        # treat as no extension.\n        stem=${base%.*}\n        if [ -z \"$stem\" ]; then\n            ext='(none)'\n        else\n            ext=$(printf '%s' \"$ext\" | tr '[:upper:]' '[:lower:]')\n        fi\n    else\n        ext='(none)'\n    fi\n    printf '%s\\0' \"$ext\"\ndone | sort -z | uniq -zc |\n# Output: \"<count> <ext>\" with NUL-terminated records; ext has no NULs.\ntr '\\0' '\\n' |\nawk '{\n    # Format is \"<spaces>count <ext>\", ext may contain spaces but not newlines here\n    # (sort/uniq preserves the full record; tr converted NUL to newline).\n    # Better: parse via position of first space after the count field.\n    line = $0\n    p = index(line, \" \")\n    cnt = substr(line, 1, p - 1) + 0\n    ext = substr(line, p + 1)\n    printf \"%d\\t%s\\n\", cnt, ext\n}' |\nsort -t $'\\t' -k1,1nr -k2,2 |\nawk -F '\\t' '{ printf \"%s %d\\n\", $2, $1 }'\n```\n\nWait \u2014 the pipeline above has a bug: `sort -z | uniq -zc` output records are `<count> <ext>\\0`, and `tr '\\0' '\\n'` is fine only if extensions contain no newlines \u2014 but extensions can't contain newlines since they come from a basename's last-dot part; basenames *can* contain newlines, and so can extensions. So converting NUL to newline is unsafe. Let me rewrite more carefully using awk with NUL handling.\n\nActually, a cleaner approach: do everything in awk reading NUL-separated paths, compute extension, and output `ext\\0` lines; then use `sort -z`/`uniq -zc`; then parse the counts at the end with awk in binary-safe way. But the final output lines themselves contain extensions which may contain newlines \u2014 the problem says print `EXT COUNT` lines, so newlines in EXT would be ambiguous but that's inherent. Still, intermediate stages must be safe.\n\nLet me write a clean version.\n\n```bash\n#!/usr/bin/env bash\nset -u\n\nif [ \"$#\" -ne 1 ]; then\n    echo \"usage: $0 DIR\" >&2\n    exit 1\nfi\n\ndir=$1\n\nif [ ! -d \"$dir\" ]; then\n    echo \"error: '$dir' is not a directory\" >&2\n    exit 1\nfi\n\n# Emit NUL-terminated extension strings for every regular file.\nfind \"$dir\" \\\n    \\( -type d \\( -name .git -o -name node_modules \\) -prune \\) -o \\\n    \\( -type f -print0 \\) |\nawk 'BEGIN { RS = \"\\0\" }\n{\n    base = $0\n    n = length(base)\n    # strip directory\n    while (n > 0) {\n        c = substr(base, n, 1)\n        if (c == \"/\") { base = substr(base, n + 1); break }\n        n--\n    }\n    if (n <= 0) base = $0\n\n    ext = \"(none)\"\n    # find last dot\n    pos = 0\n    L = length(base)\n    for (i = 1; i <= L; i++) {\n        if (substr(base, i, 1) == \".\") pos = i\n    }\n    if (pos > 1) {\n        ext = substr(base, pos + 1)\n        ext = tolower(ext)\n    }\n    printf \"%s\\0\", ext\n}' |\nLC_ALL=C sort -z |\nLC_ALL=C uniq -zc |\n# Now records are \"<count> <ext>\\0\"; split on first space safely.\nawk 'BEGIN { RS = \"\\0\" }\n{\n    sp = index($0, \" \")\n    cnt = substr($0, 1, sp - 1) + 0\n    ext = substr($0, sp + 1)\n    # Emit \"count\\0ext\\0\" for safe two-field sort.\n    printf \"%d\\0%s\\0\", cnt, ext\n}' |\n# Read count/ext pairs and sort by count desc, ext asc (byte order), then print.\nawk 'BEGIN { RS = \"\\0\" }\n{\n    if (NR % 2 == 1) { cnt = $0 + 0 }\n    else {\n        ext = $0\n        # Use a temporary array; but we need sorting. Emit for external sort.\n        printf \"%012d\\t%s\\0\", cnt, ext\n    }\n}' |\nLC_ALL=C sort -z -t $'\\t' -k1,1nr -k2,2 |\nawk 'BEGIN { RS = \"\\0\" }\n{\n    line = $0\n    p = index(line, \"\\t\")\n    cnt = substr(line, 1, p - 1) + 0\n    ext = substr(line, p + 1)\n    printf \"%s %d\\n\", ext, cnt\n}'\n```\n\nHmm, `sort -t $'\\t'` with `-z` \u2014 the tab separator works with `-z`? Yes, `sort -z` uses NUL as line terminator but field separator still applies within each record. That's fine.\n\nBut there's an issue: the first awk's `find -print0 | awk RS=\"\\0\"` \u2014 awk with RS=\"\\0\" in mawk: mawk supports regex RS; \"\\0\" is a NUL byte in a string. Actually setting RS to a literal NUL might not work in all awks. mawk treats RS as regex; a NUL in the string... risky. Safer to use `RS = \"\\0\"` \u2014 but many awks can't have NUL in RS. GNU awk supports it. mawk? Let me avoid awk for NUL splitting and use bash's read -d ''.\n\nLet me restructure entirely in bash + sort/uniq, avoiding NUL-in-awk issues.\n\n```bash\n#!/usr/bin/env bash\nset -u\n\nif [ \"$#\" -ne 1 ]; then\n    echo \"usage: $0 DIR\" >&2\n    exit 1\nfi\ndir=$1\nif [ ! -d \"$dir\" ]; then\n    echo \"error: '$dir' is not a directory\" >&2\n    exit 1\nfi\n\ntmp=$(mktemp -d) || exit 1\ntrap 'rm -rf \"$tmp\"' EXIT\n\n# Produce one line per extension, NUL-separated (extensions can't contain NUL,\n# but can contain newlines, so we use NUL records throughout).\nfind \"$dir\" \\\n    \\( -type d \\( -name .git -o -name node_modules \\) -prune \\) -o \\\n    \\( -type f -print0 \\) > \"$tmp/files0\"\n\n# Split NUL-separated paths into extension records, NUL-terminated.\n: > \"$tmp/exts0\"\nwhile IFS= read -r -d '' path; do\n    base=${path##*/}\n    ext='(none)'\n    if [[ $base == *.* ]]; then\n        cand=${base##*.}\n        # only dot was leading one?\n        if [[ $base == .* && ${base#.} != *.* ]]; then\n            ext='(none)'\n        else\n            ext=$(printf '%s' \"$cand\" | tr '[:upper:]' '[:lower:]')\n        fi\n    fi\n    printf '%s\\0' \"$ext\" >> \"$tmp/exts0\"\ndone < \"$tmp/files0\"\n\nLC_ALL=C sort -z \"$tmp/exts0\" | LC_ALL=C uniq -zc > \"$tmp/counts0\"\n\n# counts0 records: \"<count> <ext>\\0\". Emit \"count\\0ext\\0\" pairs.\n: > \"$tmp/pairs0\"\nwhile IFS= read -r -d '' rec; do\n    cnt=${rec%% *}\n    ext=${rec#* }\n    printf '%s\\0%s\\0' \"$cnt\" \"$ext\" >> \"$tmp/pairs0\"\ndone < \"$tmp/counts0\"\n\n# Now sort pairs: read count, ext alternating.\nawk 'BEGIN { RS=\"\\0\"; ORS=\"\" }\n{\n    if (NR % 2 == 1) { cnt = $0 }\n    else {\n        ext = $0\n        # zero-pad count for string sort; use fixed width 20\n        printf \"%020d\\t%s\\0\", cnt, ext\n    }\n}' \"$tmp/pairs0\" |\nLC_ALL=C sort -z -t $'\\t' -k1,1nr -k2,2 |\nawk 'BEGIN { RS=\"\\0\" }\n{\n    p = index($0, \"\\t\")\n    cnt = substr($0, 1, p - 1) + 0\n    ext = substr($0, p + 1)\n    printf \"%s %d\\n\", ext, cnt\n}'\n```\n\nAgain the awk RS=\"\\0\" concern. In mawk, `RS=\"\\0\"` \u2014 mawk interprets RS as a regular expression. A NUL character in a regex is problematic. However, in practice mawk treats a literal NUL specially? Risky.\n\nBetter: write the pair-processing in pure bash, and only use sort/uniq on NUL with -z (which is safe since bash `read -d ''` reads NUL records).\n\nFull plan avoiding awk entirely:\n\n1. find -> files0 (NUL-separated paths).\n2. bash loop: compute ext, print ext\\0 -> exts0.\n3. sort -z, uniq -zc -> counts0 (records \"<count> <ext>\\0\").\n4. bash loop: parse \"<count> <ext>\"; but ext may contain spaces, so parse first space: count is up to first space. Emit \"count<TAB>ext\\0\". But ext might contain TAB! Extensions can contain tabs since filenames can. Hmm.\n\nAlternative safe record format: emit count, then NUL, then ext, then NUL. Then sorting requires grouping pairs. We can use a label prefix: format `<padded-count>\\0<ext>\\0`, then read pairs.\n\nTo sort by count desc then ext asc, I'll emit records as `<20-digit padded count>\\x01<ext>\\0` using a byte separator unlikely to appear... but any byte except NUL can appear in filenames. So use length-prefixed or two-NUL scheme.\n\nSimplest robust approach: emit `\"<count>\\0<ext>\\0\"` pairs, then transform in bash to `\"<count-padded>\\0<ext>\\0\"`, but sort can't group.\n\nAlternative: Use a two-pass with bash arrays. Since the environment has bash, I could read everything into an associative array in bash, then sort in bash. But sorting byte-order with newline-safe extensions and then printing is manageable via `sort` if I encode.\n\nActually, easiest robust encoding: since I control the generation, emit records as `count \\0 ext \\0`, and for sorting, I can write a small helper using `sort -z` on a transformed stream where I interleave count and ext into single NUL records using a safe encoding of count at the front and the whole ext following, with a separator that's... the issue is only the separator.\n\nTrick: prefix each record with a fixed-length (20-byte) zero-padded count, then the ext, all in one NUL record. Since the first 20 bytes are fixed width, I can sort by the first 20 bytes descending, then by the remainder ascending. `sort -z -k1.1,1.20nr -k1.21,1.21` \u2014 wait `-k1.21` means from char 21 to end. Yes! `sort` supports character offsets in key definitions.\n\nSo: emit `printf '%020d%s\\0' \"$cnt\" \"$ext\"`. Then:\n- `sort -z -k1.1,1.20nr -k1.21` \u2014 field 1 spans the whole record (records have no field separators except NUL, so field 1 = whole record). `-k1.1,1.20` = first 20 chars (count), numeric reverse. `-k1.21` = from char 21 to end (ext), default sort (byte order).\n\nBut `-k1.21` with no end \u2014 that's fine. And numeric on -k1.1,1.20 with zero padding: numeric sort with leading zeros \u2014 use `-n` handles leading zeros fine; but for huge counts (unlikely beyond 20 digits) fine. Actually could use `-r -n`.\n\nWait: `sort -k1.1,1.20nr` \u2014 the `nr` at the end applies to that key. Let me write `-k1.1,1.20nr -k1.21` \u2014 the second key with no modifier = ascending string. Good.\n\nThen final awk (no NUL RS needed if I convert to newline... but ext can have newlines). Use bash read loop with `-d ''`, then strip first 20 chars:\n\n```bash\nwhile IFS= read -r -d '' rec; do\n    cnt=${rec:0:20}\n    ext=${rec:20}\n    # strip leading zeros for display\n    cnt=$((10#$cnt))\n    printf '%s %d\\n' \"$ext\" \"$cnt\"\ndone\n```\n\nThat's fully NUL-safe. \n\nNow the extension parsing in bash. Let me be careful:\n\n- `base=${path##*/}` \u2014 takes last component. Note: find paths won't end with `/` for files. But if DIR itself has trailing slashes, filename parsing still works.\n- If `$base` contains no `.` \u2192 (none).\n- If it contains `.`:\n  - Find candidate = text after last `.`: `cand=${base##*.}`\n  - If the last dot is at position 1 (matching `.bashrc` case, i.e., `$base` matches `.` followed by no more dots, i.e., `${base:0:1} == \".\"` and `${base:1}` has no dot): treat as (none).\n  - Check: `${base%.*}` gives prefix before last dot. If that prefix is empty \u2192 dot was the first char \u2192 (none).\n  - Also if `${base%.*}` non-empty, extension = `${base##*.}` lowercased.\n\nThe `-z` with `sort`/`uniq`: `uniq -zc` outputs `<7> <ext>\\0` \u2014 count then space then ext. Wait, `uniq -c` format is `%7d %s` (padded count, space, string). So `rec%% *` gives the count, `${rec#* }` gives the ext. But if ext starts with space, still fine since we only split on the first space. Good.\n\nBut `rec%% *` removes from first space \u2014 if count has leading spaces (it does, from `%7d`), then `rec%% *` = the count with leading spaces. `$((10#$cnt))` \u2014 leading spaces break `10#`. Use `cnt=$((cnt))` (arithmetic evaluates leading spaces fine).\n\nLet me also double check: `uniq -c` when input has exactly one occurrence \u2014 yes it counts 1.\n\nEdge: extension lowercasing with `tr '[:upper:]' '[:lower:]'` \u2014 locale-dependent. Use `LC_ALL=C` for byte-order safety as required (\"byte order\" for sorting). For lowercasing, the spec says lowercased; using C locale means only ASCII A-Z lowered. That's probably intended. I'll set `LC_ALL=C` for the tr to be deterministic \u2014 actually let i18n lowercasing be? Spec says \"lowercased\" \u2014 likely ASCII. I'll do `LC_ALL=C tr`.\n\nNow the final sort: \"sorted by count descending, then extension ascending (byte order)\". Byte order \u2192 `LC_ALL=C sort`.\n\nAlso, what about `(none)` \u2014 it's an extension string, sorts in byte order among others. Fine.\n\nLet me also reconsider pruning: `find DIR \\( -type d \\( -name .git -o -name node_modules \\) -prune \\) -o \\( -type f -print0 \\)`. `-print0` needs to be attached to the file action; with `-o`, `-print0` only fires for `-type f`. But the default `-print` \u2014 since we have an explicit action, no default print. Good. But the pruned dir itself: `-type d ... -prune` returns true and prunes; since it's before `-o`, files under it are not descended. Good.\n\nBut wait: `-type d \\( ... \\) -prune` \u2014 if dir matches, prune. Otherwise `-type d` true but `\\(...\\)` false \u2192 whole is false \u2192 `-o -type f -print0` runs. Good.\n\nWhat if DIR itself is named `.git`? Then find would prune it entirely, producing nothing. Is that desired? Spec says \"skip anything inside directories named .git or node_modules (at any depth)\". The DIR itself being .git \u2014 arguably its contents are inside a .git dir. I'll leave the prune behavior (yields nothing). Hmm, but find's `-prune` on the starting point prunes the start. That seems consistent.\n\nOne more: symlinks not followed (find default doesn't follow), and symlinks are not counted (`-type f` matches only regular files, symlinks are type l). Good.\n\nMissing or non-directory DIR \u2192 stderr, exit 1. Also handle `-e`? `[ ! -d ]` covers missing and non-dir.\n\nLet me also handle the case where find fails (permission). Not required; ignore.\n\nFinal assembly:\n\n```bash\n#!/usr/bin/env bash\nset -u\n\nif [ \"$#\" -ne 1 ]; then\n    echo \"usage: $0 DIR\" >&2\n    exit 1\nfi\n\ndir=$1\nif [ ! -d \"$dir\" ]; then\n    echo \"error: not a directory: $dir\" >&2\n    exit 1\nfi\n\ntmp=$(mktemp -d) || { echo \"error: mktemp failed\" >&2; exit 1; }\ntrap 'rm -rf \"$tmp\"' EXIT\n\nfind \"$dir\" \\\n    \\( -type d \\( -name .git -o -name node_modules \\) -prune \\) -o \\\n    \\( -type f -print0 \\) > \"$tmp/files0\" 2>/dev/null\n\n: > \"$tmp/exts0\"\nwhile IFS= read -r -d '' path; do\n    base=${path##*/}\n    ext='(none)'\n    if [[ $base == *.* ]]; then\n        prefix=${base%.*}\n        if [ -n \"$prefix\" ]; then\n            cand=${base##*.}\n            ext=$(LC_ALL=C printf '%s' \"$cand\" | LC_ALL=C tr '[:upper:]' '[:lower:]')\n        fi\n    fi\n    printf '%s\\0' \"$ext\" >> \"$tmp/exts0\"\ndone < \"$tmp/files0\"\n\nLC_ALL=C sort -z \"$tmp/exts0\" | LC_ALL=C uniq -zc > \"$tmp/counts0\"\n\n: > \"$tmp/sortable0\"\nwhile IFS= read -r -d '' rec; do\n    cnt=${rec%% *}\n    ext=${rec#* }\n    printf '%020d%s\\0' \"$((cnt))\" \"$ext\" >> \"$tmp/sortable0\"\ndone < \"$tmp/counts0\"\n\nLC_ALL=C sort -z -k1.1,1.20nr -k1.21 \"$tmp/sortable0\" |\nwhile IFS= read -r -d '' rec; do\n    cnt=${rec:0:20}\n    ext=${rec:20}\n    printf '%s %d\\n' \"$ext\" \"$((10#$cnt))\"\ndone\n```\n\nWait: `$((10#$cnt))` where cnt is `00000000000000000005` \u2192 fine. If the count is 0? won't happen. Good.\n\nCheck `-k1.1,1.20nr`: the key is `1.1,1.20` with `nr`. Numeric compares the 20-char field. Entries have zero-padded count so numeric or lexicographic would both give right order, but numeric is fine.\n\nHmm, `sort -k1.21` \u2014 since field 1 extends to end of record (no whitespace fields; only NUL terminates), `1.21` means from character 21 to end of field, i.e., the ext. Ascending by default. But default sort modifier last-resort: when both keys compare equal... they can't since ext differs. Fine.\n\nWait, potential problem: `-k1.1,1.20nr` \u2014 the syntax is `-k F.C1,F.C2opts`. The opts (`n`, `r`) come at the very end. So `-k1.1,1.20nr` is valid: field 1, char 1 to field 1, char 20, with `n` and `r`. Good.\n\nAlso verify: does GNU sort compare only specified chars for `1.1,1.20` ignoring the rest? Yes, `-k1.1,1.20` restricts to chars 1-20.\n\n`printf '%020d'` \u2014 for counts > 10^20 this breaks, unrealistic.\n\nOne subtle point: the final while loop is in a pipeline, so it's in a subshell; the trap on EXIT won't run in that subshell but will in the parent \u2014 fine, cleanup happens once.\n\nAlso: `sort -z | uniq -zc` \u2014 I'm piping through `sort` inside the pipeline in a `while` command \u2014 `... > \"$tmp/counts0\"` works.\n\nPotential issue: `find ... 2>/dev/null` suppresses errors like permission denied. Spec doesn't say; leaving errors hidden is safer for output cleanliness. I'll keep the redirect. Actually, might be better not to suppress? Spec only specifies behavior for missing/non-dir DIR. I'll suppress to avoid noise. Hmm, but if DIR is readable but some subdir isn't, find prints error and continues; suppressing is fine.\n\nLet me also double-check the `.bashrc`/`.gitignore` case: base=`.bashrc`, matches `*.*`, prefix=`${base%.*}` = `` (empty), so `[ -n \"$prefix\" ]` false \u2192 `(none)`. \n\n`..foo`? base=`..foo`, `*.*` true, `prefix=${base%.*}` = `.` \u2192 non-empty, cand=`${base##*.}` = `foo` \u2192 ext=`foo`. Is `..foo` a hidden file? Its basename starts with `.`, but there are two leading dots. Rule: \"Files with no dot, or whose only dot is the leading one (.bashrc), count as (none)\". `..foo` has two dots; the last dot is not the leading one (position 1), so ext=foo. Our logic: prefix=`.` (the first dot), so treat as extension `foo`. Consistent with \"only dot is the leading one\" \u2014 here there are two dots so it's not the only dot being leading one. Good.\n\n`.foo.bar` \u2192 prefix=`.foo` non-empty, ext=`bar`. Good.\n`foo.` \u2192 base=`foo.`, prefix=`foo`, cand=`${base##*.}` = `` (empty) \u2192 ext empty string. Hmm, extension empty. Should `foo.` count as `(none)`? Spec: \"Files with no dot, or whose only dot is the leading one\". `foo.` has a dot not leading. So extension = part after last `.` = empty string. That's the extension ``. I'll output empty extension \u2192 printed as ` COUNT` (leading space). Edge case; spec doesn't clarify. I'll keep ext empty (as the part after the last dot).\n\nActually, printing empty ext gives a line starting with space: ` 3`. Some might find weird but spec-literal. I'll keep.\n\nHmm, but the `uniq -c` parsing `rec#* ` \u2014 if ext is empty, `rec = \"      1 \"` (7-wide count, space, empty). `rec%% *` = `      1`, `${rec#* }` = ``. Good, ext empty.\n\nLet me also handle `$dir` with trailing slash: `-d` works, find works.\n\nOne more: the while-loop reading pairs and piping to final loop \u2014 the final `while` at the end runs in the main shell (it's the last command in the script, not in a subshell) \u2014 good, but it doesn't matter.\n\nLet me finalize. Also add `#!/usr/bin/env bash` shebang, not strictly needed but harmless.\n\nI'll also do a quick mental test:\n\nFiles:\n- `/d/a.txt` \u2192 txt\n- `/d/A.TXT` \u2192 txt\n- `/d/b.tar.gz` \u2192 gz\n- `/d/.bashrc` \u2192 (none)\n- `/d/noext` \u2192 (none)\n- `/d/.git/x.py` \u2192 skipped\n- `/d/node_modules/y.js` \u2192 skipped\n- `/d/sub/z.py` \u2192 py\n\nCounts: txt=2, gz=1, py=1, (none)=2.\n\nSorted: count desc, ext asc (byte order):\n- count=2: exts (none), txt \u2192 `(` is 0x28, `t` is 0x74 \u2192 `(none)` first, then `txt`.\n- count=1: gz, py \u2192 gz first.\n\nOutput:\n```\n(none) 2\ntxt 2\ngz 1\npy 1\n```\n\nByte order for `(none)` vs `txt`: `(` (40) < `t` (116). Yes.\n\nLooks right.\n\nOne concern: using `sort -z -k1.21` \u2014 no end specifier. According to POSIX, KEYDEF can be `F[.C][OPTS][,F[.C][OPTS]]`. `1.21` means field 1 char 21 to end of field. Good.\n\nAlso, `-k1.1,1.20nr`: `n` numeric then `r` reverse. Verify option order doesn't matter (any order of `n`, `r`, `b`, etc.). Yes.\n\nI think this is solid. Let me also make sure bash's `${rec:0:20}` \u2014 substring, works with multi-byte? With `LC_ALL=C` bytes; fine. But note: `rec` might contain multibyte in ext; `${rec:20}` with default locale could slice wrongly. Force `LC_ALL=C` for the whole script? Setting it at the top is safest for byte-order semantics and slicing. But `[[:upper:]]` in tr with LC_ALL=C is ASCII only \u2014 desired. I'll set `export LC_ALL=C` at start.\n\nWait, but then `$(...)` and globs behave byte-wise, fine.\n\nLet me set `export LC_ALL=C` at the top.\n\nAlso `sort -z` with `LC_ALL=C` ensures byte order. Good.\n\nHmm, one more subtlety with `-k1.1,1.20nr`: with `LC_ALL=C`, `-n` interprets per C locale. Counts are decimal digits. Fine.\n\nFinal code:\n\n```bash\n#!/usr/bin/env bash\nexport LC_ALL=C\nset -u\n\nif [ \"$#\" -ne 1 ]; then\n    echo \"usage: $0 DIR\" >&2\n    exit 1\nfi\n\ndir=$1\nif [ ! -d \"$dir\" ]; then\n    echo \"error: not a directory: $dir\" >&2\n    exit 1\nfi\n\ntmp=$(mktemp -d) || { echo \"error: mktemp failed\" >&2; exit 1; }\ntrap 'rm -rf \"$tmp\"' EXIT\n\nfind \"$dir\" \\\n    \\( -type d \\( -name .git -o -name node_modules \\) -prune \\) -o \\\n    \\( -type f -print0 \\) > \"$tmp/files0\" 2>/dev/null\n\n: > \"$tmp/exts0\"\nwhile IFS= read -r -d '' path; do\n    base=${path##*/}\n    ext='(none)'\n    if [[ $base == *.* ]]; then\n        prefix=${base%.*}\n        if [ -n \"$prefix\" ]; then\n            cand=${base##*.}\n            ext=$(printf '%s' \"$cand\" | tr '[:upper:]' '[:lower:]')\n        fi\n    fi\n    printf '%s\\0' \"$ext\" >> \"$tmp/exts0\"\ndone < \"$tmp/files0\"\n\nsort -z \"$tmp/exts0\" | uniq -zc > \"$tmp/counts0\"\n\n: > \"$tmp/sortable0\"\nwhile IFS= read -r -d '' rec; do\n    cnt=${rec%% *}\n    ext=${rec#* }\n    printf '%020d%s\\0' \"$((cnt))\" \"$ext\" >> \"$tmp/sortable0\"\ndone < \"$tmp/counts0\"\n\nsort -z -k1.1,1.20nr -k1.21 \"$tmp/sortable0\" |\nwhile IFS= read -r -d '' rec; do\n    cnt=${rec:0:20}\n    ext=${rec:20}\n    printf '%s %d\\n' \"$ext\" \"$((10#$cnt))\"\ndone\n```\n\nNote: the trailing `while` at end of script in a pipeline \u2014 its exit status becomes script's exit status. Should exit 0 normally. If find produced nothing, `counts0` empty, `sortable0` empty, final while gets nothing \u2192 exit 0. Fine.\n\nIf DIR is empty \u2192 no output, exit 0. That's fine (no files, no lines).\n\nActually if the dir has no files, output nothing \u2014 correct.\n\nAnother check: `cnt=${rec%% *}` \u2014 `rec` like `      2 (none)` \u2192 `rec%% *` removes shortest... no wait `%%` is longest match of ` *` from the end. ` *` matches space+rest \u2014 from the end, the longest suffix matching ` *` is ` (none)` (space then rest). So `rec%% *` = `      2`. But ext may contain spaces: `      5 foo bar` \u2192 `%% *` matches ` bar` (longest suffix starting with space? The suffix \" bar\" starts with space; is there a longer suffix starting with a space? The whole ` foo bar` starts with space, so longest suffix matching ` *` = ` foo bar`, leaving `      5`). Yes! `%%` gives longest match, so it strips from the *first* space. Correct.\n\n`rec#* ` uses `*` with ` ` glob = shortest match \u2014 `*` is greedy? In `#` (shortest), `*` matches as little as possible. Shortest match of `* ` from start that is followed by... hmm, `#` removes shortest prefix matching `* `. `* ` = anything then space, shortest = first space. So `rec#* ` strips through first space \u2192 ext. Correct.\n\nGreat. I'm fairly confident. One last worry: `-k1.21` might need end. Test mentally: record `00000000000000000002(none)`. Key1 = chars 1-20 = `00000000000000000002` numeric=2. Key2 = chars 21-end = `(none)`. Compare with `00000000000000000002txt`: key1 equal, key2 `(none)` vs `txt` \u2192 `(`<`t`. With `-r` only on key1, key2 ascending. Output: (none) 2, txt 2. Correct.\n\nFor count 1: `...01gz`, `...01py` \u2192 gz, py. Correct.\n\nFinal output:\n```\n(none) 2\ntxt 2\ngz 1\npy 1\n```\nMatches expectation.",
+     "tests": {
+      "counts": false,
+      "missing": false,
+      "file_arg": false,
+      "empty": true
+     }
+    }
+   ]
+  }
+ ]
+}

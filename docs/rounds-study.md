@@ -824,6 +824,10 @@ means 4 rounds are enough, 6+ argues for 6. Seeds 3-4 were cut at 08:36: they ad
 rounds. Rounds 5-6 add one solve in 5 task-runs (noise, rule 10) and raise minutes per solved task by about 6%.
 Table: `python3 results/six-rounds/table.py`. Job `llm_coder-job-20261215-012101`.
 
+## D1-D3: prompt repetition
+
+The prompt sent twice: [prompt-repeat.md](prompt-repeat.md). No gain: round 1 on the harder tasks repeat 8 of 24 against controls 5 and 6; on short prompts 14 against 16 of 25.
+
 ## Reproduce
 
 ```

@@ -1,0 +1,240 @@
+{
+ "args": {
+  "url": "http://172.17.0.1:8080",
+  "model": "deepseek-v4.1-flash",
+  "label": "prompt-repeat-short-rep-s5",
+  "tasks": "*",
+  "exclude": null,
+  "task_dir": "/home/sigura/llm_coder/llm/worktrees/prompt-repeat/results/prompt-repeat/short-tasks",
+  "langs": "python,bash,kotlin",
+  "attempts": 1,
+  "seed": 5,
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "top_k": null,
+  "min_p": null,
+  "presence_penalty": null,
+  "repeat_penalty": null,
+  "max_tokens": 32768,
+  "review_url": null,
+  "review_model": null,
+  "review_think": false,
+  "review_max_tokens": 600,
+  "review_temperature": 0.2,
+  "feedback": "off",
+  "feedback_rounds": 2,
+  "feedback_before_review": false,
+  "review_when": "always",
+  "replay_first": null,
+  "replay_attempts": 1,
+  "keep_best": false,
+  "logprobs_from": 0,
+  "visible_tests": null,
+  "test_report": true,
+  "feedback_extra": null,
+  "replay_draft": false,
+  "review_extra": null,
+  "review_marks": 0,
+  "test_draft": false,
+  "fresh_start": false,
+  "regressed_tests": false,
+  "probe_url": null,
+  "probe_model": null,
+  "probe_key_file": null,
+  "probe_count": 8,
+  "probe_max_tokens": 3000,
+  "out_dir": "/home/sigura/llm_coder/llm/worktrees/prompt-repeat/results/prompt-repeat",
+  "system_extra": null,
+  "review_placebo": false,
+  "context_pad": 0,
+  "pad_dir": null,
+  "repeat_prompt": "first",
+  "pad_prompt": null,
+  "think_retry": false,
+  "meta": [
+   "study=rounds-repshort",
+   "engine=kt",
+   "build=fp8"
+  ],
+  "no_think": true,
+  "key_file": "/home/sigura/llm_coder/llm/secrets/deepseek-v4.1-flash-1017.key",
+  "review_key_file": null,
+  "ref": false,
+  "rescore": null
+ },
+ "meta": {
+  "started": "2026-12-15 13:20:08",
+  "study": "rounds-repshort",
+  "engine": "kt",
+  "build": "fp8",
+  "server": {
+   "url": "http://172.17.0.1:8080",
+   "/props": "error: HTTP Error 404: Not Found",
+   "/get_server_info": {
+    "model_path": "/home/sigura/llm_coder/llm/models/deepseek-v4.1-flash-1017-fp8/08c8657f02291e11b6f6b63e0e16014f8e748518",
+    "version": "0.5.24.dev410+g3edea93cb",
+    "quantization": null,
+    "kv_cache_dtype": "fp8_e4m3",
+    "context_length": 655360,
+    "chunked_prefill_size": 16384
+   },
+   "/v1/models": [
+    "deepseek-v4.1-flash"
+   ]
+  },
+  "tools": {
+   "python3": "Python 3.15.2 (/home/sigura/.devbox/conda/envs/llm_coder/bin/python3)",
+   "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu) (/usr/bin/bash)",
+   "awk": "mawk 1.3.4 20240123 (/usr/bin/awk)",
+   "kotlinc": "info: kotlinc-jvm 2.4.255-SNAPSHOT (JRE 21.0.10-internal-adhoc.rattler.src) (/home/sigura/.devbox/conda/envs/llm_coder/bin/kotlinc)",
+   "java": "openjdk version \"21.0.10-internal\" 2026-01-20 (/home/sigura/.devbox/conda/envs/llm_coder/bin/java)",
+   "node": "v22.23.4 (/usr/bin/node)",
+   "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (/usr/bin/gcc)",
+   "g++": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0 (/usr/bin/g++)",
+   "glslangValidator": "Glslang Version: 11:15.1.0 (/usr/bin/glslangValidator)"
+  }
+ },
+ "summary": {
+  "all": {
+   "tasks": 5,
+   "pass@1": 3,
+   "tests@1": 4.35,
+   "capped": 0,
+   "seconds": 567.3,
+   "completion_tokens": 3592
+  },
+  "python": {
+   "tasks": 4,
+   "pass@1": 3,
+   "tests@1": 3.6,
+   "capped": 0,
+   "seconds": 408.2,
+   "completion_tokens": 2623
+  },
+  "bash": {
+   "tasks": 1,
+   "pass@1": 0,
+   "tests@1": 0.75,
+   "capped": 0,
+   "seconds": 159.1,
+   "completion_tokens": 969
+  }
+ },
+ "results": [
+  {
+   "id": "py_e_config_merge",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "7/7 passed",
+     "seconds": 62.5,
+     "completion_tokens": 523,
+     "prompt_tokens": 388,
+     "reply": "```python\n\"\"\"Deep merge for configuration layers.\"\"\"\n\nimport copy\n\n\ndef merge(base: dict, *overrides: dict) -> dict:\n    \"\"\"Deep-merge ``overrides`` onto ``base`` (later values win).\n\n    - Dicts merge recursively; every other value replaces the base value\n      (lists are replaced, not concatenated).\n    - An override value of ``None`` deletes that key from the result.\n    - A key ending in ``+`` appends: ``{\"plugins+\": [\"x\"]}`` appends items to\n      the base list ``plugins`` (missing base -> new list). If the base value\n      exists and is not a list, ``TypeError`` is raised. The ``+`` key itself\n      never appears in the result.\n    - Inputs are not mutated and the result shares no mutable dicts/lists\n      with the inputs (a deep copy).\n    \"\"\"\n    result = copy.deepcopy(base)\n    for override in overrides:\n        _apply_override(result, override)\n    return result\n\n\ndef _apply_override(target: dict, override: dict) -> None:\n    \"\"\"Apply a single override layer onto ``target`` in place.\"\"\"\n    for key, value in override.items():\n        if key.endswith(\"+\") and len(key) > 1:\n            base_key = key[:-1]\n            _append(target, base_key, value)\n        elif value is None:\n            target.pop(key, None)\n        elif isinstance(value, dict) and isinstance(target.get(key), dict):\n            _apply_override(target[key], value)\n        else:\n            target[key] = copy.deepcopy(value)\n\n\ndef _append(target: dict, base_key: str, value) -> None:\n    \"\"\"Append ``value``'s items to ``target[base_key]`` (a list).\"\"\"\n    if not isinstance(value, list):\n        raise TypeError(\n            f\"append key '{base_key}+' requires a list value, \"\n            f\"got {type(value).__name__}\"\n        )\n\n    if base_key in target:\n        existing = target[base_key]\n        if not isinstance(existing, list):\n            raise TypeError(\n                f\"cannot append to '{base_key}': base value is \"\n                f\"{type(existing).__name__}, not list\"\n            )\n        merged = copy.deepcopy(existing) + copy.deepcopy(value)\n    else:\n        merged = copy.deepcopy(value)\n    target[base_key] = merged\n```",
+     "tests": {
+      "test_deep_merge": true,
+      "test_replace_list_and_scalar_with_dict": true,
+      "test_delete": true,
+      "test_append": true,
+      "test_append_type_error": true,
+      "test_no_mutation_no_sharing": true,
+      "test_no_overrides": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "py_e_duration",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": false,
+     "capped": false,
+     "output": "FAIL test_parse:            ~~~~~~~~~~~~~~^^^^^^^^^\n    File \"/tmp/ce-py_e_duration-fareg7cw/solution.py\", line 54, in parse_duration\n      raise ValueError(f\"Invalid character at position {pos}: {s[pos]!r}\")\n  ValueError: Invalid character at position 2: '3'\nFAIL test_roundtrip:            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n    File \"/tmp/ce-py_e_duration-fareg7cw/solution.py\", line 54, in parse_duration\n      raise ValueError(f\"Invalid character at position {pos}: {s[pos]!r}\")\n  ValueError: Invalid character at position 2: '1'\n3/5 passed",
+     "seconds": 72.9,
+     "completion_tokens": 570,
+     "prompt_tokens": 458,
+     "reply": "```python\n\"\"\"Human-readable duration parsing and formatting.\"\"\"\n\nimport re\n\n_UNIT_SECONDS = (\n    (\"d\", 86400),\n    (\"h\", 3600),\n    (\"m\", 60),\n    (\"s\", 1),\n)\n_ORDER = {unit: i for i, (unit, _) in enumerate(_UNIT_SECONDS)}\n_SECONDS = dict(_UNIT_SECONDS)\n\n# A single part: integer followed by a single unit letter.\n_PART_RE = re.compile(r\"(\\d+)([a-zA-Z])\")\n_TOKEN_RE = re.compile(r\"(\\d+)([a-zA-Z])| \")\n\n\ndef parse_duration(s: str) -> int:\n    if not isinstance(s, str):\n        raise ValueError(\"Input must be a string\")\n    if s == \"\":\n        raise ValueError(\"Empty input\")\n\n    # Validate the whole string before extracting parts.\n    pos = 0\n    prev_order = -1\n    seen = set()\n    total = 0\n    n = len(s)\n\n    while pos < n:\n        match = _PART_RE.match(s, pos)\n        if not match:\n            raise ValueError(f\"Invalid character at position {pos}: {s[pos]!r}\")\n        number_str, unit_char = match.groups()\n        unit = unit_char.lower()\n\n        if unit not in _SECONDS:\n            raise ValueError(f\"Unknown unit {unit_char!r}\")\n\n        order = _ORDER[unit]\n        if order <= prev_order:\n            # Either wrong order or repeated unit.\n            raise ValueError(f\"Unit {unit!r} out of order or repeated\")\n        prev_order = order\n        seen.add(unit)\n\n        total += int(number_str) * _SECONDS[unit]\n        pos = match.end()\n\n        if pos < n:\n            if s[pos] != \" \":\n                raise ValueError(f\"Invalid character at position {pos}: {s[pos]!r}\")\n            pos += 1\n            if pos >= n:\n                raise ValueError(\"Trailing space\")\n            if s[pos] == \" \":\n                raise ValueError(f\"Multiple spaces at position {pos}\")\n\n    return total\n\n\ndef format_duration(seconds: int) -> str:\n    if not isinstance(seconds, int) or isinstance(seconds, bool):\n        raise ValueError(\"Seconds must be an integer\")\n    if seconds < 0:\n        raise ValueError(\"Negative duration\")\n    if seconds == 0:\n        return \"0s\"\n\n    parts = []\n    remaining = seconds\n    for unit, size in _UNIT_SECONDS:\n        value, remaining = divmod(remaining, size)\n        if value:\n            parts.append(f\"{value}{unit}\")\n    return \"\".join(parts)\n```",
+     "tests": {
+      "test_parse": false,
+      "test_parse_errors": true,
+      "test_format": true,
+      "test_roundtrip": false,
+      "test_format_negative": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "py_e_flatten",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "6/6 passed",
+     "seconds": 152.9,
+     "completion_tokens": 889,
+     "prompt_tokens": 516,
+     "reply": "```python\nimport re\n\n\n_INT_RE = re.compile(r\"^(0|[1-9][0-9]*)$\")\n\n\ndef flatten(obj, sep=\".\"):\n    if not isinstance(obj, dict):\n        raise TypeError(\"top-level object must be a dict\")\n\n    result = {}\n\n    def check_key(key):\n        if not isinstance(key, str):\n            raise ValueError(f\"key must be a string: {key!r}\")\n        if sep in key:\n            raise ValueError(f\"key contains separator {sep!r}: {key!r}\")\n\n    def walk(node, prefix):\n        for key, value in node.items():\n            check_key(key)\n            path = key if not prefix else prefix + sep + key\n            if isinstance(value, dict):\n                if not value:\n                    result[path] = {}\n                else:\n                    walk(value, path)\n            elif isinstance(value, list):\n                if not value:\n                    result[path] = []\n                else:\n                    walk_list(value, path)\n            else:\n                result[path] = value\n\n    def walk_list(node, prefix):\n        for index, value in enumerate(node):\n            path = prefix + sep + str(index)\n            if isinstance(value, dict):\n                if not value:\n                    result[path] = {}\n                else:\n                    walk(value, path)\n            elif isinstance(value, list):\n                if not value:\n                    result[path] = []\n                else:\n                    walk_list(value, path)\n            else:\n                result[path] = value\n\n    walk(obj, \"\")\n    return result\n\n\ndef unflatten(flat, sep=\".\"):\n    if not isinstance(flat, dict):\n        raise TypeError(\"expected a dict\")\n\n    # Build a tree of intermediate nodes.  Each node records its children.\n    # Leaves are stored directly.\n    root = {}  # internal representation\n\n    for full_key in flat:\n        if not isinstance(full_key, str):\n            raise ValueError(f\"key must be a string: {full_key!r}\")\n        value = flat[full_key]\n        parts = full_key.split(sep)\n        if any(part == \"\" for part in parts):\n            raise ValueError(f\"invalid key: {full_key!r}\")\n\n        node = root\n        for i, part in enumerate(parts):\n            is_last = i == len(parts) - 1\n            if is_last:\n                if part in node:\n                    raise ValueError(f\"conflicting key: {full_key!r}\")\n                node[part] = (\"leaf\", value)\n            else:\n                existing = node.get(part)\n                if existing is None:\n                    child = {}\n                    node[part] = (\"node\", child)\n                    node = child\n                elif existing[0] == \"node\":\n                    node = existing[1]\n                else:\n                    raise ValueError(f\"conflicting key: {full_key!r}\")\n\n    def is_index(part):\n        return bool(_INT_RE.match(part))\n\n    def build(node):\n        \"\"\"Convert an internal dict-node into a dict or list.\"\"\"\n        keys = list(node.keys())\n        if keys and all(is_index(k) for k in keys):\n            indices = sorted(int(k) for k in keys)\n            if indices != list(range(len(indices))):\n                raise ValueError(\"list indices are not dense\")\n            out = [None] * len(indices)\n            for k in keys:\n                kind, content = node[k]\n                out[int(k)] = build(content) if kind == \"node\" else content\n            return out\n        else:\n            # Must be a dict; no index keys allowed to mix with names? Allow\n            # mixing is ambiguous, so require all-or-nothing only for lists.\n            # Dict nodes may contain any string keys (including numeric) as long\n            # as not all are numeric-with-no-gaps.\n            out = {}\n            for k in keys:\n                kind, content = node[k]\n                if kind == \"node\" and is_index(k):\n                    # Could be list or dict; build detects shape.\n                    built = build(content)\n                    out[k] = built\n                else:\n                    out[k] = build(content) if kind == \"node\" else content\n            return out\n\n    result = build(root)\n    return result\n```",
+     "tests": {
+      "test_flatten": true,
+      "test_sep": true,
+      "test_unflatten": true,
+      "test_roundtrip": true,
+      "test_errors": true,
+      "test_more_conflicts": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "py_e_logstats",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "8/8 passed",
+     "seconds": 119.9,
+     "completion_tokens": 641,
+     "prompt_tokens": 532,
+     "reply": "```python\nimport re\nfrom datetime import datetime\nfrom typing import Iterable\n\nLEVELS = (\"DEBUG\", \"INFO\", \"WARN\", \"ERROR\")\n\n# Year-month-dayTHH:MM:SSZ, then single space, level, single space,\n# [component], single space, message (may be empty or contain anything).\nLINE_RE = re.compile(\n    r\"^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})Z\"\n    r\" (DEBUG|INFO|WARN|ERROR)\"\n    r\" \\[([^\\[\\]]*)\\]\"\n    r\" (.*)$\"\n)\n\n# A message is required to be present (can be empty string) after a single space.\n# We accept message being empty (\"...] \" with trailing space). \"anything\" is allowed.\n\ndef _valid_timestamp(y, mo, d, h, mi, s):\n    try:\n        datetime(int(y), int(mo), int(d), int(h), int(mi), int(s))\n        return True\n    except ValueError:\n        return False\n\n\ndef summarize(lines: Iterable[str]) -> dict:\n    counts = {lvl: 0 for lvl in LEVELS}\n    errors_by_component = {}\n    hour_counts = {}\n    order = 0\n    first_error = None\n    first_error_key = None\n    invalid = 0\n\n    for raw in lines:\n        # Blank lines (including whitespace-only) are ignored entirely.\n        if raw.strip() == \"\":\n            continue\n\n        m = LINE_RE.match(raw)\n        if not m:\n            invalid += 1\n            continue\n\n        y, mo, d, h, mi, s, level, component, message = m.groups()\n\n        if not _valid_timestamp(y, mo, d, h, mi, s):\n            invalid += 1\n            continue\n\n        counts[level] += 1\n\n        hour = f\"{y}-{mo}-{d}T{h}\"\n        hour_counts[hour] = hour_counts.get(hour, 0) + 1\n\n        if level == \"ERROR\":\n            errors_by_component[component] = errors_by_component.get(component, 0) + 1\n            ts = (int(y), int(mo), int(d), int(h), int(mi), int(s))\n            key = (ts, order)\n            if first_error_key is None or key < first_error_key:\n                first_error_key = key\n                first_error = message\n\n        order += 1\n\n    busiest_hour = None\n    if hour_counts:\n        busiest_hour = min(hour_counts.items(), key=lambda kv: (-kv[1], kv[0]))[0]\n\n    return {\n        \"counts\": counts,\n        \"errors_by_component\": errors_by_component,\n        \"busiest_hour\": busiest_hour,\n        \"first_error\": first_error,\n        \"invalid\": invalid,\n    }\n```",
+     "tests": {
+      "test_counts": true,
+      "test_errors_by_component": true,
+      "test_busiest_hour": true,
+      "test_first_error": true,
+      "test_invalid": true,
+      "test_empty": true,
+      "test_generator_input": true,
+      "test_edge_lines": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "sh_e_ext_count",
+   "lang": "bash",
+   "attempts": [
+    {
+     "passed": false,
+     "capped": false,
+     "output": "FAIL counts\n  expected: $'py 3\\n(none) 2\\nmd 2\\ngz 1\\njs 1\\ntxt 1'\n  actual:   ''\n3/4 passed\nawk: line 33: missing } near end of file\nsolution.sh: line 60: m: command not found\nsolution.sh: line 61: syntax error near unexpected token `('\nsolution.sh: line 61: `    for (k in count) {'\nawk: line 33: missing } near end of file\nsolution.sh: line 60: m: command not found\nsolution.sh: line 61: syntax error near unexpected token `('\nsolution.sh: line 61: `    for (k in count) {'",
+     "seconds": 159.1,
+     "completion_tokens": 969,
+     "prompt_tokens": 494,
+     "reply": "```bash\n#!/usr/bin/env bash\n# Count regular files under DIR recursively by extension.\n\nset -u\n\nif [ \"$#\" -ne 1 ]; then\n    echo \"usage: $0 DIR\" >&2\n    exit 1\nfi\n\ndir=$1\n\nif [ ! -e \"$dir\" ]; then\n    echo \"$0: '$dir': No such file or directory\" >&2\n    exit 1\nfi\n\nif [ ! -d \"$dir\" ]; then\n    echo \"$0: '$dir': Not a directory\" >&2\n    exit 1\nfi\n\n# find prints NUL-terminated paths of regular files, pruning .git and node_modules\n# directories at any depth and not following symlinks.\nfind \"$dir\" \\\n    \\( -type d \\( -name .git -o -name node_modules \\) -prune \\) -o \\\n    \\( -type f -print0 \\) \\\n| awk 'BEGIN { RS = \"\\0\"; ORS = \"\" }\n{\n    path = $0\n    if (path == \"\") next\n\n    # basename: part after last slash\n    n = split(path, parts, \"/\")\n    base = parts[n]\n\n    # find last dot position\n    dot = 0\n    len = length(base)\n    for (i = 1; i <= len; i++) {\n        if (substr(base, i, 1) == \".\") dot = i\n    }\n\n    if (dot == 0 || dot == 1) {\n        ext = \"(none)\"\n    } else {\n        ext = tolower(substr(base, dot + 1))\n        # Even if extension is empty (trailing dot), treat as its own extension?\n        # Spec: extension is part after last dot. Trailing dot => empty extension.\n        # We keep empty string as extension \"\" \u2014 but to be safe, count as (none)?\n        # The spec only says no dot or only leading dot => (none). Trailing dot\n        # yields empty extension; leave as empty string.\n    }\n\n    count[ext]++\n}\nEND {\n    # Sort keys by count descending, then extension ascending (byte order)\n    # Since we're in mawk/POSIX awk, do insertion into an array then bubble sort.\n    m = 0\n    for (k in count) {\n        exts[++m] = k\n    }\n    # insertion sort\n    for (i = 2; i <= m; i++) {\n        v = exts[i]\n        j = i - 1\n        while (j >= 1) {\n            a = exts[j]\n            # compare count descending, then extension ascending\n            if (count[a] < count[v] || (count[a] == count[v] && (a \"\") > (v \"\"))) {\n                exts[j + 1] = a\n                j--\n            } else {\n                break\n            }\n        }\n        exts[j + 1] = v\n    }\n    for (i = 1; i <= m; i++) {\n        k = exts[i]\n        printf \"%s %d\\n\", k, count[k]\n    }\n}'\n```\n\nNotes on robustness and edge cases handled:\n\n- **File names with newlines**: `find ... -print0` combined with `awk` using `RS = \"\\0\"` handles arbitrary bytes except NUL, which is impossible in filenames.\n- **Basename extraction** is done in `awk` via `split(path, parts, \"/\")` rather than external tools, avoiding newline issues.\n- **Leading dot only** (`.bashrc`) and **no dot** (`Makefile`) both map to `(none)`.\n- **`archive.tar.gz`** takes the substring after the last dot \u2192 `gz`.\n- **Lowercasing** uses POSIX `tolower()` in `awk`.\n- **Skip `.git` / `node_modules`** via `-prune` at any depth.\n- **No symlink following**: `-type f` already excludes symlinks (they are `-type l`); `-prune` on directories is safe since `find` doesn't follow symlinks by default.\n- **Missing / not-a-directory** \u2192 stderr message + exit 1.\n- **Sorting**: insertion sort with count descending, extension ascending compared as strings (POSIX string comparison in `awk` is byte-wise for the C locale, which is what's needed). Using `(a \"\")` and `(v \"\")` forces string comparison in POSIX `awk`.",
+     "tests": {
+      "counts": false,
+      "missing": true,
+      "file_arg": true,
+      "empty": true
+     }
+    }
+   ]
+  }
+ ]
+}
