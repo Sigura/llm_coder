@@ -792,7 +792,15 @@ tasks the gate acts only on crash or syntax failures (2 of 60 classified), so C5
 one task, below the noise. C4 with review cut at 22:50: review shows no gain (B1-B3,
 seeds 3-4) and is not the default, so its rounds 5-6 cannot change a decision; C4 without review stays, now on seeds 1-4 (seeds 3-4 added at
 23:28: 9 task-runs unsolved at round 4 go live instead of 5). C2 sample 2 is conditional (23:35): sample 1 runs first, and
-sample 2 runs only if sample 1 shows a gain of 3+ task-runs, since it can only confirm an effect. Jobs:
+sample 2 runs only if sample 1 shows a gain of 3+ task-runs, since it can only confirm an effect.
+
+C2 sample 1 done (Dec 15, 07:16). Solved of 12 by the last file (what one would ship without tests), seed 1 / seed 2:
+round-1 draft alone 2 / 2; probe inputs 5 / 1; real test output (stored control, round 4) 11 / 8. Probes gained 3
+task-runs and lost 1 (py_build passed in round 1 and failed after a probe round): 3/1, p = 0.63. Four files near
+passing were broken by probe rounds (hidden-test share 0.93 to 0.00, 0.85 to 0.00, 1.00 to 0.00, 0.86 to 0.52), and
+nothing catches that without tests. Sample 2 was cut (net gain +2, below the 3+ trigger). C2 result: probe output
+is no substitute for test output (6 against 19 of 24), and an unguarded probe loop can make a passing file fail.
+Table: `python3 results/probe-feedback/table.py`. Jobs:
 `llm_coder-job-20261214-213116` (C3, control), `-213118` (C2, C4, C5). Notes: `results/fresh-start/queue-notes.md`.
 
 Seeds 3-4 (`results/rounds-seeds34`, done Dec 14, 22:05), solved of 6 at N=1-4, one sample each:
