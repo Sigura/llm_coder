@@ -44,9 +44,14 @@ leads control 1 by 2+ task-runs (after joined s1-2 both have 3). Repeat and padd
 control by 3 or more tasks on a set. Length groups: all tasks sorted by the control-1 prompt tokens, three groups of
 equal size; the table gives the borders.
 
-So far (round 1, solved of 6, joined set): seed 1 control 2 and 1, repeat 2, padding 1; seed 2 control 1,
-repeat 1. Repeat vs control 1: 1/1 on 12 task-runs. The two controls on seed 1 share no solved task (2/1), so round-1
-noise is as large as any arm difference. Table: `python3 results/prompt-repeat/table.py`.
+Control 1 and repeat done on joined and joined2, seeds 1-2 (Dec 15, 09:23). Round 1, solved of 6, control 1 /
+repeat: joined seed 1 2 / 2, seed 2 1 / 1; joined2 seed 1 1 / 2, seed 2 1 / 3. Total 5 / 8 of 24 task-runs; discordant
+pairs 2 / 5 (sign test p = 0.45). The gain sits in the shortest third of the prompts (1040-1120 tokens): 2 / 5 of 8;
+middle 1 / 1, long 2 / 2. Mean hidden-test share is higher with repeat on three of four set-seeds (0.866 vs 0.803,
+0.705 vs 0.595, 0.891 vs 0.807) and equal on one (0.898). Control 2 and padding so far (joined seed 1 only): 1 and 1.
+A lead of 3 is above the 2+ trigger but not beyond noise yet (rule 10): the two controls on joined seed 1 share no
+solved task (2/1). So padding and control 2 now run on the other three set-seeds (6 runs) and D3 short prompts runs
+after them: job `llm_coder-job-20261215-092355`. Table: `python3 results/prompt-repeat/table.py`.
 
 ## D2: repeat inside the full loop
 
