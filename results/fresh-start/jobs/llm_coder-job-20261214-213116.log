@@ -1,0 +1,74 @@
+== checks
+== study loop (2026-12-14 21:31:18)
+== fresh-start-ctl-joined-s1-r2: done, skipped
+== fresh-start-new-joined-s1-r1: done, skipped
+== fresh-start-reg-joined-s1-r1: done, skipped
+== fresh-start-new-joined-s1-r2: done, skipped
+== fresh-start-reg-joined-s1-r2: done, skipped
+== fresh-start-ctl-joined2-s1-r2: done, skipped
+== fresh-start-new-joined2-s1-r1: done, skipped
+== fresh-start-reg-joined2-s1-r1: done, skipped
+== fresh-start-new-joined2-s1-r2: done, skipped
+== fresh-start-reg-joined2-s1-r2: done, skipped
+== fresh-start-ctl-joined-s2-r2: done, skipped
+== fresh-start-new-joined-s2-r1: done, skipped
+== fresh-start-reg-joined-s2-r1: done, skipped
+== fresh-start-new-joined-s2-r2: done, skipped
+== fresh-start-reg-joined-s2-r2: done, skipped
+== fresh-start-ctl-joined2-s2-r2: done, skipped
+== fresh-start-new-joined2-s2-r1: done, skipped
+== fresh-start-reg-joined2-s2-r1: done, skipped
+== fresh-start-new-joined2-s2-r2: done, skipped
+== fresh-start-reg-joined2-s2-r2: done, skipped
+== fresh-start-ctl-small-s1-r2: done, skipped
+== fresh-start-new-small-s1-r1: done, skipped
+== fresh-start-reg-small-s1-r1: done, skipped
+== fresh-start-new-small-s1-r2: done, skipped
+== fresh-start-reg-small-s1-r2: done, skipped
+== fresh-start-ctl-small-s2-r2: done, skipped
+== fresh-start-new-small-s2-r1: done, skipped
+== fresh-start-reg-small-s2-r1: done, skipped
+== fresh-start-new-small-s2-r2: done, skipped
+== fresh-start-reg-small-s2-r2 from 20261205-235233-deepseek-v4.1-flash-kt-solo-a3-s2.json, 2 replayed (2026-12-14 21:31:18)
+resuming /home/sigura/llm_coder/llm/worktrees/loop-experiments/results/fresh-start/fresh-start-reg-small-s2-r2.partial.json: 19 tasks done
+py_typed_load                --+   877.7 s
+sh_access_log                +     814.4 s
+Traceback (most recent call last):
+  File "/home/sigura/llm_coder/llm/worktrees/burnish-loop/eval/coding/run_coding_eval.py", line 1062, in <module>
+    main()
+    ~~~~^^
+  File "/home/sigura/llm_coder/llm/worktrees/burnish-loop/eval/coding/run_coding_eval.py", line 993, in main
+    r = solve(task, args)
+  File "/home/sigura/llm_coder/llm/worktrees/burnish-loop/eval/coding/run_coding_eval.py", line 367, in solve
+    data = chat(args.url, messages, args, think=args.think_retry and attempt > 0, logprobs=want_lp)
+  File "/home/sigura/llm_coder/llm/worktrees/burnish-loop/eval/coding/run_coding_eval.py", line 123, in chat
+    with urllib.request.urlopen(req, timeout=3600) as resp:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 489, in open
+    response = self._open(req, data)
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 506, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 466, in _call_chain
+    result = func(*args)
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 1364, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/urllib/request.py", line 1339, in do_open
+    r = h.getresponse()
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 1490, in getresponse
+    response.begin()
+    ~~~~~~~~~~~~~~^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 350, in begin
+    version, status, reason = self._read_status()
+                              ~~~~~~~~~~~~~~~~~^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/http/client.py", line 306, in _read_status
+    line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
+               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/sigura/.devbox/conda/envs/llm_coder/lib/python3.15/socket.py", line 738, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+TimeoutError: timed out

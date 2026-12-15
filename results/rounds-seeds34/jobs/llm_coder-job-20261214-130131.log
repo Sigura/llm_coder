@@ -1,0 +1,27 @@
+== rounds-solo-joined-s3: done, skipped
+== rounds-solo-joined2-s3: done, skipped
+== rounds-rq8-joined-s3: done, skipped
+== rounds-rq8-joined2-s3: done, skipped
+== rounds-solo-joined-s4: done, skipped
+== rounds-solo-joined2-s4: done, skipped
+resuming /home/sigura/llm_coder/results/rounds-seeds34/rounds-rq8-joined-s4.partial.json: 2 tasks done
+py_release                   ---+  6994.8 s
+py_scheduler                 --+  2275.8 s
+sh_log_report                -+   3375.9 s
+sh_ops                       --+  4724.4 s
+all      pass@1 1/6  pass@2 3/6  pass@3 5/6  pass@4 6/6  tests@1 5.285/6  tests@2 5.696/6  tests@3 5.929/6  tests@4 6.0/6  21066.6 s  86915 tokens  0 attempts capped
+kotlin   pass@1 0/1  pass@2 1/1  pass@3 1/1  pass@4 1/1  tests@1 0.966/1  tests@2 1.0/1  tests@3 1.0/1  tests@4 1.0/1  2136.0 s  5946 tokens  0 attempts capped
+python   pass@1 1/3  pass@2 1/3  pass@3 2/3  pass@4 3/3  tests@1 2.821/3  tests@2 2.893/3  tests@3 2.929/3  tests@4 3.0/3  10830.3 s  42332 tokens  0 attempts capped
+bash     pass@1 0/2  pass@2 1/2  pass@3 2/2  pass@4 2/2  tests@1 1.498/2  tests@2 1.803/2  tests@3 2.0/2  tests@4 2.0/2  8100.3 s  38637 tokens  0 attempts capped
+wrote /home/sigura/llm_coder/results/rounds-seeds34/20261214-175111-rounds-rq8-joined-s4.json
+kt_booking                   +     791.6 s
+py_build                     --+  3485.1 s
+py_splitter                  +     528.3 s
+py_table                     -+   1496.3 s
+sh_files                     ----  6503.8 s
+sh_net                       -+   2418.6 s
+all      pass@1 2/6  pass@2 4/6  pass@3 5/6  pass@4 5/6  tests@1 4.627/6  tests@2 4.86/6  tests@3 5.912/6  tests@4 5.912/6  15223.7 s  62143 tokens  0 attempts capped
+kotlin   pass@1 1/1  pass@2 1/1  pass@3 1/1  pass@4 1/1  tests@1 1.0/1  tests@2 1.0/1  tests@3 1.0/1  tests@4 1.0/1  791.6 s  2733 tokens  0 attempts capped
+python   pass@1 1/3  pass@2 2/3  pass@3 3/3  pass@4 3/3  tests@1 1.8/3  tests@2 2.0/3  tests@3 3.0/3  tests@4 3.0/3  5509.7 s  18630 tokens  0 attempts capped
+bash     pass@1 0/2  pass@2 1/2  pass@3 1/2  pass@4 1/2  tests@1 1.827/2  tests@2 1.86/2  tests@3 1.912/2  tests@4 1.912/2  8922.4 s  40780 tokens  0 attempts capped
+wrote /home/sigura/llm_coder/results/rounds-seeds34/20261214-220533-rounds-rq8-joined2-s4.json
