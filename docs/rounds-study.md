@@ -740,7 +740,7 @@ Limits:
   none in the others. These raise minutes, not solves. DeepSeek did not restart; no request was rejected.
 - Tools: Python 3.15.2, kotlinc 2.4.255-SNAPSHOT (JRE 21.0.10), as in the earlier runs.
 
-## C1-C5: loop experiments (running, Dec 13)
+## C1-C5: loop experiments (done, Dec 13-15)
 
 C1 fresh start, C3 regressed tests named in the feedback, C4 six rounds (with and without review), C5 the best
 scenario as one setup, C2 a probe run as feedback. Jobs `llm_coder-job-20261213-115241` (C1, C3: 35 runs) and
@@ -808,7 +808,21 @@ DeepSeek alone seed 3: 2, 3, 4, 5 (joined) and 2, 2, 5, 5 (joined2); seed 4: 1, 
 Qwen3.8 review seed 3: 1, 2, 3, 4 (joined) and 1, 3, 6, 6 (joined2); seed 4: 1, 3, 5, 6 and 2, 4, 5, 5. Summed over
 the 24 task-runs at N=2 / N=4: alone 12 / 20, with review 12 / 21. Review is within noise here too (rule 10).
 
-C4, C5, C2: no finished run yet.
+C4 (six rounds, DeepSeek alone, seeds 1-2 done Dec 15, 08:34; seeds 3-4 cut). Rounds 1-4 replayed from the stored
+runs, 5-6 live. Solved of 12 by round N, N = 1-6, and minutes per solved task at N = 4 / N = 6:
+
+| seed | N=1 | N=2 | N=3 | N=4 | N=5 | N=6 | quality N=4 / N=6 | min/solved N=4 / N=6 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 2 | 5 | 9 | 11 | 11 | 11 | 0.997 / 0.997 | 32.3 / 34.4 |
+| 2 | 2 | 5 | 6 | 8 | 9 | 9 | 0.972 / 0.990 | 36.0 / 37.6 |
+| mean | 2.0 | 5.0 | 7.5 | 9.5 | 10.0 | 10.0 | 0.985 / 0.993 | 33.9 / 35.9 |
+
+Rounds 5-6 solved 1 of the 5 task-runs unsolved at round 4 (py_table seed 2, round 5); py_release, sh_ops,
+py_splitter and sh_files stayed at 0.90-0.96 of the hidden tests. Decision rule: 0-2 of 9 solved
+means 4 rounds are enough, 6+ argues for 6. Seeds 3-4 were cut at 08:36: they add only 4 task-runs unsolved at round
+4 (py_patcher, py_table, py_scheduler, sh_log_report), so the total stays at most 5 of 9, below 6. C4 result: keep 4
+rounds. Rounds 5-6 add one solve in 5 task-runs (noise, rule 10) and raise minutes per solved task by about 6%.
+Table: `python3 results/six-rounds/table.py`. Job `llm_coder-job-20261215-012101`.
 
 ## Reproduce
 
