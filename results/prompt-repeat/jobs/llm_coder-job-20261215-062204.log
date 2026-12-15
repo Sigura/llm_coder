@@ -1,0 +1,63 @@
+== checks
+== study repeat (2026-12-15 06:22:06)
+== prompt-repeat-ctl-r1-joined-s1: done, skipped
+== prompt-repeat-rep-r1-joined-s1: done, skipped
+== prompt-repeat-pad-r1-joined-s1: done, skipped
+== prompt-repeat-ctl-r2-joined-s1: done, skipped
+== prompt-repeat-ctl-r1-joined-s2: done, skipped
+== prompt-repeat-rep-r1-joined-s2: done, skipped
+== prompt-repeat-pad-r1-joined-s2: cut (SKIP), skipped
+== prompt-repeat-ctl-r2-joined-s2: cut (SKIP), skipped
+== prompt-repeat-ctl-r1-joined2-s1 from -, 0 replayed (2026-12-15 06:22:06)
+kt_booking                   -     321.9 s
+py_build                     -     517.0 s
+py_splitter                  -     393.0 s
+py_table                     -     233.6 s
+sh_files                     -     455.3 s
+sh_net                       +     426.2 s
+all      pass@1 1/6  tests@1 4.843/6  2347.0 s  20518 tokens  0 attempts capped
+kotlin   pass@1 0/1  tests@1 0.737/1  321.9 s  2702 tokens  0 attempts capped
+python   pass@1 0/3  tests@1 2.141/3  1143.6 s  9812 tokens  0 attempts capped
+bash     pass@1 1/2  tests@1 1.965/2  881.5 s  8004 tokens  0 attempts capped
+wrote /home/sigura/llm_coder/llm/worktrees/prompt-repeat/results/prompt-repeat/20261215-070136-prompt-repeat-ctl-r1-joined2-s1.json
+== prompt-repeat-rep-r1-joined2-s1 from -, 0 replayed (2026-12-15 07:01:36)
+kt_booking                   +     359.9 s
+py_build                     -     469.5 s
+py_splitter                  -     264.3 s
+py_table                     -     329.3 s
+sh_files                     +    3756.3 s
+sh_net                       -     524.0 s
+all      pass@1 2/6  tests@1 5.347/6  5703.3 s  47442 tokens  0 attempts capped
+kotlin   pass@1 1/1  tests@1 1.0/1  359.9 s  2920 tokens  0 attempts capped
+python   pass@1 0/3  tests@1 2.38/3  1063.1 s  8373 tokens  0 attempts capped
+bash     pass@1 1/2  tests@1 1.967/2  4280.3 s  36149 tokens  0 attempts capped
+wrote /home/sigura/llm_coder/llm/worktrees/prompt-repeat/results/prompt-repeat/20261215-083702-prompt-repeat-rep-r1-joined2-s1.json
+== prompt-repeat-pad-r1-joined2-s1: cut (SKIP), skipped
+== prompt-repeat-ctl-r2-joined2-s1: cut (SKIP), skipped
+== prompt-repeat-ctl-r1-joined2-s2 from -, 0 replayed (2026-12-15 08:37:02)
+kt_booking                   -     179.6 s
+py_build                     +     243.3 s
+py_splitter                  -     158.4 s
+py_table                     -     137.0 s
+sh_files                     -     435.3 s
+sh_net                       -     229.2 s
+all      pass@1 1/6  tests@1 5.386/6  1382.8 s  20591 tokens  0 attempts capped
+kotlin   pass@1 0/1  tests@1 0.842/1  179.6 s  2609 tokens  0 attempts capped
+python   pass@1 1/3  tests@1 2.752/3  538.7 s  8277 tokens  0 attempts capped
+bash     pass@1 0/2  tests@1 1.792/2  664.5 s  9705 tokens  0 attempts capped
+wrote /home/sigura/llm_coder/llm/worktrees/prompt-repeat/results/prompt-repeat/20261215-090022-prompt-repeat-ctl-r1-joined2-s2.json
+== prompt-repeat-rep-r1-joined2-s2 from -, 0 replayed (2026-12-15 09:00:22)
+kt_booking                   -     219.0 s
+py_build                     +     267.0 s
+py_splitter                  -     203.6 s
+py_table                     -     195.3 s
+sh_files                     +     212.3 s
+sh_net                       +     261.2 s
+all      pass@1 3/6  tests@1 5.386/6  1358.4 s  19355 tokens  0 attempts capped
+kotlin   pass@1 0/1  tests@1 0.684/1  219.0 s  2823 tokens  0 attempts capped
+python   pass@1 1/3  tests@1 2.702/3  665.9 s  9106 tokens  0 attempts capped
+bash     pass@1 2/2  tests@1 2.0/2  473.5 s  7426 tokens  0 attempts capped
+wrote /home/sigura/llm_coder/llm/worktrees/prompt-repeat/results/prompt-repeat/20261215-092320-prompt-repeat-rep-r1-joined2-s2.json
+== prompt-repeat-pad-r1-joined2-s2: cut (SKIP), skipped
+== prompt-repeat-ctl-r2-joined2-s2: cut (SKIP), skipped
+== all runs done (2026-12-15 09:23:20)
