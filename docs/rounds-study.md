@@ -800,6 +800,8 @@ task-runs and lost 1 (py_build passed in round 1 and failed after a probe round)
 passing were broken by probe rounds (hidden-test share 0.93 to 0.00, 0.85 to 0.00, 1.00 to 0.00, 0.86 to 0.52), and
 nothing catches that without tests. Sample 2 was cut (net gain +2, below the 3+ trigger). C2 result: probe output
 is no substitute for test output (6 against 19 of 24), and an unguarded probe loop can make a passing file fail.
+C2 counts the last file of each task: `final_pass` in the burnish summary (added Dec 25). The stored `pass@5`
+also counts a solve that a later probe round lost: joined2 4 and 1 against 3 and 0 by the last file.
 Table: `python3 results/probe-feedback/table.py`. Jobs:
 `llm_coder-job-20261214-213116` (C3, control), `-213118` (C2, C4, C5). Notes: `results/fresh-start/queue-notes.md`.
 
@@ -826,7 +828,7 @@ Table: `python3 results/six-rounds/table.py`. Job `llm_coder-job-20261215-012101
 
 ## D1-D3: prompt repetition
 
-The prompt sent twice: [prompt-repeat.md](prompt-repeat.md). No gain: round 1 on the harder tasks repeat 8 of 24 against controls 5 and 6; on short prompts 14 against 16 of 25.
+The prompt sent twice: [prompt-repeat.md](prompt-repeat.md). No gain: round 1 on the harder tasks repeat 8 of 24 against controls 5 and 5; on short prompts 14 against 16 of 25.
 
 ## Reproduce
 
