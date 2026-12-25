@@ -1,7 +1,7 @@
 # Prompt repetition (D1-D3)
 
 Does it help to send the model its prompt twice? Done Dec 15: no. Round 1 on the 12 harder tasks: repeat 8 of 24
-against 5 and 6 for two control samples (within noise); on the 5 shortest small tasks: repeat 14 of 25 against
+against 5 and 5 for two control samples (within noise); on the 5 shortest small tasks: repeat 14 of 25 against
 control 16. D2 (full loop) cut, D3 reviewer arm cut.
 
 ## The idea and the paper
@@ -52,14 +52,14 @@ D1 done (Dec 15, 12:19). Round 1, solved of 6 per set and seed, control 1 / cont
 |---|---|---|
 | joined | 2 / 1 / 2 / 1 | 1 / 1 / 1 / 2 |
 | joined2 | 1 / 1 / 2 / 0 | 1 / 2 / 3 / 1 |
-| total of 24 | 5 / 6 / 8 / 4 | |
+| total of 24 | 5 / 5 / 8 / 4 | |
 
 Paired task-runs (only first / only second, sign test): control 1 vs control 2 4/4 (p = 1.00); control 1 vs repeat 2/5
 (p = 0.45); control 2 vs repeat 3/6 (p = 0.51); padding vs repeat 2/6 (p = 0.29). By prompt length, solved of 8 per
 third (control 1 / control 2 / repeat / padding): short (1040-1120 tokens) 2 / 3 / 5 / 1, middle 1 / 0 / 1 / 0,
 long 2 / 2 / 2 / 3. Repeat doubles the prompt (1462 to 2885 tokens on joined, 1155 to 2273 on joined2).
 
-D1 result: repeat leads the two controls by 2-3 task-runs of 24, at the noise line (rule 10); the two controls alone
+D1 result: repeat leads each control by 3 task-runs of 24, at the noise line (rule 10); the two controls alone
 differ in 8 of 24 task-runs. The lead is all on joined2 and on the shortest third; joined shows none (3 / 2 / 3 / 3).
 Padding solves no more than the controls, so prompt length alone does not help. No gain beyond noise on the harder
 tasks. Table: `python3 results/prompt-repeat/table.py`. Jobs `llm_coder-job-20261215-062204` and `-092355`.
