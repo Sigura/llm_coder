@@ -1,0 +1,25 @@
+{
+ "model": "deepseek-v4-flash",
+ "url": "https://api.deepseek.com",
+ "status": 200,
+ "seconds": 2.7,
+ "reply_model": "deepseek-flash",
+ "finish_reason": "stop",
+ "has_reasoning_content": true,
+ "reasoning_chars": 495,
+ "content_chars": 1261,
+ "usage": {
+  "prompt_tokens": 42,
+  "completion_tokens": 570,
+  "total_tokens": 612,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 118,
+   "safety_tokens": 0
+  },
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": 42
+ }
+}

@@ -240,6 +240,16 @@ Follow-ups to the rounds study, on DeepSeek V4.1 Flash (KT) with Qwen3.8 as the 
 | B3 | B1's marks in the full review setup, 4 rounds (one sample) | 20 vs 19 of 24 by round 4; 14 vs 9 by round 2 (+2.5 [+0.0, +5.0]) | no gain by round 4; maybe faster, not shown |
 | NP | stop a task-run at the first round that repeats the last failing output (replay of all stored 4-round runs, no new calls) | exact match: 23 of 525 rounds saved, 11 later solves lost; looser matches lose 17-22 | not adopted |
 
+### 9. Hosted models (Dec 28)
+
+| Test | Compared with | Result | Verdict |
+|---|---|---|---|
+| GigaChat-4-37B-A4B API, solo, 2 attempts, 3 seeds | local Qwen3.8 / Qwen4 | pass@2 3.3 vs 15.7 / 14.7 | far below |
+| GigaChat-4-708B-A41B API | local Qwen3.8 / Qwen4 | pass@2 15.0 vs 15.7 / 14.7; tests@2 24.42 vs 23.94 / 24.50 | a tie |
+| deepseek-v4-flash API (thinks; weights maybe not V4.1 1017) | local DeepSeek V4.1 Flash, no thinking | pass@2 26.7 vs 22.3 | higher, but thinking and weights differ |
+
+Details: [hosted-compare](hosted-compare.md).
+
 ## Open questions and untested
 
 - **KT prefill threshold above 2048?** (PR #23): with 2048, prompts under 2,048 tokens are 2–4x faster (8–18 s instead of 30 s). The CPU fit predicts break-even with the 30 s copy at ~3,500 tokens, so 2,048–3,500-token prompts (about 1/3 of salve's) might gain too, but the CPU path above 2,048 tokens is not measured. Gain ~3 min an hour vs ~37 min down per restart: try only at a restart needed for something else.
