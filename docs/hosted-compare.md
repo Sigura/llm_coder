@@ -46,35 +46,35 @@ Unsolved runs per task: a run counts when neither of the first 2 attempts passes
 
 | task | Giga 37B | Giga 708B | DS API | DS KT | Qwen3.8 | Qwen4 | of 18 |
 |---|---|---|---|---|---|---|---|
-| py_semver_range | 3 | 3 | 3 | 2 | 2 | 2 | 15 |
-| py_expr_eval | 3 | 3 | 0 | 2 | 3 | 3 | 14 |
-| sh_access_log | 3 | 3 | 1 | 2 | 3 | 1 | 13 |
-| py_apply_patch | 3 | 3 | 0 | 0 | 3 | 3 | 12 |
-| py_shell_split | 3 | 3 | 0 | 0 | 3 | 3 | 12 |
-| sh_env_export | 3 | 3 | 2 | 0 | 2 | 2 | 12 |
-| py_async_limit | 3 | 3 | 0 | 0 | 1 | 3 | 10 |
-| py_e_flatten | 3 | 2 | 0 | 1 | 3 | 1 | 10 |
-| sh_csv_col | 3 | 0 | 0 | 2 | 2 | 3 | 10 |
-| sh_e_replace | 3 | 3 | 0 | 0 | 1 | 3 | 10 |
-| sh_retry | 2 | 2 | 0 | 3 | 3 | 0 | 10 |
-| py_e_logstats | 2 | 2 | 0 | 2 | 0 | 3 | 9 |
-| sh_wordfreq | 3 | 3 | 0 | 0 | 2 | 1 | 9 |
-| py_e_duration | 3 | 0 | 0 | 1 | 1 | 3 | 8 |
-| py_typed_load | 3 | 2 | 0 | 1 | 1 | 1 | 8 |
-| sh_rotate | 3 | 0 | 0 | 2 | 1 | 2 | 8 |
-| py_grid_route | 2 | 2 | 0 | 1 | 2 | 0 | 7 |
-| py_ini_interp | 3 | 2 | 1 | 0 | 0 | 1 | 7 |
-| kt_fix_money | 3 | 1 | 0 | 0 | 1 | 1 | 6 |
-| kt_lru | 2 | 0 | 0 | 1 | 2 | 1 | 6 |
-| py_cron_next | 3 | 0 | 0 | 0 | 1 | 2 | 6 |
-| py_fix_merge_intervals | 3 | 0 | 0 | 0 | 1 | 2 | 6 |
-| kt_tokens | 3 | 1 | 0 | 0 | 1 | 0 | 5 |
-| sh_e_ext_count | 3 | 1 | 0 | 0 | 0 | 1 | 5 |
-| sh_e_lowercase | 3 | 0 | 0 | 0 | 1 | 1 | 5 |
-| kt_render | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
-| py_fix_lru | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
-| py_e_config_merge | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| py_e_fix_paginate | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [py_semver_range](tasks/18-small-py_semver_range.md) | 3 | 3 | 3 | 2 | 2 | 2 | 15 |
+| [py_expr_eval](tasks/13-small-py_expr_eval.md) | 3 | 3 | 0 | 2 | 3 | 3 | 14 |
+| [sh_access_log](tasks/21-small-sh_access_log.md) | 3 | 3 | 1 | 2 | 3 | 1 | 13 |
+| [py_apply_patch](tasks/05-small-py_apply_patch.md) | 3 | 3 | 0 | 0 | 3 | 3 | 12 |
+| [py_shell_split](tasks/19-small-py_shell_split.md) | 3 | 3 | 0 | 0 | 3 | 3 | 12 |
+| [sh_env_export](tasks/26-small-sh_env_export.md) | 3 | 3 | 2 | 0 | 2 | 2 | 12 |
+| [py_async_limit](tasks/06-small-py_async_limit.md) | 3 | 3 | 0 | 0 | 1 | 3 | 10 |
+| [py_e_flatten](tasks/11-small-py_e_flatten.md) | 3 | 2 | 0 | 1 | 3 | 1 | 10 |
+| [sh_csv_col](tasks/22-small-sh_csv_col.md) | 3 | 0 | 0 | 2 | 2 | 3 | 10 |
+| [sh_e_replace](tasks/25-small-sh_e_replace.md) | 3 | 3 | 0 | 0 | 1 | 3 | 10 |
+| [sh_retry](tasks/27-small-sh_retry.md) | 2 | 2 | 0 | 3 | 3 | 0 | 10 |
+| [py_e_logstats](tasks/12-small-py_e_logstats.md) | 2 | 2 | 0 | 2 | 0 | 3 | 9 |
+| [sh_wordfreq](tasks/29-small-sh_wordfreq.md) | 3 | 3 | 0 | 0 | 2 | 1 | 9 |
+| [py_e_duration](tasks/09-small-py_e_duration.md) | 3 | 0 | 0 | 1 | 1 | 3 | 8 |
+| [py_typed_load](tasks/20-small-py_typed_load.md) | 3 | 2 | 0 | 1 | 1 | 1 | 8 |
+| [sh_rotate](tasks/28-small-sh_rotate.md) | 3 | 0 | 0 | 2 | 1 | 2 | 8 |
+| [py_grid_route](tasks/16-small-py_grid_route.md) | 2 | 2 | 0 | 1 | 2 | 0 | 7 |
+| [py_ini_interp](tasks/17-small-py_ini_interp.md) | 3 | 2 | 1 | 0 | 0 | 1 | 7 |
+| [kt_fix_money](tasks/01-small-kt_fix_money.md) | 3 | 1 | 0 | 0 | 1 | 1 | 6 |
+| [kt_lru](tasks/02-small-kt_lru.md) | 2 | 0 | 0 | 1 | 2 | 1 | 6 |
+| [py_cron_next](tasks/07-small-py_cron_next.md) | 3 | 0 | 0 | 0 | 1 | 2 | 6 |
+| [py_fix_merge_intervals](tasks/15-small-py_fix_merge_intervals.md) | 3 | 0 | 0 | 0 | 1 | 2 | 6 |
+| [kt_tokens](tasks/04-small-kt_tokens.md) | 3 | 1 | 0 | 0 | 1 | 0 | 5 |
+| [sh_e_ext_count](tasks/23-small-sh_e_ext_count.md) | 3 | 1 | 0 | 0 | 0 | 1 | 5 |
+| [sh_e_lowercase](tasks/24-small-sh_e_lowercase.md) | 3 | 0 | 0 | 0 | 1 | 1 | 5 |
+| [kt_render](tasks/03-small-kt_render.md) | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
+| [py_fix_lru](tasks/14-small-py_fix_lru.md) | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
+| [py_e_config_merge](tasks/08-small-py_e_config_merge.md) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [py_e_fix_paginate](tasks/10-small-py_e_fix_paginate.md) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | all tasks | 77 | 42 | 7 | 20 | 40 | 43 | |
 
 - Hardest: py_semver_range (15 of 18), py_expr_eval (14), sh_access_log (13). py_semver_range is the only task that
@@ -87,18 +87,18 @@ models. Source: `results/joined-failures/failures.csv`, current tests (`solved_a
 
 | task | DS alone | + Qwen3.8 review | + review + gate | + DS review | DS pair | of 10 |
 |---|---|---|---|---|---|---|
-| sh_ops | 2 | 2 | 1 | 2 | 2 | 9 |
-| sh_files | 2 | 2 | 2 | 1 | 1 | 8 |
-| py_patcher | 1 | 1 | 2 | 1 | 1 | 6 |
-| sh_log_report | 0 | 2 | 2 | 2 | 0 | 6 |
-| py_release | 1 | 2 | 0 | 1 | 1 | 5 |
-| py_table | 2 | 1 | 1 | 0 | 1 | 5 |
-| kt_booking | 1 | 0 | 1 | 1 | 1 | 4 |
-| sh_net | 2 | 0 | 0 | 0 | 2 | 4 |
-| py_splitter | 1 | 1 | 0 | 1 | 0 | 3 |
-| py_scheduler | 1 | 1 | 0 | 0 | 0 | 2 |
-| kt_cache_render | 1 | 0 | 0 | 0 | 0 | 1 |
-| py_build | 0 | 0 | 0 | 1 | 0 | 1 |
+| [sh_ops](tasks/35-joined-sh_ops.md) | 2 | 2 | 1 | 2 | 2 | 9 |
+| [sh_files](tasks/40-joined-sh_files.md) | 2 | 2 | 2 | 1 | 1 | 8 |
+| [py_patcher](tasks/31-joined-py_patcher.md) | 1 | 1 | 2 | 1 | 1 | 6 |
+| [sh_log_report](tasks/34-joined-sh_log_report.md) | 0 | 2 | 2 | 2 | 0 | 6 |
+| [py_release](tasks/32-joined-py_release.md) | 1 | 2 | 0 | 1 | 1 | 5 |
+| [py_table](tasks/39-joined-py_table.md) | 2 | 1 | 1 | 0 | 1 | 5 |
+| [kt_booking](tasks/36-joined-kt_booking.md) | 1 | 0 | 1 | 1 | 1 | 4 |
+| [sh_net](tasks/41-joined-sh_net.md) | 2 | 0 | 0 | 0 | 2 | 4 |
+| [py_splitter](tasks/38-joined-py_splitter.md) | 1 | 1 | 0 | 1 | 0 | 3 |
+| [py_scheduler](tasks/33-joined-py_scheduler.md) | 1 | 1 | 0 | 0 | 0 | 2 |
+| [kt_cache_render](tasks/30-joined-kt_cache_render.md) | 1 | 0 | 0 | 0 | 0 | 1 |
+| [py_build](tasks/37-joined-py_build.md) | 0 | 0 | 0 | 1 | 0 | 1 |
 | all tasks | 14 | 12 | 9 | 10 | 9 | |
 
 - Hardest: sh_ops (9 of 10) and sh_files (8 of 10). DeepSeek alone has the most unsolved runs (14 of 24).

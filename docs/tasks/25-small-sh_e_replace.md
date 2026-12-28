@@ -45,6 +45,15 @@ mkdir check && cd check
 bash test.sh
 ```
 
+## Results that mention this task
+
+- [config-study.md › Per-task discrimination, 29 tasks](../config-study.md#per-task-discrimination-29-tasks)
+- [ff-study.md › Smoke follow-up](../ff-study.md#smoke-follow-up)
+- [ff-study.md › Findings](../ff-study.md#findings)
+- [hosted-compare.md › Per task](../hosted-compare.md#per-task)
+- [pair-eval-report.md › Per task](../pair-eval-report.md#per-task)
+- [pair-eval-report.md › Hidden-test audit (Nov 26)](../pair-eval-report.md#hidden-test-audit-nov-26)
+
 ## Test file `test.sh`
 
 ```bash

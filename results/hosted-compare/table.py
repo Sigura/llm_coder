@@ -49,11 +49,14 @@ JOINED = {"DeepSeek alone": "DS alone", "DS + Qwen3.8 review": "+ Qwen3.8 review
 
 
 def task_table(fails, cols, of):
-    """fails: task -> column -> unsolved runs. Hardest task first."""
+    """fails: task -> column -> unsolved runs. Hardest task first; a task links to its card in docs/tasks/."""
+    cards = {os.path.basename(c)[3:-3].split("-", 1)[1]: os.path.basename(c)
+             for c in glob.glob(os.path.join(HERE, "../../docs/tasks/[0-9]*.md"))}
     print("| task | " + " | ".join(cols.values()) + f" | of {of} |")
     print("|---|" + "---|" * (len(cols) + 1))
     for task, d in sorted(fails.items(), key=lambda kv: (-sum(kv[1].values()), kv[0])):
-        print(f"| {task} | " + " | ".join(str(d.get(c, 0)) for c in cols) + f" | {sum(d.values())} |")
+        name = f"[{task}](tasks/{cards[task]})" if task in cards else task
+        print(f"| {name} | " + " | ".join(str(d.get(c, 0)) for c in cols) + f" | {sum(d.values())} |")
     print(f"| all tasks | " + " | ".join(str(sum(d.get(c, 0) for d in fails.values())) for c in cols) + " | |")
 
 

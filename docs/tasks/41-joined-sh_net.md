@@ -87,6 +87,26 @@ mkdir check && cd check
 bash test.sh
 ```
 
+## Results that mention this task
+
+- [config-study.md › Per-task discrimination, 12 joined tasks](../config-study.md#per-task-discrimination-12-joined-tasks)
+- [ff-study.md › Step 3: FF smoke on the DeepSeek setups, seed 1](../ff-study.md#step-3-ff-smoke-on-the-deepseek-setups-seed-1)
+- [ff-study.md › Seed 2 on the 12 joined tasks](../ff-study.md#seed-2-on-the-12-joined-tasks)
+- [ff-study.md › 2-seed joined ranking (Nov 30)](../ff-study.md#2-seed-joined-ranking-nov-30)
+- [ff-study.md › Findings](../ff-study.md#findings)
+- [hosted-compare.md › Per task](../hosted-compare.md#per-task)
+- [joined-failures.md › Inventory](../joined-failures.md#inventory)
+- [joined-failures.md › Hidden tests against the task text](../joined-failures.md#hidden-tests-against-the-task-text)
+- [joined-failures.md › Re-runs and limits](../joined-failures.md#re-runs-and-limits)
+- [pair-eval-report.md › Joined tasks 2, seed 1 (Nov 26-27)](../pair-eval-report.md#joined-tasks-2-seed-1-nov-26-27)
+- [rounds-study.md › Task by task](../rounds-study.md#task-by-task)
+- [rounds-study.md › What kind of failure the new rounds fixed](../rounds-study.md#what-kind-of-failure-the-new-rounds-fixed)
+- [rounds-study.md › No-progress stop (replay, Dec 13)](../rounds-study.md#no-progress-stop-replay-dec-13)
+- [rounds-study.md › Test fitting](../rounds-study.md#test-fitting)
+- [rounds-study.md › Token confidence (log-probabilities)](../rounds-study.md#token-confidence-log-probabilities)
+- [rounds-study.md › A2: only half of the tests as feedback](../rounds-study.md#a2-only-half-of-the-tests-as-feedback)
+- [rounds-study.md › A3: pointing the model at its least confident lines](../rounds-study.md#a3-pointing-the-model-at-its-least-confident-lines)
+
 ## Test file `test.sh`
 
 ```bash

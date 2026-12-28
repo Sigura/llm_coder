@@ -46,6 +46,17 @@ mkdir check && cd check
 bash test.sh
 ```
 
+## Results that mention this task
+
+- [config-study.md › Summary](../config-study.md#summary)
+- [config-study.md › Per-task discrimination, 29 tasks](../config-study.md#per-task-discrimination-29-tasks)
+- [config-study.md › 3. Review only after failed tests, V1 (`v1`, replay)](../config-study.md#3-review-only-after-failed-tests-v1-v1-replay)
+- [ff-study.md › Summary](../ff-study.md#summary)
+- [ff-study.md › Step 3: FF smoke on the DeepSeek setups, seed 1](../ff-study.md#step-3-ff-smoke-on-the-deepseek-setups-seed-1)
+- [ff-study.md › Smoke follow-up](../ff-study.md#smoke-follow-up)
+- [hosted-compare.md › Per task](../hosted-compare.md#per-task)
+- [pair-eval-report.md › Per task](../pair-eval-report.md#per-task)
+
 ## Test file `test.sh`
 
 ```bash

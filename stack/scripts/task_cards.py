@@ -3,9 +3,12 @@
 
 A card holds the prompt the model gets, the test and fixture files with the exact expected values, and how to run
 them. Each reference solution is run through its tests first; the card quotes that run's last line as the pass line.
+It then links task names in docs/*.md to the cards (in a table row the first mention per row, in prose the first per
+section; code, existing links and file paths are left alone) and lists on each card the sections that mention it.
 Usage: python3 stack/scripts/task_cards.py [--burnish ~/burnish/eval/coding] [--out docs/tasks]"""
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -47,7 +50,58 @@ def block(text, lang=""):
     return f"{ticks}{lang}\n{text.rstrip()}\n{ticks}\n"
 
 
-def card(n, label, tdir, task, last, system, burnish):
+def anchor(heading, seen):
+    a = re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
+    n = seen.get(a, 0)
+    seen[a] = n + 1
+    return f"{a}-{n}" if n else a
+
+
+def link_docs(docs, cards):
+    """Link task names in docs/*.md to their cards; return task -> [(doc, section, anchor)] of the mentions."""
+    word = re.compile(r"(?<![\w/.`\-\[])(" + "|".join(sorted(cards, key=len, reverse=True)) + r")(?![\w/`\-]|\.\w)")
+    skip = re.compile(r"`[^`]*`|\[[^\]]*\]\([^)]*\)|<[^>]*>")
+    mentions = {t: [] for t in cards}
+    for doc in sorted(docs.glob("*.md")):
+        lines, fenced, seen = doc.read_text().split("\n"), False, {}
+        section, sect_anchor, linked = doc.stem, "", set()
+        for i, line in enumerate(lines):
+            if line.lstrip().startswith("```"):
+                fenced = not fenced
+                continue
+            if fenced:
+                continue
+            if line.startswith("#"):
+                section = line.lstrip("#").strip()
+                sect_anchor, linked = anchor(section, seen), set()
+                continue
+            row = line.lstrip().startswith("|")
+            # links from an earlier run count as mentions, so a rerun links nothing new
+            done = set(re.findall(r"\[(\w+)\]\(tasks/", line))
+            linked |= done
+
+            def sub(m):
+                t = m.group(1)
+                if t in done or (not row and t in linked):
+                    return t
+                done.add(t)
+                linked.add(t)
+                return f"[{t}](tasks/{cards[t]})"
+
+            parts, pos = [], 0
+            for m in skip.finditer(line):
+                parts += [word.sub(sub, line[pos:m.start()]), m.group(0)]
+                pos = m.end()
+            parts.append(word.sub(sub, line[pos:]))
+            lines[i] = "".join(parts)
+            for t in re.findall(r"\[(\w+)\]\(tasks/", lines[i]):
+                if t in mentions and (doc.name, section, sect_anchor) not in mentions[t]:
+                    mentions[t].append((doc.name, section, sect_anchor))
+        doc.write_text("\n".join(lines))
+    return mentions
+
+
+def card(n, label, tdir, task, last, system, burnish, mentions):
     lang, fname = task["lang"], task["file"]
     cmd, helper = RUN[lang]
     tests = sorted(f for f in tdir.iterdir() if f.name.lower().startswith("test"))
@@ -71,6 +125,10 @@ def card(n, label, tdir, task, last, system, burnish):
                            f"# save the model's code as {fname}",
                            f"# save from this card: {', '.join(f.name for f in tests + fixtures + [Path(helper)])}",
                            " ".join(cmd)]), "bash")]
+    if mentions:
+        md += ["## Results that mention this task\n"] + [
+            f"- [{doc} › {section}](../{doc}#{a})" if a else f"- [{doc}](../{doc})" for doc, section, a in mentions]
+        md.append("")
     for f in tests:
         md += [f"## Test file `{f.name}`\n", block(f.read_text(), FENCE.get(f.suffix, ""))]
     for f in fixtures:
@@ -93,22 +151,27 @@ def main():
     index = ["# Coding tasks\n",
              "One card per task: the prompt, the tests with the expected values, and how to run them. Written by"
              " `python3 stack/scripts/task_cards.py`. Which tasks fail most: [hosted-compare.md](../hosted-compare.md"
-             "#per-task).\n",
-             "| # | task | set | language | tests (reference run) |", "|---|---|---|---|---|"]
+             "#per-task); why the joined tasks fail: [joined-failures.md](../joined-failures.md). Each card lists the doc"
+             " sections that mention its task.\n",
+             "| # | task | set | language | tests (reference run) | doc sections that mention it |",
+             "|---|---|---|---|---|---|"]
     bad = 0
-    n = 0
+    found = []
     for kind, root, label in sets:
         for tdir in sorted(t.parent for t in root.glob("*/task.toml")):
-            n += 1
+            n = len(found) + 1
             task = tomllib.loads((tdir / "task.toml").read_text())
             rc, last = run_ref(burnish, tdir, task)
             if rc != 0:
                 bad += 1
                 print(f"reference fails: {tdir.name}: {last}", file=sys.stderr)
-            name = f"{n:02d}-{kind}-{tdir.name}.md"
-            (out / name).write_text(card(n, label, tdir, task, last, system, burnish))
-            index.append(f"| {n} | [{tdir.name}]({name}) | {label} | {task['lang']} | {last.split()[0]} |")
+            found.append((n, f"{n:02d}-{kind}-{tdir.name}.md", label, tdir, task, last))
             print(f"{n:02d} {tdir.name}: {last}")
+    mentions = link_docs(out.parent, {tdir.name: name for _, name, _, tdir, _, _ in found})
+    for n, name, label, tdir, task, last in found:
+        (out / name).write_text(card(n, label, tdir, task, last, system, burnish, mentions[tdir.name]))
+        index.append(f"| {n} | [{tdir.name}]({name}) | {label} | {task['lang']} | {last.split()[0]} |"
+                     f" {len(mentions[tdir.name])} |")
     (out / "index.md").write_text("\n".join(index) + "\n")
     sys.exit(1 if bad else 0)
 

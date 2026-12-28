@@ -58,7 +58,7 @@ In plain words:
 
 ### The same without sh_log_report
 
-The task text of sh_log_report changed between round 2 and round 3 (see [Limits](#limits)). Without that task (11
+The task text of [sh_log_report](tasks/34-joined-sh_log_report.md) changed between round 2 and round 3 (see [Limits](#limits)). Without that task (11
 tasks):
 
 | setup | seed | solved N=2 (before) | solved N=3 | solved N=4 (after) | quality N=2 | quality N=3 | quality N=4 | minutes per solved task N=2 | minutes per solved task N=4 |
@@ -80,18 +80,18 @@ solved after 4 rounds.
 
 | task | DeepSeek alone s1 | DeepSeek alone s2 | DS + Qwen3.8 review s1 | DS + Qwen3.8 review s2 |
 |---|---|---|---|---|
-| kt_booking | 1 | **4** | 2 | 2 |
-| kt_cache_render | 2 | **3** | 1 | 1 |
-| py_build | 1 | 1 | 2 | 1 |
-| py_patcher | **4** | 2 | 2 | — |
-| py_release | — | 2 | **3** | **3** |
-| py_scheduler | **3** | 1 | 1 | **3** |
-| py_splitter | 2 | — | **3** | 2 |
-| py_table | **3** | — | 2 | **4** |
-| sh_files | **3** | — | **3** | — |
-| sh_log_report | 2 | 2 | **3** | — |
-| sh_net | **3** | **4** | 1 | 2 |
-| sh_ops | **4** | — | — | — |
+| [kt_booking](tasks/36-joined-kt_booking.md) | 1 | **4** | 2 | 2 |
+| [kt_cache_render](tasks/30-joined-kt_cache_render.md) | 2 | **3** | 1 | 1 |
+| [py_build](tasks/37-joined-py_build.md) | 1 | 1 | 2 | 1 |
+| [py_patcher](tasks/31-joined-py_patcher.md) | **4** | 2 | 2 | — |
+| [py_release](tasks/32-joined-py_release.md) | — | 2 | **3** | **3** |
+| [py_scheduler](tasks/33-joined-py_scheduler.md) | **3** | 1 | 1 | **3** |
+| [py_splitter](tasks/38-joined-py_splitter.md) | 2 | — | **3** | 2 |
+| [py_table](tasks/39-joined-py_table.md) | **3** | — | 2 | **4** |
+| [sh_files](tasks/40-joined-sh_files.md) | **3** | — | **3** | — |
+| [sh_log_report](tasks/34-joined-sh_log_report.md) | 2 | 2 | **3** | — |
+| [sh_net](tasks/41-joined-sh_net.md) | **3** | **4** | 1 | 2 |
+| [sh_ops](tasks/35-joined-sh_ops.md) | **4** | — | — | — |
 
 - 16 task-runs were solved only in the new rounds: 9 for DeepSeek alone, 7 for the review setup.
 - sh_ops stays the hardest task: unsolved in 3 of 4 task-runs. sh_files is unsolved in 2.
@@ -104,22 +104,22 @@ newly solved task-runs:
 
 | setup | seed | task | solved in round | hidden tests passed at N=2 | failure class |
 |---|---|---|---|---|---|
-| DeepSeek alone | 1 | py_patcher | 4 | 0.862 | 2 edge case (high) |
-| DeepSeek alone | 1 | py_scheduler | 3 | 0.643 | 3 wrong logic (high) |
-| DeepSeek alone | 1 | sh_ops | 4 | 0.732 | 3 wrong logic (high) |
-| DeepSeek alone | 1 | py_table | 3 | 0.950 | 2 edge case (high) |
-| DeepSeek alone | 1 | sh_files | 3 | 0.912 | 3 wrong logic (high) |
-| DeepSeek alone | 1 | sh_net | 3 | 0.817 | 3 wrong logic (high) |
-| DeepSeek alone | 2 | kt_cache_render | 3 | 0.931 | 2 edge case (high) |
-| DeepSeek alone | 2 | kt_booking | 4 | 0.947 | 2 edge case (high) |
-| DeepSeek alone | 2 | sh_net | 4 | 0.950 | 6 format or harness (high) |
-| DS + Qwen3.8 review | 1 | py_release | 3 | 0.893 | 2 edge case (low) |
-| DS + Qwen3.8 review | 1 | sh_log_report | 3 | 0.951 | 6 format or harness (high) |
-| DS + Qwen3.8 review | 1 | py_splitter | 3 | 0.952 | 2 edge case (high) |
-| DS + Qwen3.8 review | 1 | sh_files | 3 | 0.947 | 3 wrong logic (high) |
-| DS + Qwen3.8 review | 2 | py_release | 3 | 0.929 | 2 edge case (low) |
-| DS + Qwen3.8 review | 2 | py_scheduler | 3 | 0.964 | 2 edge case (high) |
-| DS + Qwen3.8 review | 2 | py_table | 4 | 0.800 | 3 wrong logic (high) |
+| DeepSeek alone | 1 | [py_patcher](tasks/31-joined-py_patcher.md) | 4 | 0.862 | 2 edge case (high) |
+| DeepSeek alone | 1 | [py_scheduler](tasks/33-joined-py_scheduler.md) | 3 | 0.643 | 3 wrong logic (high) |
+| DeepSeek alone | 1 | [sh_ops](tasks/35-joined-sh_ops.md) | 4 | 0.732 | 3 wrong logic (high) |
+| DeepSeek alone | 1 | [py_table](tasks/39-joined-py_table.md) | 3 | 0.950 | 2 edge case (high) |
+| DeepSeek alone | 1 | [sh_files](tasks/40-joined-sh_files.md) | 3 | 0.912 | 3 wrong logic (high) |
+| DeepSeek alone | 1 | [sh_net](tasks/41-joined-sh_net.md) | 3 | 0.817 | 3 wrong logic (high) |
+| DeepSeek alone | 2 | [kt_cache_render](tasks/30-joined-kt_cache_render.md) | 3 | 0.931 | 2 edge case (high) |
+| DeepSeek alone | 2 | [kt_booking](tasks/36-joined-kt_booking.md) | 4 | 0.947 | 2 edge case (high) |
+| DeepSeek alone | 2 | [sh_net](tasks/41-joined-sh_net.md) | 4 | 0.950 | 6 format or harness (high) |
+| DS + Qwen3.8 review | 1 | [py_release](tasks/32-joined-py_release.md) | 3 | 0.893 | 2 edge case (low) |
+| DS + Qwen3.8 review | 1 | [sh_log_report](tasks/34-joined-sh_log_report.md) | 3 | 0.951 | 6 format or harness (high) |
+| DS + Qwen3.8 review | 1 | [py_splitter](tasks/38-joined-py_splitter.md) | 3 | 0.952 | 2 edge case (high) |
+| DS + Qwen3.8 review | 1 | [sh_files](tasks/40-joined-sh_files.md) | 3 | 0.947 | 3 wrong logic (high) |
+| DS + Qwen3.8 review | 2 | [py_release](tasks/32-joined-py_release.md) | 3 | 0.929 | 2 edge case (low) |
+| DS + Qwen3.8 review | 2 | [py_scheduler](tasks/33-joined-py_scheduler.md) | 3 | 0.964 | 2 edge case (high) |
+| DS + Qwen3.8 review | 2 | [py_table](tasks/39-joined-py_table.md) | 4 | 0.800 | 3 wrong logic (high) |
 
 Edge cases (8) and wrong logic (6) both get fixed. Even programs that passed only 64–80% of the tests at round 2
 were fixed. The sh_log_report solve (review, seed 1) came right after its task text was fixed, so it may be the text
@@ -131,13 +131,13 @@ Not solved after 4 rounds, and the best quality after 4 rounds is no higher than
 
 | setup | seed | task | quality N=2 | quality N=4 | failure class |
 |---|---|---|---|---|---|
-| DeepSeek alone | 1 | py_release | 0.964 | 0.964 | 1 missed requirement (high) |
-| DeepSeek alone | 2 | sh_files | 0.912 | 0.912 | 3 wrong logic (high) |
-| DS + Qwen3.8 review | 1 | sh_ops | 0.803 | 0.803 | 2 edge case (high) |
-| DS + Qwen3.8 review | 2 | py_patcher | 0.966 | 0.966 | 2 edge case (high) |
-| DS + Qwen3.8 review | 2 | sh_files | 0.930 | 0.930 | 2 edge case (high) |
+| DeepSeek alone | 1 | [py_release](tasks/32-joined-py_release.md) | 0.964 | 0.964 | 1 missed requirement (high) |
+| DeepSeek alone | 2 | [sh_files](tasks/40-joined-sh_files.md) | 0.912 | 0.912 | 3 wrong logic (high) |
+| DS + Qwen3.8 review | 1 | [sh_ops](tasks/35-joined-sh_ops.md) | 0.803 | 0.803 | 2 edge case (high) |
+| DS + Qwen3.8 review | 2 | [py_patcher](tasks/31-joined-py_patcher.md) | 0.966 | 0.966 | 2 edge case (high) |
+| DS + Qwen3.8 review | 2 | [sh_files](tasks/40-joined-sh_files.md) | 0.930 | 0.930 | 2 edge case (high) |
 
-The other 5 unsolved task-runs (DeepSeek alone s2: py_splitter, py_table, sh_ops; review s2: sh_log_report, sh_ops)
+The other 5 unsolved task-runs (DeepSeek alone s2: [py_splitter](tasks/38-joined-py_splitter.md), [py_table](tasks/39-joined-py_table.md), sh_ops; review s2: [sh_log_report](tasks/34-joined-sh_log_report.md), sh_ops)
 did pass more tests in rounds 3–4, but not all of them.
 
 ## Keep-best guard
@@ -148,16 +148,16 @@ round before the next try. (On a tie the latest round counts as best.)
 | setup | seed | live rounds | guard fired | where (fired after round, back to round) |
 |---|---|---|---|---|
 | DeepSeek alone | 1 | 10 | 0 | — |
-| DeepSeek alone | 2 | 13 | 3 | sh_ops (after 3, back to 2), py_splitter (after 2, back to 1), py_table (after 3, back to 2) |
+| DeepSeek alone | 2 | 13 | 3 | [sh_ops](tasks/35-joined-sh_ops.md) (after 3, back to 2), [py_splitter](tasks/38-joined-py_splitter.md) (after 2, back to 1), [py_table](tasks/39-joined-py_table.md) (after 3, back to 2) |
 | DS + Qwen3.8 review | 1 | 6 | 0 | — |
-| DS + Qwen3.8 review | 2 | 12 | 2 | sh_ops (after 2, back to 1), sh_files (after 3, back to 2) |
+| DS + Qwen3.8 review | 2 | 12 | 2 | [sh_ops](tasks/35-joined-sh_ops.md) (after 2, back to 1), [sh_files](tasks/40-joined-sh_files.md) (after 3, back to 2) |
 
 The guard fired 5 times in 41 live rounds. None of those 5 task-runs was solved afterwards. The sample is small, but
 there is no sign that the guard helps.
 
 Repeated replies: after a rollback the model gets the same messages and the same seed as before. If the seed fixed
 the reply, it would write the same answer again. None of the 5 replies after a rollback repeated an earlier reply.
-One live reply was a copy for another reason: DeepSeek alone, seed 2, kt_booking round 3 is word for word the same
+One live reply was a copy for another reason: DeepSeek alone, seed 2, [kt_booking](tasks/36-joined-kt_booking.md) round 3 is word for word the same
 as round 2 (2,556 tokens, mean token log-probability −0.001). Its prompt was different (it had the round-2 test
 output), so the model copied its own code. Round 4 then solved it.
 
@@ -195,11 +195,11 @@ In plain words:
   23 of 525 rounds (4%) and loses 11 solves. Looser comparisons stop more often and lose more (17 and 22 solves).
 - Most stops come after round 2 (12 of 17 exact). The same output twice did not mean the model was stuck: in 11
   of 17 cases the next round or the one after it passed.
-- Example: DeepSeek alone, seed 2, kt_booking. Round 3 copied round 2's code word for word, so the output was the
-  same, and round 4 solved it. sh_retry (A1, all 3 DeepSeek-alone seeds) and sh_net were also solved after a
+- Example: DeepSeek alone, seed 2, [kt_booking](tasks/36-joined-kt_booking.md). Round 3 copied round 2's code word for word, so the output was the
+  same, and round 4 solved it. [sh_retry](tasks/27-small-sh_retry.md) (A1, all 3 DeepSeek-alone seeds) and [sh_net](tasks/41-joined-sh_net.md) were also solved after a
   repeat.
-- Of the five task-runs that never improved (above), exact comparison stops only 2 (review s1 sh_ops, DeepSeek alone
-  s2 sh_files), saving 3 rounds.
+- Of the five task-runs that never improved (above), exact comparison stops only 2 (review s1 [sh_ops](tasks/35-joined-sh_ops.md), DeepSeek alone
+  s2 [sh_files](tasks/40-joined-sh_files.md)), saving 3 rounds.
 - Verdict: don't stop on the first repeat. The four-round cap alone is better here. Without a stop, ~4% more rounds
   run; with it, solves are lost on every task set (0-3 per seed).
 
@@ -217,7 +217,7 @@ task text, and read the added conditions.
 - No solve hard-codes a hidden test's input or expected output.
 - The only literals the scan matched are common code: shell idioms (`$dir`, `%s\n`), IPv4 constants (256,
   4294967295), the `\001` field separator in a comment, and a variable name (`comps`).
-- One borderline case: DeepSeek alone, seed 2, sh_net round 4 adds a special branch for the full address range
+- One borderline case: DeepSeek alone, seed 2, [sh_net](tasks/41-joined-sh_net.md) round 4 adds a special branch for the full address range
   (`0.0.0.0-255.255.255.255` → `0.0.0.0/0`). This example is in the task text itself. The same diff also fixes the
   general block-size loop, so it is not test fitting.
 
@@ -244,11 +244,11 @@ of the failed code.
 
 | setup | seed | task | round | code lines | lines the fix changed | changed lines among the 5 least confident | chance of at least one |
 |---|---|---|---|---|---|---|---|
-| DeepSeek alone | 1 | py_patcher | 3 | 508 | 41 | 4 | 0.34 |
-| DeepSeek alone | 1 | sh_ops | 3 | 402 | 218 | 5 | 0.98 |
-| DeepSeek alone | 2 | kt_booking | 3 | 275 | 71 | 3 | 0.78 |
-| DeepSeek alone | 2 | sh_net | 3 | 341 | 12 | 3 | 0.16 |
-| DS + Qwen3.8 review | 2 | py_table | 3 | 253 | 26 | 5 | 0.42 |
+| DeepSeek alone | 1 | [py_patcher](tasks/31-joined-py_patcher.md) | 3 | 508 | 41 | 4 | 0.34 |
+| DeepSeek alone | 1 | [sh_ops](tasks/35-joined-sh_ops.md) | 3 | 402 | 218 | 5 | 0.98 |
+| DeepSeek alone | 2 | [kt_booking](tasks/36-joined-kt_booking.md) | 3 | 275 | 71 | 3 | 0.78 |
+| DeepSeek alone | 2 | [sh_net](tasks/41-joined-sh_net.md) | 3 | 341 | 12 | 3 | 0.16 |
+| DS + Qwen3.8 review | 2 | [py_table](tasks/39-joined-py_table.md) | 3 | 253 | 26 | 5 | 0.42 |
 
 - In all 5 rounds at least one changed line was among the 5 least confident (2.7 expected by chance).
 - 20 of these 25 least confident lines were later changed. Chance would give 5.1.
@@ -280,10 +280,10 @@ of the failed code.
 - Tools (recorded in every result file): Python 3.15.2 (conda env), GNU bash 5.2.21, mawk 1.3.4, kotlinc 2.4.255-SNAPSHOT,
   OpenJDK 21.0.10.
 - Four test decisions, made on Dec 9 before the runs (see [joined-failures.md](joined-failures.md)):
-  - py_build: test `test_plan_errors` dropped.
-  - sh_log_report: the `newline_value` check loosened (a CR may stay).
-  - py_release: the `~>1` case dropped.
-  - py_table: the test that a header line ending in `\|` is rejected stays. The task text says "cells are the parts
+  - [py_build](tasks/37-joined-py_build.md): test `test_plan_errors` dropped.
+  - [sh_log_report](tasks/34-joined-sh_log_report.md): the `newline_value` check loosened (a CR may stay).
+  - [py_release](tasks/32-joined-py_release.md): the `~>1` case dropped.
+  - [py_table](tasks/39-joined-py_table.md): the test that a header line ending in `\|` is rejected stays. The task text says "cells are the parts
     between unescaped `|` characters" and "`\|` inside a cell stands for a literal `|`", so such a line has no
     closing pipe.
 - Baseline: N=2 is the second rescore of the stored runs (`results/joined-failures/rescored`). It matches the
@@ -294,7 +294,7 @@ of the failed code.
 ## Limits
 
 - **Task text changed between round 2 and round 3** (see [joined-failures.md](joined-failures.md#task-text-changes-new-runs-only)):
-  sh_log_report now shows `\n` and `\r\n` instead of real line breaks, and the six Python tasks end with
+  [sh_log_report](tasks/34-joined-sh_log_report.md) now shows `\n` and `\r\n` instead of real line breaks, and the six Python tasks end with
   "Environment: Python 3.15 (CPython).". The tables above are given with and without sh_log_report. The Python line
   states a fact the tests already assumed, so we expect no effect, but we cannot separate it.
 - **Replayed review rounds have no review in the history.** The stored runs keep only the final (revised) reply and
@@ -354,7 +354,7 @@ Limits:
   `deepseek-v4.1-flash-1017-fp8`, port 8080, requests through Nov 23 23:00 to Nov 24 13:00). The KT wrapper got
   patches since then, so it is the same model and weights, not the same server build.
 - **N=2 for the review setup is 27.3 here, 27.0 in [config-study.md](config-study.md).** The difference is one
-  task-run: py_e_flatten, review seed 2. The stored run passed round 1 under the old 5 tests and stopped. On Nov 26
+  task-run: [py_e_flatten](tasks/11-small-py_e_flatten.md), review seed 2. The stored run passed round 1 under the old 5 tests and stopped. On Nov 26
   a sixth hidden test was added (burnish 37e229e: `test_more_conflicts`, `flatten({}) == {}`). Under that test round 1
   fails, so the rescored file counts it as unsolved. A1 replays round 1 (it fails the same way), then runs round 2
   live on Dec 10, and that round passes. So this is a changed test, not a test that varies between runs. It is also
@@ -397,11 +397,11 @@ In plain words:
   (DeepSeek alone 0.906 → 0.962, review 0.948 → 0.975). So rounds 3-4 fix real bugs; they do not fit the shown tests.
 - 12 of the 16 round-3/4 solves above happen again with the visible half only.
 - The cost of hiding tests: 4 task-runs passed the whole visible half but not the held-out half (review s1
-  py_splitter 0.90, review s2 py_patcher 0.93, DeepSeek alone s1 py_table 0.90, DeepSeek alone s2 kt_booking 0.89,
+  [py_splitter](tasks/38-joined-py_splitter.md) 0.90, review s2 [py_patcher](tasks/31-joined-py_patcher.md) 0.93, DeepSeek alone s1 [py_table](tasks/39-joined-py_table.md) 0.90, DeepSeek alone s2 [kt_booking](tasks/36-joined-kt_booking.md) 0.89,
   held-out share). The run stops there because the visible half passes, so these count as not solved.
 
 Limits:
-- **Uneven halves for two bash tasks.** A bash loop's checks stay in one half, so sh_files splits 37/20 and sh_net
+- **Uneven halves for two bash tasks.** A bash loop's checks stay in one half, so [sh_files](tasks/40-joined-sh_files.md) splits 37/20 and [sh_net](tasks/41-joined-sh_net.md)
   40/20 tests.
 - **One DeepSeek restart.** At 19:15 the DeepSeek server was killed during review joined s1 (cause not confirmed). The
   run resumed from its partial file; the task cut mid-reply was run again from its start.
@@ -425,10 +425,10 @@ Counted: task-runs that still failed after round 2 (26), and how many round 3 so
 
 | setup | seed | task-runs | solved in round 3 without pointer | with pointer |
 |---|---|---|---|---|
-| DeepSeek alone | 1 | 7 | 1 (sh_net) | 3 (py_patcher, py_release, sh_net) |
-| DeepSeek alone | 2 | 7 | 3 (kt_cache_render, sh_files, sh_net) | 1 (sh_net) |
-| DS + Qwen3.8 review | 1 | 5 | 3 (py_release, sh_log_report, py_splitter) | 4 (py_release, sh_log_report, py_splitter, sh_files) |
-| DS + Qwen3.8 review | 2 | 7 | 4 (py_patcher, py_release, py_scheduler, sh_files) | 0 (-) |
+| DeepSeek alone | 1 | 7 | 1 ([sh_net](tasks/41-joined-sh_net.md)) | 3 ([py_patcher](tasks/31-joined-py_patcher.md), [py_release](tasks/32-joined-py_release.md), sh_net) |
+| DeepSeek alone | 2 | 7 | 3 ([kt_cache_render](tasks/30-joined-kt_cache_render.md), [sh_files](tasks/40-joined-sh_files.md), [sh_net](tasks/41-joined-sh_net.md)) | 1 (sh_net) |
+| DS + Qwen3.8 review | 1 | 5 | 3 ([py_release](tasks/32-joined-py_release.md), [sh_log_report](tasks/34-joined-sh_log_report.md), [py_splitter](tasks/38-joined-py_splitter.md)) | 4 (py_release, sh_log_report, py_splitter, [sh_files](tasks/40-joined-sh_files.md)) |
+| DS + Qwen3.8 review | 2 | 7 | 4 ([py_patcher](tasks/31-joined-py_patcher.md), [py_release](tasks/32-joined-py_release.md), [py_scheduler](tasks/33-joined-py_scheduler.md), [sh_files](tasks/40-joined-sh_files.md)) | 0 (-) |
 | all | | 26 | 11 | 8 |
 
 In plain words:
@@ -447,7 +447,7 @@ Limits:
 - **Round 2 scored afterwards.** Its probabilities come from scoring the stored reply, not from the call that wrote
   it. For the review setup, round 2 is scored as the writer's direct output (the review is not in the context).
 - **Lines include comments,** the same measure as the token-confidence section; a comment line can be among the 5.
-- **Scorer fix during the run.** The first try stopped on py_table (em dashes split over byte tokens); fixed before
+- **Scorer fix during the run.** The first try stopped on [py_table](tasks/39-joined-py_table.md) (em dashes split over byte tokens); fixed before
   the runs (commit 5d8de21), so all 16 runs used the same pointers.
 
 ## B1: the writer's least confident lines for the reviewer
@@ -622,7 +622,7 @@ Test fitting: for all 40 task-runs solved in round 3 or 4 we wrote the diff agai
 (`table.py --diffs DIR`), scanned the added lines for string and number literals that occur in the hidden tests but
 not in the task text, and read every added comparison and `case` branch. No change writes
 a test input or an expected output into the code. The literals the scan found are common code: 256 (IPv4), `%s\n`
-(shell printf). The `1024` branch in sh_files, seed 2, is the rule from the task text ("If that integer is 1024 and U
+(shell printf). The `1024` branch in [sh_files](tasks/40-joined-sh_files.md), seed 2, is the rule from the task text ("If that integer is 1024 and U
 is not T, print the next unit").
 
 Limits:
@@ -723,8 +723,8 @@ In plain words:
 - Test fitting: none. For all 16 task-runs solved in round 3 or 4 we wrote the diff against the best earlier round,
   scanned the added lines for literals that occur in the hidden tests but not in the task text, and read the added
   comparisons and `case` branches. The literals found are common code: 16 and 24 (IPv4 byte shifts), powers of 1024
-  (the task's units) and 13/17/53/63/64 in comments about integer size (sh_files), 10 and 12 (`substr` positions in
-  a timestamp, sh_ops), 100000 (a digit-count estimate, py_splitter). One py_table revision added
+  (the task's units) and 13/17/53/63/64 in comments about integer size ([sh_files](tasks/40-joined-sh_files.md)), 10 and 12 (`substr` positions in
+  a timestamp, [sh_ops](tasks/35-joined-sh_ops.md)), 100000 (a digit-count estimate, [py_splitter](tasks/38-joined-py_splitter.md)). One [py_table](tasks/39-joined-py_table.md) revision added
   `print(wrap("ab 日本語", 4))`, a test input, to its demo `__main__` block. It only prints and is never reached by
   the tests.
 
@@ -796,7 +796,7 @@ sample 2 runs only if sample 1 shows a gain of 3+ task-runs, since it can only c
 
 C2 sample 1 done (Dec 15, 07:16). Solved of 12 by the last file (what one would ship without tests), seed 1 / seed 2:
 round-1 draft alone 2 / 2; probe inputs 5 / 1; real test output (stored control, round 4) 11 / 8. Probes gained 3
-task-runs and lost 1 (py_build passed in round 1 and failed after a probe round): 3/1, p = 0.63. Four files near
+task-runs and lost 1 ([py_build](tasks/37-joined-py_build.md) passed in round 1 and failed after a probe round): 3/1, p = 0.63. Four files near
 passing were broken by probe rounds (hidden-test share 0.93 to 0.00, 0.85 to 0.00, 1.00 to 0.00, 0.86 to 0.52), and
 nothing catches that without tests. Sample 2 was cut (net gain +2, below the 3+ trigger). C2 result: probe output
 is no substitute for test output (6 against 19 of 24), and an unguarded probe loop can make a passing file fail.
@@ -817,10 +817,10 @@ runs, 5-6 live. Solved of 12 by round N, N = 1-6, and minutes per solved task at
 | 2 | 2 | 5 | 6 | 8 | 9 | 9 | 0.972 / 0.990 | 36.0 / 37.6 |
 | mean | 2.0 | 5.0 | 7.5 | 9.5 | 10.0 | 10.0 | 0.985 / 0.993 | 33.9 / 35.9 |
 
-Rounds 5-6 solved 1 of the 5 task-runs unsolved at round 4 (py_table seed 2, round 5); py_release, sh_ops,
-py_splitter and sh_files stayed at 0.90-0.96 of the hidden tests. Decision rule: 0-2 of 9 solved
+Rounds 5-6 solved 1 of the 5 task-runs unsolved at round 4 ([py_table](tasks/39-joined-py_table.md) seed 2, round 5); [py_release](tasks/32-joined-py_release.md), [sh_ops](tasks/35-joined-sh_ops.md),
+[py_splitter](tasks/38-joined-py_splitter.md) and [sh_files](tasks/40-joined-sh_files.md) stayed at 0.90-0.96 of the hidden tests. Decision rule: 0-2 of 9 solved
 means 4 rounds are enough, 6+ argues for 6. Seeds 3-4 were cut at 08:36: they add only 4 task-runs unsolved at round
-4 (py_patcher, py_table, py_scheduler, sh_log_report), so the total stays at most 5 of 9, below 6. C4 result: keep 4
+4 ([py_patcher](tasks/31-joined-py_patcher.md), py_table, [py_scheduler](tasks/33-joined-py_scheduler.md), [sh_log_report](tasks/34-joined-sh_log_report.md)), so the total stays at most 5 of 9, below 6. C4 result: keep 4
 rounds. Rounds 5-6 add one solve in 5 task-runs (noise, rule 10) and raise minutes per solved task by about 6%.
 Table: `python3 results/six-rounds/table.py`. Job `llm_coder-job-20261215-012101`.
 

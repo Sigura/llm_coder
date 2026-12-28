@@ -42,6 +42,17 @@ mkdir check && cd check
 python3 -s -E test.py
 ```
 
+## Results that mention this task
+
+- [config-study.md › Summary](../config-study.md#summary)
+- [config-study.md › Per-task discrimination, 29 tasks](../config-study.md#per-task-discrimination-29-tasks)
+- [ff-study.md › Smoke follow-up](../ff-study.md#smoke-follow-up)
+- [hosted-compare.md › Per task](../hosted-compare.md#per-task)
+- [pair-eval-report.md › Per task](../pair-eval-report.md#per-task)
+- [pair-eval-report.md › Hidden-test audit (Nov 26)](../pair-eval-report.md#hidden-test-audit-nov-26)
+- [prompt-repeat.md › D3: the reviewer and short prompts](../prompt-repeat.md#d3-the-reviewer-and-short-prompts)
+- [rounds-study.md › A1: the 29 small tasks, 4 rounds](../rounds-study.md#a1-the-29-small-tasks-4-rounds)
+
 ## Test file `test.py`
 
 ```python

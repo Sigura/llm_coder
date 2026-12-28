@@ -107,6 +107,34 @@ mkdir check && cd check
 bash test.sh
 ```
 
+## Results that mention this task
+
+- [config-study.md › Per-task discrimination, 12 joined tasks](../config-study.md#per-task-discrimination-12-joined-tasks)
+- [ff-study.md › Step 3: FF smoke on the DeepSeek setups, seed 1](../ff-study.md#step-3-ff-smoke-on-the-deepseek-setups-seed-1)
+- [ff-study.md › Seed 2 on the 12 joined tasks](../ff-study.md#seed-2-on-the-12-joined-tasks)
+- [hosted-compare.md › Per task](../hosted-compare.md#per-task)
+- [joined-failures.md › Inventory](../joined-failures.md#inventory)
+- [joined-failures.md › Classes](../joined-failures.md#classes)
+- [joined-failures.md › Check a: the three tasks that almost never pass](../joined-failures.md#check-a-the-three-tasks-that-almost-never-pass)
+- [joined-failures.md › Check b: tests that fail most often](../joined-failures.md#check-b-tests-that-fail-most-often)
+- [joined-failures.md › Findings](../joined-failures.md#findings)
+- [joined-failures.md › Hidden tests against the task text](../joined-failures.md#hidden-tests-against-the-task-text)
+- [joined-failures.md › Minimal fixes](../joined-failures.md#minimal-fixes)
+- [joined-failures.md › Changed rows](../joined-failures.md#changed-rows)
+- [joined-failures.md › Re-runs and limits](../joined-failures.md#re-runs-and-limits)
+- [pair-eval-report.md › Joined tasks, seed 1 (Nov 26)](../pair-eval-report.md#joined-tasks-seed-1-nov-26)
+- [pair-eval-report.md › Joined tasks 2, seed 1 (Nov 26-27)](../pair-eval-report.md#joined-tasks-2-seed-1-nov-26-27)
+- [pair-eval-winners.md › Final summary (state 2026-11-27 03:00)](../pair-eval-winners.md#final-summary-state-2026-11-27-0300)
+- [rounds-study.md › Task by task](../rounds-study.md#task-by-task)
+- [rounds-study.md › What kind of failure the new rounds fixed](../rounds-study.md#what-kind-of-failure-the-new-rounds-fixed)
+- [rounds-study.md › Task-runs that never improved](../rounds-study.md#task-runs-that-never-improved)
+- [rounds-study.md › Keep-best guard](../rounds-study.md#keep-best-guard)
+- [rounds-study.md › No-progress stop (replay, Dec 13)](../rounds-study.md#no-progress-stop-replay-dec-13)
+- [rounds-study.md › Token confidence (log-probabilities)](../rounds-study.md#token-confidence-log-probabilities)
+- [rounds-study.md › B3: the marks in the full review setup, 4 rounds](../rounds-study.md#b3-the-marks-in-the-full-review-setup-4-rounds)
+- [rounds-study.md › C1-C5: loop experiments (done, Dec 13-15)](../rounds-study.md#c1-c5-loop-experiments-done-dec-13-15)
+- [tests-overview.md › 4. Coding setups: solo, review, pair (Nov 15 – Dec 6)](../tests-overview.md#4-coding-setups-solo-review-pair-nov-15--dec-6)
+
 ## Test file `test.sh`
 
 ```bash

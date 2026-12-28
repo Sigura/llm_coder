@@ -78,7 +78,7 @@ in D1 is on the shortest prompts.
   revision), control and the reviewer's input twice, two samples each. Counts: solved after the revision, passing
   drafts broken by the review.
 - Short prompts: the 5 small tasks with the shortest prompts (213-285 tokens in the stored solo run s1:
-  py_e_config_merge, py_e_duration, sh_e_ext_count, py_e_flatten, py_e_logstats), seeds 1-5, control and repeat,
+  [py_e_config_merge](tasks/08-small-py_e_config_merge.md), [py_e_duration](tasks/09-small-py_e_duration.md), [sh_e_ext_count](tasks/23-small-sh_e_ext_count.md), [py_e_flatten](tasks/11-small-py_e_flatten.md), [py_e_logstats](tasks/12-small-py_e_logstats.md)), seeds 1-5, control and repeat,
   round 1. In the stored solo runs s1-s3, round 1 passes 2-3 of these 5 per seed, so there is room for a gain. Conditional
   since Dec 14: runs only if D1 shows a sign of a gain (repeat 2+ task-runs over control, overall or in the
   shortest length group).
@@ -98,7 +98,7 @@ results/prompt-repeat/table.py`. Job `llm_coder-job-20261215-092355`.
 
 ## Flag check (Dec 13, one task, one sample, under load)
 
-py_e_config_merge, seed 1, round 1: control, repeat and padding all solved. Prompt tokens 213, 388 and 378 (the
+[py_e_config_merge](tasks/08-small-py_e_config_merge.md), seed 1, round 1: control, repeat and padding all solved. Prompt tokens 213, 388 and 378 (the
 padding is 3% shorter in tokens than the repeat). The server reports no cached tokens. Minutes 5.9, 3.9 and 8.5,
 with three other jobs on DeepSeek. Files in `results/prompt-repeat/smoke`.
 
