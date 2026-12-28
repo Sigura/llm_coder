@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
 """Table for docs/hosted-compare.md: hosted API models against the local runs, all scored with the same tests.
-Recounts from the result files. Usage: python3 results/hosted-compare/table.py"""
+Recounts from the result files. Usage: python3 results/hosted-compare/table.py [--tasks]
+--tasks: unsolved runs per task instead (29 tasks from these files, 12 joined tasks from
+results/joined-failures/failures.csv)."""
+import csv
 import glob
 import json
 import os
+import sys
+from collections import defaultdict
 from statistics import mean
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -35,6 +40,42 @@ def cell(vals, fmt):
     return f"{fmt.format(mean(vals))} ({' / '.join(fmt.format(v) for v in vals)})"
 
 
+SHORT = {"GigaChat-4-37B-A4B (API)": "Giga 37B", "GigaChat-4-708B-A41B (API)": "Giga 708B",
+         "deepseek-v4-flash (API)": "DS API", "DeepSeek V4.1 Flash 1017 fp8 (local KT)": "DS KT",
+         "Qwen3.8-27B (local llama.cpp)": "Qwen3.8", "Qwen4-35B-A3B UD-Q6_K (local llama.cpp)": "Qwen4"}
+JOINED = {"DeepSeek alone": "DS alone", "DS + Qwen3.8 review": "+ Qwen3.8 review",
+          "DS + Qwen3.8 review + compile gate": "+ review + gate", "DS + DeepSeek review": "+ DS review",
+          "DS>DS pair": "DS pair"}
+
+
+def task_table(fails, cols, of):
+    """fails: task -> column -> unsolved runs. Hardest task first."""
+    print("| task | " + " | ".join(cols.values()) + f" | of {of} |")
+    print("|---|" + "---|" * (len(cols) + 1))
+    for task, d in sorted(fails.items(), key=lambda kv: (-sum(kv[1].values()), kv[0])):
+        print(f"| {task} | " + " | ".join(str(d.get(c, 0)) for c in cols) + f" | {sum(d.values())} |")
+    print(f"| all tasks | " + " | ".join(str(sum(d.get(c, 0) for d in fails.values())) for c in cols) + " | |")
+
+
+def tasks():
+    fails = defaultdict(lambda: defaultdict(int))
+    for name, pattern in ROWS.items():
+        for seed in SEEDS:
+            with open(sorted(glob.glob(os.path.join(HERE, pattern.format(s=seed))))[-1]) as f:
+                for r in json.load(f)["results"]:
+                    fails[r["id"]][name] += not any(a["passed"] for a in r["attempts"][:2])
+    task_table(fails, SHORT, len(ROWS) * len(SEEDS))
+    print()
+    jfails = defaultdict(lambda: defaultdict(int))
+    for task in glob.glob(os.path.join(HERE, "../../stack/eval/tasks-joined*/*/task.toml")):
+        jfails[os.path.basename(os.path.dirname(task))]
+    with open(os.path.join(HERE, "../joined-failures/failures.csv")) as f:
+        for row in csv.DictReader(f):
+            if row["solved_after_rescore"] == "no":
+                jfails[row["task"]][row["setup"]] += 1
+    task_table(jfails, JOINED, len(JOINED) * 2)
+
+
 def main():
     rows = {}
     for name, pattern in ROWS.items():
@@ -63,4 +104,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    tasks() if "--tasks" in sys.argv[1:] else main()

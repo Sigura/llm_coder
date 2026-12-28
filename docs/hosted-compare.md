@@ -36,6 +36,74 @@ tasks. Seconds = request time of attempts 1-2, all tasks.
   seed is above every local one). The rows also differ in thinking, weights and engine (below), so the gap can't be
   put down to the weights.
 
+## Per task
+
+Unsolved runs per task: a run counts when neither of the first 2 attempts passes. Counted with
+`python3 results/hosted-compare/table.py --tasks`. The tasks themselves, with their tests and expected values, are in
+[tasks/](tasks/index.md) (written by `python3 stack/scripts/task_cards.py`).
+
+29 small tasks, the six rows above, seeds 1-3 each (18 runs per task):
+
+| task | Giga 37B | Giga 708B | DS API | DS KT | Qwen3.8 | Qwen4 | of 18 |
+|---|---|---|---|---|---|---|---|
+| py_semver_range | 3 | 3 | 3 | 2 | 2 | 2 | 15 |
+| py_expr_eval | 3 | 3 | 0 | 2 | 3 | 3 | 14 |
+| sh_access_log | 3 | 3 | 1 | 2 | 3 | 1 | 13 |
+| py_apply_patch | 3 | 3 | 0 | 0 | 3 | 3 | 12 |
+| py_shell_split | 3 | 3 | 0 | 0 | 3 | 3 | 12 |
+| sh_env_export | 3 | 3 | 2 | 0 | 2 | 2 | 12 |
+| py_async_limit | 3 | 3 | 0 | 0 | 1 | 3 | 10 |
+| py_e_flatten | 3 | 2 | 0 | 1 | 3 | 1 | 10 |
+| sh_csv_col | 3 | 0 | 0 | 2 | 2 | 3 | 10 |
+| sh_e_replace | 3 | 3 | 0 | 0 | 1 | 3 | 10 |
+| sh_retry | 2 | 2 | 0 | 3 | 3 | 0 | 10 |
+| py_e_logstats | 2 | 2 | 0 | 2 | 0 | 3 | 9 |
+| sh_wordfreq | 3 | 3 | 0 | 0 | 2 | 1 | 9 |
+| py_e_duration | 3 | 0 | 0 | 1 | 1 | 3 | 8 |
+| py_typed_load | 3 | 2 | 0 | 1 | 1 | 1 | 8 |
+| sh_rotate | 3 | 0 | 0 | 2 | 1 | 2 | 8 |
+| py_grid_route | 2 | 2 | 0 | 1 | 2 | 0 | 7 |
+| py_ini_interp | 3 | 2 | 1 | 0 | 0 | 1 | 7 |
+| kt_fix_money | 3 | 1 | 0 | 0 | 1 | 1 | 6 |
+| kt_lru | 2 | 0 | 0 | 1 | 2 | 1 | 6 |
+| py_cron_next | 3 | 0 | 0 | 0 | 1 | 2 | 6 |
+| py_fix_merge_intervals | 3 | 0 | 0 | 0 | 1 | 2 | 6 |
+| kt_tokens | 3 | 1 | 0 | 0 | 1 | 0 | 5 |
+| sh_e_ext_count | 3 | 1 | 0 | 0 | 0 | 1 | 5 |
+| sh_e_lowercase | 3 | 0 | 0 | 0 | 1 | 1 | 5 |
+| kt_render | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
+| py_fix_lru | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
+| py_e_config_merge | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| py_e_fix_paginate | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| all tasks | 77 | 42 | 7 | 20 | 40 | 43 | |
+
+- Hardest: py_semver_range (15 of 18), py_expr_eval (14), sh_access_log (13). py_semver_range is the only task that
+  hosted DeepSeek fails on every seed.
+- py_e_config_merge and py_e_fix_paginate are solved in all 18 runs, and kt_render and py_fix_lru fail only with
+  GigaChat-4-37B, so these four don't separate the models.
+
+12 joined tasks. Only DeepSeek setups ran them (2 seeds each, 10 runs per task), so this table compares setups, not
+models. Source: `results/joined-failures/failures.csv`, current tests (`solved_after_rescore`).
+
+| task | DS alone | + Qwen3.8 review | + review + gate | + DS review | DS pair | of 10 |
+|---|---|---|---|---|---|---|
+| sh_ops | 2 | 2 | 1 | 2 | 2 | 9 |
+| sh_files | 2 | 2 | 2 | 1 | 1 | 8 |
+| py_patcher | 1 | 1 | 2 | 1 | 1 | 6 |
+| sh_log_report | 0 | 2 | 2 | 2 | 0 | 6 |
+| py_release | 1 | 2 | 0 | 1 | 1 | 5 |
+| py_table | 2 | 1 | 1 | 0 | 1 | 5 |
+| kt_booking | 1 | 0 | 1 | 1 | 1 | 4 |
+| sh_net | 2 | 0 | 0 | 0 | 2 | 4 |
+| py_splitter | 1 | 1 | 0 | 1 | 0 | 3 |
+| py_scheduler | 1 | 1 | 0 | 0 | 0 | 2 |
+| kt_cache_render | 1 | 0 | 0 | 0 | 0 | 1 |
+| py_build | 0 | 0 | 0 | 1 | 0 | 1 |
+| all tasks | 14 | 12 | 9 | 10 | 9 | |
+
+- Hardest: sh_ops (9 of 10) and sh_files (8 of 10). DeepSeek alone has the most unsolved runs (14 of 24).
+- A difference of 1-2 runs is noise.
+
 ## What differs between rows
 
 | row | engine | weights, quantization | thinking | sampling | day run |
