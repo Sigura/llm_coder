@@ -19,8 +19,8 @@ and **KT** (SGLang + KTransformers).
 |---|---|
 | prefill (pp), tok/s | how fast the model reads the prompt. It sets the wait before the first word |
 | decode (tg), tok/s | how fast the model writes its answer |
-| 29 tasks | the coding test set: 16 Python, 9 bash, 4 Kotlin tasks, each checked by hidden tests |
-| 12 joined tasks | a harder set of multi-part tasks, each with 18–71 hidden tests |
+| 29 tasks | the coding test set: 16 Python, 9 bash, 4 Kotlin tasks, each checked by hidden tests ([task cards](tasks/index.md)) |
+| 12 joined tasks | a harder set of multi-part tasks, each with 18–71 hidden tests ([task cards](tasks/index.md)) |
 | pass@1 / pass@2 | tasks solved on the first try / within two tries (the second try sees the failing test output) |
 | quality | the share of hidden tests passed, averaged over tasks (1.0 = everything passes) |
 | seed | one full repeat of the test set. Most rows are the mean of 3 seeds |
@@ -176,7 +176,7 @@ quality 0.920). Details: [pair-eval-winners](pair-eval-winners.md), [report](pai
 | Qwen3.6 MTP alone | 9.3 | 0.690 | — | fastest (1.5 min per solved task), weakest |
 
 The hard set (12 joined tasks, 2 seeds) confirms only one thing: DeepSeek alone is last (5 and 5 of 12). Every setup
-with a second look scores 6.0–7.5 of 12, and no ranking between them holds up. Without fast feedback, sh_ops is
+with a second look scores 6.0–7.5 of 12, and no ranking between them holds up. Without fast feedback, [sh_ops](tasks/35-joined-sh_ops.md) is
 solved by no setup. Rescored twice on Dec 9 after five test fixes ([joined-failures.md](joined-failures.md)).
 
 ### 5. Fast feedback: automatic checks before scoring (Nov 26 – Dec 1)
@@ -239,6 +239,16 @@ Follow-ups to the rounds study, on DeepSeek V4.1 Flash (KT) with Qwen3.8 as the 
 | B2 | the reviewer joins only after a failed round | 9.5 / 8.0 of 12 vs 9.5 solo; 27.0 / 26.0 of 29 vs 27.0 solo | no gain over solo, at solo's cost |
 | B3 | B1's marks in the full review setup, 4 rounds (one sample) | 20 vs 19 of 24 by round 4; 14 vs 9 by round 2 (+2.5 [+0.0, +5.0]) | no gain by round 4; maybe faster, not shown |
 | NP | stop a task-run at the first round that repeats the last failing output (replay of all stored 4-round runs, no new calls) | exact match: 23 of 525 rounds saved, 11 later solves lost; looser matches lose 17-22 | not adopted |
+
+### 9. Hosted models (Dec 28)
+
+| Test | Compared with | Result | Verdict |
+|---|---|---|---|
+| GigaChat-4-37B-A4B API, solo, 2 attempts, 3 seeds | local Qwen3.8 / Qwen4 | pass@2 3.3 vs 15.7 / 14.7 | far below |
+| GigaChat-4-708B-A41B API | local Qwen3.8 / Qwen4 | pass@2 15.0 vs 15.7 / 14.7; tests@2 24.42 vs 23.94 / 24.50 | a tie |
+| deepseek-v4-flash API (thinks; weights maybe not V4.1 1017) | local DeepSeek V4.1 Flash, no thinking | pass@2 26.7 vs 22.3 | higher, but thinking and weights differ |
+
+Details: [hosted-compare](hosted-compare.md).
 
 ## Open questions and untested
 

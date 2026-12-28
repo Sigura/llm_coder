@@ -156,7 +156,7 @@ Joined numbers are rescored twice (Dec 9) after five test fixes: [joined-failure
   significant), level with the pair on joined tasks, and its reviewer runs on Qwen3.8's GPU instead of a second KT call.
 - Settled by the 2-seed pool (Nov 30): on joined tasks pair vs review does not separate (7.5 vs 6.0-7.0 of 12, inside
   the 4-of-12 seed swing); only DeepSeek alone is clearly last (5 and 5). So the joined tasks do not change the default.
-  Still open: without fast feedback sh_ops is solved by no setup (one FF run solved it once). With 4 rounds DeepSeek
+  Still open: without fast feedback [sh_ops](tasks/35-joined-sh_ops.md) is solved by no setup (one FF run solved it once). With 4 rounds DeepSeek
   alone solved it once in 4 task-runs ([rounds-study.md](rounds-study.md)). The fast-feedback study is the
   next lever, mainly for Qwen writers, Kotlin and bash.
 - Fast feedback (final, Dec 1, [ff-study.md](ff-study.md)): the compile gate is the one FF practice with a

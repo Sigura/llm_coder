@@ -1,0 +1,16 @@
+{
+ "model": "GigaChat-4-37B-A4B",
+ "url": "https://api.aistudio.giga.chat",
+ "status": 200,
+ "seconds": 1.5,
+ "reply_model": "GigaChat-4-37B-A4B:4.0.20.11",
+ "finish_reason": "stop",
+ "has_reasoning_content": false,
+ "reasoning_chars": 0,
+ "content_chars": 1105,
+ "usage": {
+  "prompt_tokens": 22,
+  "completion_tokens": 327,
+  "total_tokens": 349
+ }
+}

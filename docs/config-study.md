@@ -21,11 +21,11 @@ else waits for the owner's go ("Proposed queue"). Handoff: "Still running / hand
 - **Replays make experiments 3 and 7 cheap and paired.** `--replay-first` reuses each confound seed's attempt 1 and
   calls the model only for attempt 2. Variant V1 (review only after the real tests fail) and thinking on the retry are
   then measured on the same first attempts as plain solo, so a difference is the retry practice, not seed noise.
-- **6 of the 29 tasks carry no information at the top:** every DeepSeek setup solves kt_lru, kt_tokens, py_cron_next,
-  py_e_config_merge, py_fix_lru and py_grid_route in every seed (25 setups, 74 runs). A canary of 8 tasks (sh_retry,
-  py_e_logstats, py_e_duration, sh_rotate, py_e_flatten, py_ini_interp, sh_access_log, sh_csv_col) ranks the stored
+- **6 of the 29 tasks carry no information at the top:** every DeepSeek setup solves [kt_lru](tasks/02-small-kt_lru.md), [kt_tokens](tasks/04-small-kt_tokens.md), [py_cron_next](tasks/07-small-py_cron_next.md),
+  [py_e_config_merge](tasks/08-small-py_e_config_merge.md), [py_fix_lru](tasks/14-small-py_fix_lru.md) and [py_grid_route](tasks/16-small-py_grid_route.md) in every seed (25 setups, 74 runs). A canary of 8 tasks ([sh_retry](tasks/27-small-sh_retry.md),
+  [py_e_logstats](tasks/12-small-py_e_logstats.md), [py_e_duration](tasks/09-small-py_e_duration.md), [sh_rotate](tasks/28-small-sh_rotate.md), [py_e_flatten](tasks/11-small-py_e_flatten.md), [py_ini_interp](tasks/17-small-py_ini_interp.md), [sh_access_log](tasks/21-small-sh_access_log.md), [sh_csv_col](tasks/22-small-sh_csv_col.md)) ranks the stored
   setups like the full 29 (Spearman 0.91 over all setups, 0.92 over the 13 DeepSeek setups; picked from the same data,
-  so optimistic). Add kt_fix_money when a build or prompt change touches Kotlin.
+  so optimistic). Add [kt_fix_money](tasks/01-small-kt_fix_money.md) when a build or prompt change touches Kotlin.
 - **Escalation looks good, but only with an oracle trigger.** Qwen3.8 + compile gate first, DS + Qwen3.8 review for
   the tasks Qwen fails: 27.7 (26-29) of 29, quality 0.994, 6.6 min per solved task, against the default's 27.0 / 0.989 /
   9.5. The trigger is the hidden tests' verdict, which a real session does not have; the realistic trigger is the
@@ -40,7 +40,7 @@ else waits for the owner's go ("Proposed queue"). Handoff: "Still running / hand
 | C | Does the second look still clear zero against DeepSeek alone on KT FP8? | done | KT solo pass@2 24-26 (FP8 > Q2 by 0-1.5 tasks); DS + Qwen3.8 review net +2 to +3 with the lower end near 0 | **yes, and wider**: KT solo 22.3 / 0.920 (Q2 not worse: +0.7 [-3.0, +4.3]); review +4.7 [+2.0, +7.3] * |
 | 1 | Reviewer's text or only the second look? | 2 of 3 seeds | placebo between solo and review: about half the review's gain | interim: ~80% of the gain; +3.7 [+0.2, +7.3] * vs solo, -1.0 [-2.8, +0.7] vs review, quality -0.021 * |
 | 2 | Review vs a third try at equal time | done | pass@3 of solo 25.5-27 at about 1.1x solo time; level with review within noise | pass@3 25.7 vs review 27.0: -1.3 [-3.0, +0.3], 10.6 vs 9.5 min per solved task; review stays |
-| 3 | Review only after failed tests (V1) | done | +0.5 to +1.5 over plain solo retries on the same first attempts | +1.0 [-2.0, +4.0] (22/21, 25/23, 23/23); 10 gains with named fixes (sh_retry in all 3 seeds), 7 losses from retry noise; passes the rule, not significant |
+| 3 | Review only after failed tests (V1) | done | +0.5 to +1.5 over plain solo retries on the same first attempts | +1.0 [-2.0, +4.0] (22/21, 25/23, 23/23); 10 gains with named fixes ([sh_retry](tasks/27-small-sh_retry.md) in all 3 seeds), 7 losses from retry noise; passes the rule, not significant |
 | 4 | IQ3_S as the reviewer | needs go | within noise of Q6_K as reviewer | — |
 | 5 | Best setup without DeepSeek | needs go (`q8tdd`) | tests first + gate + rules2: pass@2 22-24, pass@1 18-20 | — |
 | 6 | Long context (20k / 40k padding) | needs go | DS KT FP8 loses 0-1 of 12; Qwen3.8 Q6_K 1-2; IQ3_S 2-3 | — |
@@ -64,35 +64,35 @@ deviation of the per-setup rates. DS-all: solved in every seed of every DeepSeek
 
 | task | DeepSeek KT | DeepSeek llama.cpp Q2 (1 setup, 2 seeds) | Qwen3.6 MTP | Qwen3.8 | all | DeepSeek setups min-max | spread | DS-all |
 |---|---|---|---|---|---|---|---|---|
-| kt_fix_money | 1.00 | 0.50 | 0.67 | 0.73 | 0.85 | 0.50-1.00 | 0.24 | |
-| kt_lru | 1.00 | 1.00 | 0.67 | 0.71 | 0.86 | 1.00-1.00 | 0.26 | yes |
-| kt_render | 0.97 | 1.00 | 0.67 | 0.82 | 0.89 | 0.67-1.00 | 0.18 | |
-| kt_tokens | 1.00 | 1.00 | 0.67 | 0.85 | 0.92 | 1.00-1.00 | 0.14 | yes |
-| py_apply_patch | 0.94 | 0.50 | 0.00 | 0.21 | 0.57 | 0.50-1.00 | 0.45 | |
-| py_async_limit | 0.96 | 1.00 | 0.00 | 0.73 | 0.82 | 0.50-1.00 | 0.25 | |
-| py_cron_next | 1.00 | 1.00 | 1.00 | 0.79 | 0.91 | 1.00-1.00 | 0.18 | yes |
-| py_e_config_merge | 1.00 | 1.00 | 1.00 | 0.97 | 0.99 | 1.00-1.00 | 0.07 | yes |
-| py_e_duration | 0.82 | 0.00 | 0.00 | 0.64 | 0.67 | 0.00-1.00 | 0.29 | |
-| py_e_fix_paginate | 0.97 | 1.00 | 1.00 | 1.00 | 0.99 | 0.67-1.00 | 0.07 | |
-| py_e_flatten | 0.54 | 0.50 | 0.00 | 0.15 | 0.35 | 0.00-1.00 | 0.32 | |
-| py_e_logstats | 0.67 | 1.00 | 1.00 | 0.58 | 0.65 | 0.00-1.00 | 0.28 | |
-| py_expr_eval | 0.88 | 0.50 | 0.00 | 0.26 | 0.55 | 0.50-1.00 | 0.39 | |
-| py_fix_lru | 1.00 | 1.00 | 0.33 | 1.00 | 0.97 | 1.00-1.00 | 0.13 | yes |
-| py_fix_merge_intervals | 0.97 | 1.00 | 0.00 | 0.71 | 0.82 | 0.67-1.00 | 0.26 | |
-| py_grid_route | 1.00 | 1.00 | 1.00 | 0.68 | 0.86 | 1.00-1.00 | 0.22 | yes |
-| py_ini_interp | 0.76 | 0.50 | 0.33 | 0.68 | 0.70 | 0.33-1.00 | 0.29 | |
-| py_semver_range | 0.76 | 1.00 | 0.00 | 0.47 | 0.61 | 0.33-1.00 | 0.30 | |
-| py_shell_split | 0.89 | 1.00 | 0.00 | 0.15 | 0.53 | 0.33-1.00 | 0.43 | |
-| py_typed_load | 0.86 | 0.50 | 0.33 | 0.76 | 0.78 | 0.50-1.00 | 0.25 | |
-| sh_access_log | 0.76 | 1.00 | 0.33 | 0.47 | 0.63 | 0.33-1.00 | 0.30 | |
-| sh_csv_col | 0.79 | 0.50 | 0.33 | 0.26 | 0.53 | 0.33-1.00 | 0.32 | |
-| sh_e_ext_count | 0.85 | 1.00 | 1.00 | 0.91 | 0.89 | 0.33-1.00 | 0.21 | |
-| sh_e_lowercase | 0.93 | 1.00 | 0.33 | 0.82 | 0.86 | 0.50-1.00 | 0.20 | |
-| sh_e_replace | 0.97 | 1.00 | 0.67 | 0.82 | 0.89 | 0.67-1.00 | 0.18 | |
-| sh_env_export | 0.76 | 0.50 | 0.33 | 0.30 | 0.53 | 0.33-1.00 | 0.34 | |
-| sh_retry | 0.81 | 0.00 | 0.33 | 0.62 | 0.67 | 0.00-1.00 | 0.38 | |
-| sh_rotate | 0.71 | 1.00 | 1.00 | 0.64 | 0.70 | 0.33-1.00 | 0.27 | |
-| sh_wordfreq | 0.97 | 1.00 | 1.00 | 0.52 | 0.77 | 0.67-1.00 | 0.32 | |
+| [kt_fix_money](tasks/01-small-kt_fix_money.md) | 1.00 | 0.50 | 0.67 | 0.73 | 0.85 | 0.50-1.00 | 0.24 | |
+| [kt_lru](tasks/02-small-kt_lru.md) | 1.00 | 1.00 | 0.67 | 0.71 | 0.86 | 1.00-1.00 | 0.26 | yes |
+| [kt_render](tasks/03-small-kt_render.md) | 0.97 | 1.00 | 0.67 | 0.82 | 0.89 | 0.67-1.00 | 0.18 | |
+| [kt_tokens](tasks/04-small-kt_tokens.md) | 1.00 | 1.00 | 0.67 | 0.85 | 0.92 | 1.00-1.00 | 0.14 | yes |
+| [py_apply_patch](tasks/05-small-py_apply_patch.md) | 0.94 | 0.50 | 0.00 | 0.21 | 0.57 | 0.50-1.00 | 0.45 | |
+| [py_async_limit](tasks/06-small-py_async_limit.md) | 0.96 | 1.00 | 0.00 | 0.73 | 0.82 | 0.50-1.00 | 0.25 | |
+| [py_cron_next](tasks/07-small-py_cron_next.md) | 1.00 | 1.00 | 1.00 | 0.79 | 0.91 | 1.00-1.00 | 0.18 | yes |
+| [py_e_config_merge](tasks/08-small-py_e_config_merge.md) | 1.00 | 1.00 | 1.00 | 0.97 | 0.99 | 1.00-1.00 | 0.07 | yes |
+| [py_e_duration](tasks/09-small-py_e_duration.md) | 0.82 | 0.00 | 0.00 | 0.64 | 0.67 | 0.00-1.00 | 0.29 | |
+| [py_e_fix_paginate](tasks/10-small-py_e_fix_paginate.md) | 0.97 | 1.00 | 1.00 | 1.00 | 0.99 | 0.67-1.00 | 0.07 | |
+| [py_e_flatten](tasks/11-small-py_e_flatten.md) | 0.54 | 0.50 | 0.00 | 0.15 | 0.35 | 0.00-1.00 | 0.32 | |
+| [py_e_logstats](tasks/12-small-py_e_logstats.md) | 0.67 | 1.00 | 1.00 | 0.58 | 0.65 | 0.00-1.00 | 0.28 | |
+| [py_expr_eval](tasks/13-small-py_expr_eval.md) | 0.88 | 0.50 | 0.00 | 0.26 | 0.55 | 0.50-1.00 | 0.39 | |
+| [py_fix_lru](tasks/14-small-py_fix_lru.md) | 1.00 | 1.00 | 0.33 | 1.00 | 0.97 | 1.00-1.00 | 0.13 | yes |
+| [py_fix_merge_intervals](tasks/15-small-py_fix_merge_intervals.md) | 0.97 | 1.00 | 0.00 | 0.71 | 0.82 | 0.67-1.00 | 0.26 | |
+| [py_grid_route](tasks/16-small-py_grid_route.md) | 1.00 | 1.00 | 1.00 | 0.68 | 0.86 | 1.00-1.00 | 0.22 | yes |
+| [py_ini_interp](tasks/17-small-py_ini_interp.md) | 0.76 | 0.50 | 0.33 | 0.68 | 0.70 | 0.33-1.00 | 0.29 | |
+| [py_semver_range](tasks/18-small-py_semver_range.md) | 0.76 | 1.00 | 0.00 | 0.47 | 0.61 | 0.33-1.00 | 0.30 | |
+| [py_shell_split](tasks/19-small-py_shell_split.md) | 0.89 | 1.00 | 0.00 | 0.15 | 0.53 | 0.33-1.00 | 0.43 | |
+| [py_typed_load](tasks/20-small-py_typed_load.md) | 0.86 | 0.50 | 0.33 | 0.76 | 0.78 | 0.50-1.00 | 0.25 | |
+| [sh_access_log](tasks/21-small-sh_access_log.md) | 0.76 | 1.00 | 0.33 | 0.47 | 0.63 | 0.33-1.00 | 0.30 | |
+| [sh_csv_col](tasks/22-small-sh_csv_col.md) | 0.79 | 0.50 | 0.33 | 0.26 | 0.53 | 0.33-1.00 | 0.32 | |
+| [sh_e_ext_count](tasks/23-small-sh_e_ext_count.md) | 0.85 | 1.00 | 1.00 | 0.91 | 0.89 | 0.33-1.00 | 0.21 | |
+| [sh_e_lowercase](tasks/24-small-sh_e_lowercase.md) | 0.93 | 1.00 | 0.33 | 0.82 | 0.86 | 0.50-1.00 | 0.20 | |
+| [sh_e_replace](tasks/25-small-sh_e_replace.md) | 0.97 | 1.00 | 0.67 | 0.82 | 0.89 | 0.67-1.00 | 0.18 | |
+| [sh_env_export](tasks/26-small-sh_env_export.md) | 0.76 | 0.50 | 0.33 | 0.30 | 0.53 | 0.33-1.00 | 0.34 | |
+| [sh_retry](tasks/27-small-sh_retry.md) | 0.81 | 0.00 | 0.33 | 0.62 | 0.67 | 0.00-1.00 | 0.38 | |
+| [sh_rotate](tasks/28-small-sh_rotate.md) | 0.71 | 1.00 | 1.00 | 0.64 | 0.70 | 0.33-1.00 | 0.27 | |
+| [sh_wordfreq](tasks/29-small-sh_wordfreq.md) | 0.97 | 1.00 | 1.00 | 0.52 | 0.77 | 0.67-1.00 | 0.32 | |
 
 - The llama.cpp Q2 column is DeepSeek alone only (no second look), so it is not a quantization comparison; the
   confound run gives the KT FP8 solo column to set against it. Tasks where it differs most from the KT setups:
@@ -105,24 +105,24 @@ deviation of the per-setup rates. DS-all: solved in every seed of every DeepSeek
 ### Per-task discrimination, 12 joined tasks
 
 Only DeepSeek KT setups have 2 or more joined seeds (5 setups, 10 runs). No task is solved by every setup in every
-seed; sh_ops is solved least (0.10), then sh_files (0.20) and sh_log_report (0.40). Most spread: sh_log_report and
-sh_net (0.49), py_release and py_table (0.32). With 12 tasks and 2 seeds per setup there is no subset worth calling a canary: the whole set is the
+seed; [sh_ops](tasks/35-joined-sh_ops.md) is solved least (0.10), then [sh_files](tasks/40-joined-sh_files.md) (0.20) and [sh_log_report](tasks/34-joined-sh_log_report.md) (0.40). Most spread: sh_log_report and
+[sh_net](tasks/41-joined-sh_net.md) (0.49), [py_release](tasks/32-joined-py_release.md) and [py_table](tasks/39-joined-py_table.md) (0.32). With 12 tasks and 2 seeds per setup there is no subset worth calling a canary: the whole set is the
 quick check.
 
 | task | DeepSeek KT, mean over setups | setups min-max |
 |---|---|---|
-| kt_booking | 0.60 | 0.50-1.00 |
-| kt_cache_render | 0.90 | 0.50-1.00 |
-| py_build | 0.90 | 0.50-1.00 |
-| py_patcher | 0.40 | 0.00-0.50 |
-| py_release | 0.50 | 0.00-1.00 |
-| py_scheduler | 0.80 | 0.50-1.00 |
-| py_splitter | 0.70 | 0.50-1.00 |
-| py_table | 0.50 | 0.00-1.00 |
-| sh_files | 0.20 | 0.00-0.50 |
-| sh_log_report | 0.40 | 0.00-1.00 |
-| sh_net | 0.60 | 0.00-1.00 |
-| sh_ops | 0.10 | 0.00-0.50 |
+| [kt_booking](tasks/36-joined-kt_booking.md) | 0.60 | 0.50-1.00 |
+| [kt_cache_render](tasks/30-joined-kt_cache_render.md) | 0.90 | 0.50-1.00 |
+| [py_build](tasks/37-joined-py_build.md) | 0.90 | 0.50-1.00 |
+| [py_patcher](tasks/31-joined-py_patcher.md) | 0.40 | 0.00-0.50 |
+| [py_release](tasks/32-joined-py_release.md) | 0.50 | 0.00-1.00 |
+| [py_scheduler](tasks/33-joined-py_scheduler.md) | 0.80 | 0.50-1.00 |
+| [py_splitter](tasks/38-joined-py_splitter.md) | 0.70 | 0.50-1.00 |
+| [py_table](tasks/39-joined-py_table.md) | 0.50 | 0.00-1.00 |
+| [sh_files](tasks/40-joined-sh_files.md) | 0.20 | 0.00-0.50 |
+| [sh_log_report](tasks/34-joined-sh_log_report.md) | 0.40 | 0.00-1.00 |
+| [sh_net](tasks/41-joined-sh_net.md) | 0.60 | 0.00-1.00 |
+| [sh_ops](tasks/35-joined-sh_ops.md) | 0.10 | 0.00-0.50 |
 
 ### Escalation simulation
 
@@ -223,11 +223,11 @@ solo seed's own attempt 2 on the same first attempts.
   fail); < +1: dropped, the retry message alone is enough.
 
 Result (Dec 6, 3 seeds): pass@2 22 / 25 / 23 against the solo seeds' own retries 21 / 23 / 23: +3 summed, paired
-+1.0 [-2.0, +4.0]. Gained 10 task-seeds, lost 7. Nearly every gain is a named fix in `review_after_tests`. sh_retry in
++1.0 [-2.0, +4.0]. Gained 10 task-seeds, lost 7. Nearly every gain is a named fix in `review_after_tests`. [sh_retry](tasks/27-small-sh_retry.md) in
 all three seeds ("getopts stops at the first non-option, `--` never consumed": the solo retry never found this). Also
-py_e_duration (concatenated `1h30m`), py_e_logstats (strip() empties a spaces-only message), py_semver_range (`~>`
-accepted), sh_csv_col (empty field flushed), py_expr_eval (`||` doesn't short-circuit), sh_access_log (mawk syntax
-error). The sh_rotate verdict was muddled. The 7 losses are tasks the solo retry happened to solve and V1's didn't
+[py_e_duration](tasks/09-small-py_e_duration.md) (concatenated `1h30m`), [py_e_logstats](tasks/12-small-py_e_logstats.md) (strip() empties a spaces-only message), [py_semver_range](tasks/18-small-py_semver_range.md) (`~>`
+accepted), [sh_csv_col](tasks/22-small-sh_csv_col.md) (empty field flushed), [py_expr_eval](tasks/13-small-py_expr_eval.md) (`||` doesn't short-circuit), [sh_access_log](tasks/21-small-sh_access_log.md) (mawk syntax
+error). The [sh_rotate](tasks/28-small-sh_rotate.md) verdict was muddled. The 7 losses are tasks the solo retry happened to solve and V1's didn't
 (py_e_duration lost in s2 and s3 after being gained in s1). That's temperature-1.0 retry noise, not the review's
 doing. Cost: ~15-20 s of Qwen3.8 per failing task.
 Rule: >= +1 with named fixes, so **V1 is kept as the cheap option** (review only when tests exist and fail). The gain

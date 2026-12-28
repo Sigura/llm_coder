@@ -18,7 +18,7 @@ pilot) had it off; none used writer rules or smoke. The devbox no longer gives t
 - **The smoke run is not worth its time (smoke off confirmed).** A run of one example the writer plans itself adds
   +0.3 tasks over the gate on Qwen3.8 at 1.6x the gate's time. On the default coder (DS + Qwen3.8 review) 3 seeds give
   19.3 / 26.3 / 0.970 vs no FF 19.7 / 27.0 / 0.988 at 1.45x the time, and its rewrites lose tasks every no-FF seed
-  solves (py_shell_split, sh_rotate). On the DS>DS pair +1.3 tasks at 1.8x the time, about 0.3 of it from FF. The
+  solves ([py_shell_split](tasks/19-small-py_shell_split.md), [sh_rotate](tasks/28-small-sh_rotate.md)). On the DS>DS pair +1.3 tasks at 1.8x the time, about 0.3 of it from FF. The
   writer's own expected output is unreliable: most smoke catches end in a "fix" toward a wrong expectation or are
   false alarms.
 - **Prevent the two big error classes in the prompt, check in the harness.** An apostrophe inside a single-quoted awk
@@ -181,31 +181,31 @@ pass@2 / quality, time. "FF changed" = attempts where a check failed and a fix t
 - The joined numbers move far more than FF can explain (DS + DeepSeek review: 11 vs 5 with 2 changed attempts), so
   joined-task rankings need more seeds before they mean anything.
 - DS + Qwen3.8 review + FF on joined: 6 of 6 vs 3 of 6 without FF; FF changed 4 attempts and 2 of them then
-  passed (sh_log_report attempt 2, sh_ops attempt 1; without FF sh_ops failed on a fixture parse error). py_release
+  passed ([sh_log_report](tasks/34-joined-sh_log_report.md) attempt 2, [sh_ops](tasks/35-joined-sh_ops.md) attempt 1; without FF sh_ops failed on a fixture parse error). [py_release](tasks/32-joined-py_release.md)
   passed on attempt 2 with no FF change, so that gain is run-to-run variation. 1.23x the time.
 - DS + Qwen3.8 review + FF on joined2: 5 of 6 vs 4 of 6 without FF, quality 0.991 vs 0.983, same time (218 vs 216
-  min). FF changed 1 attempt (py_table attempt 1, still failed; passed on attempt 2 as without FF). Gains py_splitter
-  and sh_files and the loss py_build (17/18) had no FF change: run-to-run variation. Pooled over the 12 joined tasks:
+  min). FF changed 1 attempt ([py_table](tasks/39-joined-py_table.md) attempt 1, still failed; passed on attempt 2 as without FF). Gains [py_splitter](tasks/38-joined-py_splitter.md)
+  and [sh_files](tasks/40-joined-sh_files.md) and the loss [py_build](tasks/37-joined-py_build.md) (17/18) had no FF change: run-to-run variation. Pooled over the 12 joined tasks:
   11 vs 7, quality 0.995 vs 0.962, 1.13x the time; 2 of the 4 extra solves come from FF fixes (sh_log_report, sh_ops),
   the rest is noise.
 - DS>DS pair + FF on joined: 4 of 6 vs 4 of 6 without FF; FF changed 2 attempts and neither then passed. py_release
   passed on attempt 2 only with FF and sh_log_report on attempt 2 only without FF, neither from an FF change:
   run-to-run variation; sh_ops failed with and without FF. 1.19x the time.
 - DS>DS pair + FF on joined2: 5 of 6 vs 5 of 6 without FF, pass@1 5 vs 3, quality 0.992 vs 0.964, 1.33x the time
-  (278 vs 209 min). FF changed 5 attempts and 3 then passed: sh_net attempt 1 (failed both attempts without FF), sh_files
-  attempt 1 (passed only on attempt 2 without FF) and kt_booking attempt 1 (passed first try without FF too). py_table
+  (278 vs 209 min). FF changed 5 attempts and 3 then passed: [sh_net](tasks/41-joined-sh_net.md) attempt 1 (failed both attempts without FF), sh_files
+  attempt 1 (passed only on attempt 2 without FF) and [kt_booking](tasks/36-joined-kt_booking.md) attempt 1 (passed first try without FF too). py_table
   failed both attempts (19/20) after passing on attempt 2 without FF, with no FF change on attempt 2: noise. Pooled over
   the 12 joined tasks: 9 vs 9, pass@1 6 vs 4, quality 0.985 vs 0.975, 1.24x the time; one solve (sh_net) comes from FF.
 - DS + Qwen3.8 review only on FF fail, 29 tasks: 21 / 27 / 0.981 in 279 min against the no-FF mean 19.7 / 27.0 /
   0.988 and smoke with review on every attempt 20 / 28 / 0.997 in 357 min. The reviewer ran on 12 attempts (those with
-  a failed check); FF changed 12 attempts, 2 fixes then passed (py_semver_range, sh_access_log), 3 attempts passed
-  although the check still failed (py_shell_split, sh_e_lowercase, sh_retry: false alarms). Same pass@2 as no FF, quality within noise, +9% time; it saves 22% of the
-  always-review smoke run's time but is not better than no FF. Failed: sh_rotate, sh_wordfreq.
+  a failed check); FF changed 12 attempts, 2 fixes then passed ([py_semver_range](tasks/18-small-py_semver_range.md), [sh_access_log](tasks/21-small-sh_access_log.md)), 3 attempts passed
+  although the check still failed ([py_shell_split](tasks/19-small-py_shell_split.md), [sh_e_lowercase](tasks/24-small-sh_e_lowercase.md), [sh_retry](tasks/27-small-sh_retry.md): false alarms). Same pass@2 as no FF, quality within noise, +9% time; it saves 22% of the
+  always-review smoke run's time but is not better than no FF. Failed: [sh_rotate](tasks/28-small-sh_rotate.md), [sh_wordfreq](tasks/29-small-sh_wordfreq.md).
 - DS + Qwen3.8 review only on FF fail on the 12 joined tasks: 5 vs 7 without FF and 11 with review on every attempt;
   pass@1 0 vs 3 and 4, quality 0.952 vs 0.962 and 0.995, 355 vs 492 and 558 min. Joined 2 of 6 (no FF 3, always-review
   6), joined2 3 of 6 (no FF 4, always-review 5). The checks failed on only 3 attempts, so the reviewer ran on 3 of 24
-  and the setup is close to DeepSeek alone (2 / 5 / 0.907 without FF). FF changed 3 attempts: py_patcher attempt 2
-  (fixed, passed; passed on attempt 2 without FF too) and py_build both attempts (still failed). Losses py_scheduler,
+  and the setup is close to DeepSeek alone (2 / 5 / 0.907 without FF). FF changed 3 attempts: [py_patcher](tasks/31-joined-py_patcher.md) attempt 2
+  (fixed, passed; passed on attempt 2 without FF too) and py_build both attempts (still failed). Losses [py_scheduler](tasks/33-joined-py_scheduler.md),
   kt_booking and the gain sh_files had no FF change: noise. Readout: on the 29 tasks it ties no FF at +9% time; on
   the joined tasks it is 2 under no FF (noise-sized) and 6 under always-review, because most of the review's fixes
   come on attempts whose checks pass. Gating the review on FF drops the review's value; don't use it.
@@ -219,15 +219,15 @@ pass@2 / quality, time. "FF changed" = attempts where a check failed and a fix t
   (same seed) 18 / 28 / 0.989 in 410 min and the no-FF matrix mean 19.7 / 27.0 / 0.988 (burnish no-FF seeds Nov 23-24:
   pass@2 29, 27, 26). The gate fired on
   0 of 38 attempts, so the difference is the rules text or seed noise. The 6 failures (py_semver_range, py_shell_split,
-  py_typed_load, sh_csv_col, sh_env_export, sh_rotate; 3 of them passed first try with the gate alone) are logic and
+  [py_typed_load](tasks/20-small-py_typed_load.md), [sh_csv_col](tasks/22-small-sh_csv_col.md), [sh_env_export](tasks/26-small-sh_env_export.md), sh_rotate; 3 of them passed first try with the gate alone) are logic and
   test-output errors, none of the quote-in-awk or Kotlin-escape kind the rules target. pass@2 23 is 3 under the lowest
   no-FF seed. Readout: the rules prevent nothing on DeepSeek (its gate-catchable share is ~6%) and may cost a few
   tasks; keep them Qwen-only.
 - Qwen3.8 + DeepSeek review + FF smoke, 29 tasks: 17 / 24 / 0.962 in 158 min against the no-FF mean 12.3 / 20.3 /
-  0.902 (seeds 21, 21, 19) in ~161 min. FF changed 13 attempts: 4 fixes then passed (kt_fix_money, kt_render,
-  py_expr_eval, sh_retry, all attempt 1), 3 fixes still failed, 5 attempts passed although the check still failed
+  0.902 (seeds 21, 21, 19) in ~161 min. FF changed 13 attempts: 4 fixes then passed ([kt_fix_money](tasks/01-small-kt_fix_money.md), [kt_render](tasks/03-small-kt_render.md),
+  [py_expr_eval](tasks/13-small-py_expr_eval.md), sh_retry, all attempt 1), 3 fixes still failed, 5 attempts passed although the check still failed
   (false alarms). Against seed 1 the run gains py_expr_eval (an FF fix; failed both attempts without FF),
-  py_e_logstats, py_semver_range, sh_csv_col and sh_e_lowercase (no FF change) and loses py_shell_split and
+  [py_e_logstats](tasks/12-small-py_e_logstats.md), py_semver_range, sh_csv_col and sh_e_lowercase (no FF change) and loses py_shell_split and
   sh_wordfreq (no FF change). kt_fix_money and kt_render passed on attempt 2 without FF, so FF moved them to pass@1.
   Readout: pass@2 is 3 over the best no-FF seed, but only 1 of those solves traces to FF, so most of the gap is
   seed noise; the pass@1 gain (+4.7) is partly FF (2-3 first-try passes). Same time: the checks are cheap next to
@@ -246,9 +246,9 @@ pass@1 / pass@2 / quality of the 6-task set; the 2-seed ranking is below the not
 | DS + Qwen3.8 review | 2 / 3 / 0.941, 276 min | 1 / 1 / 0.888, 209 min | 1 / 4 / 0.983, 216 min | 1 / 4 / 0.955, 209 min |
 | DS + Qwen3.8 review, compile gate only | 4 / 4 / 0.960, 254 min | 1 / 3 / 0.964, 247 min | 1 / 4 / 0.977, 177 min | 0 / 4 / 0.950, 166 min |
 
-- DeepSeek alone on joined, seed 2 vs seed 1: py_patcher and py_release now pass on attempt 2 and py_scheduler on
-  attempt 1 (all failed in seed 1); kt_cache_render passed on attempt 2 in seed 1 and fails both here; sh_log_report
-  passes on attempt 2 in both; sh_ops fails in both. 4 vs 2, with 4 of 6 tasks changing outcome between seeds:
+- DeepSeek alone on joined, seed 2 vs seed 1: [py_patcher](tasks/31-joined-py_patcher.md) and [py_release](tasks/32-joined-py_release.md) now pass on attempt 2 and [py_scheduler](tasks/33-joined-py_scheduler.md) on
+  attempt 1 (all failed in seed 1); [kt_cache_render](tasks/30-joined-kt_cache_render.md) passed on attempt 2 in seed 1 and fails both here; [sh_log_report](tasks/34-joined-sh_log_report.md)
+  passes on attempt 2 in both; [sh_ops](tasks/35-joined-sh_ops.md) fails in both. 4 vs 2, with 4 of 6 tasks changing outcome between seeds:
   smaller joined-set gaps are noise.
 - DS + DeepSeek review on joined, seed 2 vs seed 1: py_patcher now passes on attempt 2 and py_release first try (both
   failed in seed 1),
@@ -256,12 +256,12 @@ pass@1 / pass@2 / quality of the 6-task set; the 2-seed ranking is below the not
   Quality drops (0.904 vs 0.978) because the failing bash tasks score lower; 1.8x the time.
 - DS>DS pair on joined, seed 2 vs seed 1: 4 vs 4; py_release now passes on attempt 2, py_patcher fails both (passed
   on attempt 2 in seed 1); sh_log_report passes on attempt 2 in both; py_scheduler moves to attempt 1.
-- DeepSeek alone on joined2, seed 2 vs seed 1: 1 vs 3; kt_booking (first try in seed 1) and py_splitter (attempt 2)
-  now fail both attempts, py_build passes first try in both, the other three fail in both. Over the 12 joined tasks
+- DeepSeek alone on joined2, seed 2 vs seed 1: 1 vs 3; [kt_booking](tasks/36-joined-kt_booking.md) (first try in seed 1) and [py_splitter](tasks/38-joined-py_splitter.md) (attempt 2)
+  now fail both attempts, [py_build](tasks/37-joined-py_build.md) passes first try in both, the other three fail in both. Over the 12 joined tasks
   DeepSeek alone solves 5 in both seeds (2 + 3, then 4 + 1): each 6-task set moves by 2 between seeds while the
   12-task total stays put.
 - DS + DeepSeek review on joined2, seed 2 vs seed 1: 5 vs 3; kt_booking (attempt 2), py_build and py_splitter (first
-  try) now pass, sh_files (first try in seed 1) fails both; py_table and sh_net pass in both. Quality drops (0.895 vs
+  try) now pass, [sh_files](tasks/40-joined-sh_files.md) (first try in seed 1) fails both; [py_table](tasks/39-joined-py_table.md) and [sh_net](tasks/41-joined-sh_net.md) pass in both. Quality drops (0.895 vs
   0.939) because sh_files scores low. Over the 12 joined tasks: 9 in seed 2 vs 5 in seed 1, with no FF and the same
   setup. So a pooled 12-task gap of 4 can be pure seed noise; single-seed joined comparisons (including every Step 3
   joined cell) only count where an FF-changed attempt explains the difference, and setups are ranked on the 2-seed
@@ -308,7 +308,7 @@ attempts; min per solved = total time of both seeds / pooled pass@2. Sorted by p
 | DS + Qwen3.8 review | 2.5 | 6.0 | 0.942 | 7 / 5 | 12 | 37.9 | 76 |
 | DeepSeek alone | 2.0 | 5.0 | 0.923 | 5 / 5 | 10 | 19.7 | 47 |
 
-- Over both compile runs (24 task runs) the gate fired twice (sh_net s1, kt_cache_render s2), both fixed, neither
+- Over both compile runs (24 task runs) the gate fired twice ([sh_net](tasks/41-joined-sh_net.md) s1, [kt_cache_render](tasks/30-joined-kt_cache_render.md) s2), both fixed, neither
   then passed on that attempt: the compile runs behave as two more no-FF seeds of DS + Qwen3.8 review. Over all four runs
   that setup solves 7, 5, 8, 7 of 12 (mean 6.75, quality 0.952), three quarters of a task below the pair (7.5) and a
   quarter below DS + DeepSeek review (7.0).
@@ -350,35 +350,35 @@ anyway, so most smoke catches are false alarms that cost a full rewrite. A judge
 | DS>DS pair | compile s2 | 22 / 25 / 0.966 | 289 min | 1 | 1 | 0 |
 
 - DS>DS pair smoke-judged s1: the judge said "expectation wrong" on 7 of 16 smoke mismatches (44%); 5 of those 7
-  attempts passed the hidden tests (judge right, no rewrite), 2 failed (py_fix_merge_intervals attempt 1, sh_wordfreq
-  attempt 1). Code-wrong verdicts led to 4 fixes and 3 then passed (sh_access_log attempt 2, sh_env_export and sh_retry
+  attempts passed the hidden tests (judge right, no rewrite), 2 failed ([py_fix_merge_intervals](tasks/15-small-py_fix_merge_intervals.md) attempt 1, [sh_wordfreq](tasks/29-small-sh_wordfreq.md)
+  attempt 1). Code-wrong verdicts led to 4 fixes and 3 then passed ([sh_access_log](tasks/21-small-sh_access_log.md) attempt 2, [sh_env_export](tasks/26-small-sh_env_export.md) and [sh_retry](tasks/27-small-sh_retry.md)
   attempt 1). Against smoke s1: pass@2 26 vs 26, failed checks 10 vs 20, false alarms 1 vs 4, 0.84x the time (both
   shared KT). Ten tasks changed marks against smoke s1, nearly all attempt shifts with no FF change (gains
-  py_e_logstats, py_typed_load; losses py_expr_eval, py_fix_merge_intervals): noise. Readout: judging halves the
+  [py_e_logstats](tasks/12-small-py_e_logstats.md), [py_typed_load](tasks/20-small-py_typed_load.md); losses [py_expr_eval](tasks/13-small-py_expr_eval.md), py_fix_merge_intervals): noise. Readout: judging halves the
   checks that trigger a rewrite at no loss in score; smoke seeds 2-3 decide whether either beats no FF.
 - DS>DS pair smoke s2: 21 / 28 / 0.986 in 442 min, 2 over the best no-FF seed (pass@2 26, 26, 25). FF changed 7
-  attempts: 2 fixes then passed (kt_tokens, sh_e_lowercase, both attempt 1, both tasks passed in every no-FF seed), 2
-  false alarms (py_typed_load, sh_retry), 3 still failed (sh_e_ext_count attempt 1, sh_rotate both attempts). The only
-  failure, sh_rotate, passed in all three no-FF seeds; the tasks that failed without FF (py_semver_range,
+  attempts: 2 fixes then passed ([kt_tokens](tasks/04-small-kt_tokens.md), [sh_e_lowercase](tasks/24-small-sh_e_lowercase.md), both attempt 1, both tasks passed in every no-FF seed), 2
+  false alarms (py_typed_load, sh_retry), 3 still failed ([sh_e_ext_count](tasks/23-small-sh_e_ext_count.md) attempt 1, [sh_rotate](tasks/28-small-sh_rotate.md) both attempts). The only
+  failure, sh_rotate, passed in all three no-FF seeds; the tasks that failed without FF ([py_semver_range](tasks/18-small-py_semver_range.md),
   sh_access_log, py_e_logstats and others) passed here with no FF change. So the +2 is seed noise, not FF. Smoke over
   2 seeds: 20.5 / 27.0 / 0.983 vs no FF 19.7 / 25.7 / 0.971; seed 3 pending.
 - DS>DS pair compile s1: 15 / 21 / 0.925 in 326 min (11.2 min/task) vs no FF 19.7 / 25.7 / 0.971 (pass@2 26, 26, 25;
   220-330 min). The gate ran on all 43 attempts and passed every one, so FF changed nothing and the -4.7 is seed noise
   (or KT load: it shared KT with lane a throughout). Losses on tasks that passed in all three no-FF seeds:
-  py_async_limit, sh_csv_col, sh_e_lowercase, sh_rotate; gains py_e_duration, py_semver_range, sh_wordfreq. With smoke
+  [py_async_limit](tasks/06-small-py_async_limit.md), [sh_csv_col](tasks/22-small-sh_csv_col.md), sh_e_lowercase, sh_rotate; gains [py_e_duration](tasks/09-small-py_e_duration.md), py_semver_range, sh_wordfreq. With smoke
   s2 at 28 on the same setup, the pair's seed spread on 29 tasks is now 21-28, wider than the 25-26 of the no-FF seeds.
   Readout: on DeepSeek the compile gate is a no-op (0 fires here, 0 of 40 on DS + Qwen3.8 review); compile s2 below.
 - DS>DS pair compile s2: 22 / 25 / 0.966 in 289 min (10.0 min/task) vs no FF 19.7 / 25.7 / 0.971. The gate fired once
-  (kt_render attempt 1, a Kotlin unresolved reference `asList`, fixed, then passed; kt_render passed in all three no-FF
+  ([kt_render](tasks/03-small-kt_render.md) attempt 1, a Kotlin unresolved reference `asList`, fixed, then passed; kt_render passed in all three no-FF
   seeds anyway). Against compile s1 (21) it gains py_async_limit, py_typed_load, sh_access_log, sh_csv_col,
-  sh_e_lowercase, sh_env_export and sh_rotate and loses py_ini_interp, py_semver_range and sh_e_ext_count, none of them
+  sh_e_lowercase, sh_env_export and sh_rotate and loses [py_ini_interp](tasks/17-small-py_ini_interp.md), py_semver_range and sh_e_ext_count, none of them
   with a gate fire: seed noise. Compile over 2 seeds: 18.5 / 23.0 / 0.946 vs no FF 19.7 / 25.7 / 0.971 and smoke
   20.5 / 27.0 / 0.983, at 1.2x the no-FF time (both shared KT). Readout: on the pair the gate fires on 1 of ~85
   attempts and changes no task outcome; the 2.7 pass@2 gap to no FF is seed noise (single pair seeds span 21-28).
 - DS>DS pair smoke s3: 20 / 27 / 0.979 in 413 min (14.2 min/task) vs no FF 19.7 / 25.7 / 0.971. Smoke failed on 11
   attempts (27 failed checks): 2 fixes then passed (sh_access_log attempt 1, a task that failed in 2 of 3 no-FF seeds;
   sh_csv_col attempt 2), 1 fix still failed (py_expr_eval attempt 1, passed on attempt 2), 5 false alarms (the check
-  still failed but the attempt passed: py_fix_merge_intervals, sh_e_lowercase attempt 2, sh_e_replace, sh_retry,
+  still failed but the attempt passed: py_fix_merge_intervals, sh_e_lowercase attempt 2, [sh_e_replace](tasks/25-small-sh_e_replace.md), sh_retry,
   sh_rotate), 3 still failed (py_typed_load, sh_csv_col and sh_e_lowercase attempt 1). Other gains over the no-FF
   seeds (py_e_logstats, sh_wordfreq first try) have no FF change behind them. Smoke over 3 seeds: 20.3 / 27.0 / 0.980
   vs no FF 19.7 / 25.7 / 0.971, at 474 vs ~260 min per run (1.8x, both shared KT). FF fixes then passed: 1, 2, 2 (5
@@ -389,10 +389,10 @@ anyway, so most smoke catches are false alarms that cost a full rewrite. A judge
   task at 1.8x the time; judged smoke (failed checks 10 vs 20 in seed 1) is the cheaper form if an extra check runs.
 - DS + Qwen3.8 review smoke s2: 20 / 27 / 0.969 in 356 min (12.3 min/task) vs no FF 19.7 / 27.0 / 0.988 (pass@2 29,
   26, 26; 215-295 min). FF changed 9 attempts and none then passed: 4 fixes still failed the tests on that attempt
-  (py_expr_eval, py_grid_route, sh_access_log, and sh_csv_col after a compile-gate fix, all attempt 1, all passed on
+  (py_expr_eval, [py_grid_route](tasks/16-small-py_grid_route.md), sh_access_log, and sh_csv_col after a compile-gate fix, all attempt 1, all passed on
   attempt 2), 3 false alarms (sh_e_ext_count, sh_e_lowercase, sh_env_export: check still failed, tests passed), and
   sh_rotate failed both attempts with the check failing after each fix (it passed in all three no-FF seeds). The other
-  failure, py_e_flatten, failed in 1 of 3 no-FF seeds and had no FF change. Smoke over 2 seeds: 20.0 / 27.5 / 0.983 vs
+  failure, [py_e_flatten](tasks/11-small-py_e_flatten.md), failed in 1 of 3 no-FF seeds and had no FF change. Smoke over 2 seeds: 20.0 / 27.5 / 0.983 vs
   no FF 19.7 / 27.0 / 0.988 at 1.4x the time; FF fixes then passed 2 and 0. Readout: the seed-1 0.997 was seed noise.
   Smoke missed the "keep it" bar (>= 0.995 on every seed) on seed 2, so "compile on, smoke off" holds for the default
   coder; seed 3 only sizes the gap.
@@ -404,9 +404,9 @@ anyway, so most smoke catches are false alarms that cost a full rewrite. A judge
   Readout: on DS + Qwen3.8 review the gate is a free no-op (233 min here, inside the no-FF 215-295 min when KT is not
   shared); keep it on for the writers it helps (Qwen3.8) and for the rare DeepSeek syntax slip.
 - DS + Qwen3.8 review smoke s3: 18 / 24 / 0.946 in 404 min (13.9 min/task), the worst run of the setup (no FF pass@2
-  29, 26, 26). FF changed 17 attempts (43 failed checks) and 3 then passed: kt_fix_money and py_e_duration attempt 1
-  (each first-try in 1 of 3 no-FF seeds) and py_cron_next attempt 2 (first-try in all 3 no-FF seeds, so no gain). 5
-  false alarms (py_async_limit, py_ini_interp, sh_e_ext_count, sh_e_lowercase, sh_e_replace). Failures: py_shell_split
+  29, 26, 26). FF changed 17 attempts (43 failed checks) and 3 then passed: [kt_fix_money](tasks/01-small-kt_fix_money.md) and py_e_duration attempt 1
+  (each first-try in 1 of 3 no-FF seeds) and [py_cron_next](tasks/07-small-py_cron_next.md) attempt 2 (first-try in all 3 no-FF seeds, so no gain). 5
+  false alarms (py_async_limit, py_ini_interp, sh_e_ext_count, sh_e_lowercase, sh_e_replace). Failures: [py_shell_split](tasks/19-small-py_shell_split.md)
   (first-try in all 3 no-FF seeds; the smoke fix on attempt 1 still failed, attempt 2 ended in an IndentationError after
   72 min), sh_rotate (passed in all 3 no-FF seeds; attempt 2 a reply without a code block, as in s2 it failed both
   attempts), py_semver_range, py_expr_eval and sh_retry (each failed in at least one no-FF seed). Smoke over 3 seeds:
@@ -419,7 +419,7 @@ anyway, so most smoke catches are false alarms that cost a full rewrite. A judge
   to a fix (14 failed checks vs 20, 21, 43 in smoke s1-s3). FF fixes then passed 5: kt_fix_money and sh_access_log
   attempt 1 (first-try in 1 of 3 no-FF seeds), py_fix_merge_intervals (2 of 3), py_grid_route attempt 1 and sh_rotate
   attempt 2 (all 3 no-FF seeds, no gain); 1 false alarm. The judge was right on 4 of 10 (the attempt passed:
-  py_apply_patch, py_grid_route, sh_e_lowercase, sh_retry attempt 2) and let 6 failing attempts through, among them
+  [py_apply_patch](tasks/05-small-py_apply_patch.md), py_grid_route, sh_e_lowercase, sh_retry attempt 2) and let 6 failing attempts through, among them
   the three lost tasks sh_e_ext_count, sh_e_replace and sh_env_export (both attempts), which every no-FF seed solved.
   Readout: judging cuts the rewrites and the time (1.16x no FF vs 1.45x for smoke) and the pass@1 22 is the best of
   the setup, but pass@2 and quality stay below no FF; on this setup the judge is a coin flip (4 of 10 vs 5 of 7 on
@@ -486,19 +486,19 @@ What may change in the recommendations (written Nov 29; the outcomes above settl
    (`<tool_call><function=Bash>cat /app/solution.py`) with no tools available: 11 attempts without a code block.
    Prompts and CLAUDE.md/AGENTS.md files should name the check command only where the agent can run it; otherwise
    the harness (a gate, a Claude Code hook) runs it.
-6. **Python failures are logic errors.** 85% of failing Python attempts run and return wrong answers; py_apply_patch,
-   py_expr_eval and py_shell_split fail for Qwen3.8 in every seed and mode. Only tests catch these (tests first gave
+6. **Python failures are logic errors.** 85% of failing Python attempts run and return wrong answers; [py_apply_patch](tasks/05-small-py_apply_patch.md),
+   [py_expr_eval](tasks/13-small-py_expr_eval.md) and [py_shell_split](tasks/19-small-py_shell_split.md) fail for Qwen3.8 in every seed and mode. Only tests catch these (tests first gave
    Qwen3.8 +4-5 first-attempt solves in the matrix).
 7. **Seed noise is large.** Qwen3.8 off moved 15 → 16 → 13 pass@2 and 13 → 9 → 5 pass@1 between seeds; single-seed
    comparisons of 1-3 tasks are not evidence. On the 12 joined tasks one setup moves by up to 4 between seeds
    (DS + DeepSeek review 5 vs 9, no FF).
 8. **A fixed compile error is not yet a pass on DeepSeek.** The gate fired on 2 of 30 joined-task attempts of DS +
-   Qwen3.8 review (sh_net, kt_cache_render); both were fixed and both still failed the tests on that attempt, then
+   Qwen3.8 review ([sh_net](tasks/41-joined-sh_net.md), [kt_cache_render](tasks/30-joined-kt_cache_render.md)); both were fixed and both still failed the tests on that attempt, then
    passed on attempt 2. DeepSeek's failures are logic, not syntax.
 9. **Judging the writer's expectation cuts rewrites but not mistakes.** A judge on smoke mismatches said "expectation
    wrong" on 7 of 16 (pair) and 10 of 19 (default) and was right on 5 and 4 of them; failed checks fell from 20 to 10
-   (pair) and from 20-43 to 14 (default), but on the default it cleared failing attempts of sh_e_ext_count,
-   sh_e_replace and sh_env_export, which every no-FF seed solves. A model judging its own predicted output is about
+   (pair) and from 20-43 to 14 (default), but on the default it cleared failing attempts of [sh_e_ext_count](tasks/23-small-sh_e_ext_count.md),
+   [sh_e_replace](tasks/25-small-sh_e_replace.md) and [sh_env_export](tasks/26-small-sh_env_export.md), which every no-FF seed solves. A model judging its own predicted output is about
    as reliable as the prediction.
 10. **Smoke off confirmed.** On the default coder smoke over 3 seeds is 19.3 / 26.3 / 0.970 vs no FF 19.7 / 27.0 /
     0.988 at 1.45x the time; FF fixes that then passed: 2, 0, 3, of which only 1-2 are on tasks the no-FF seeds miss

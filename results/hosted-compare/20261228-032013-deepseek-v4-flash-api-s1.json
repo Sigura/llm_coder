@@ -1,0 +1,677 @@
+{
+ "args": {
+  "url": "https://api.deepseek.com",
+  "model": "deepseek-v4-flash",
+  "label": "deepseek-v4-flash-api-s1",
+  "tasks": "*",
+  "exclude": null,
+  "task_dir": "/home/sigura/llm_coder/llm/worktrees/burnish-stream/eval/coding/tasks",
+  "langs": "python,bash,kotlin",
+  "attempts": 2,
+  "seed": 1,
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "top_k": null,
+  "min_p": null,
+  "presence_penalty": null,
+  "repeat_penalty": null,
+  "max_tokens": 32768,
+  "review_url": null,
+  "review_model": null,
+  "review_think": false,
+  "review_max_tokens": 600,
+  "review_temperature": 0.2,
+  "feedback": "off",
+  "feedback_rounds": 2,
+  "feedback_before_review": false,
+  "review_when": "always",
+  "replay_first": null,
+  "replay_attempts": 1,
+  "keep_best": false,
+  "logprobs_from": 0,
+  "visible_tests": null,
+  "test_report": false,
+  "feedback_extra": null,
+  "replay_draft": false,
+  "review_extra": null,
+  "review_marks": 0,
+  "test_draft": false,
+  "fresh_start": false,
+  "regressed_tests": false,
+  "probe_url": null,
+  "probe_model": null,
+  "probe_key_file": null,
+  "probe_count": 8,
+  "probe_max_tokens": 3000,
+  "out_dir": "/home/sigura/llm_coder/results/hosted-compare",
+  "system_extra": null,
+  "review_placebo": false,
+  "context_pad": 0,
+  "pad_dir": null,
+  "repeat_prompt": null,
+  "pad_prompt": null,
+  "think_retry": false,
+  "meta": [
+   "engine=hosted-api"
+  ],
+  "no_think": false,
+  "key_file": null,
+  "review_key_file": null,
+  "stream": true,
+  "ref": false,
+  "rescore": null
+ },
+ "meta": {
+  "started": "2026-12-28 02:22:00",
+  "engine": "hosted-api",
+  "server": {
+   "url": "https://api.deepseek.com",
+   "/props": "error: HTTP Error 404: Not Found",
+   "/get_server_info": "error: HTTP Error 404: Not Found",
+   "/v1/models": [
+    "deepseek-flash",
+    "deepseek-v4-pro"
+   ]
+  },
+  "tools": {
+   "python3": "Python 3.15.2 (/home/sigura/.devbox/conda/envs/llm_coder/bin/python3)",
+   "bash": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu) (/usr/bin/bash)",
+   "awk": "mawk 1.3.4 20240123 (/usr/bin/awk)",
+   "kotlinc": "info: kotlinc-jvm 2.4.255-SNAPSHOT (JRE 21.0.10-internal-adhoc.rattler.src) (/home/sigura/.devbox/conda/envs/llm_coder/bin/kotlinc)",
+   "java": "openjdk version \"21.0.10-internal\" 2026-01-20 (/home/sigura/.devbox/conda/envs/llm_coder/bin/java)",
+   "node": "v22.24.0 (/usr/bin/node)",
+   "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0 (/usr/bin/gcc)",
+   "g++": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0 (/usr/bin/g++)",
+   "glslangValidator": "Glslang Version: 11:15.1.0 (/usr/bin/glslangValidator)"
+  },
+  "resumed": [
+   "2026-12-28 03:03:11 after 22 tasks"
+  ]
+ },
+ "summary": {
+  "all": {
+   "tasks": 29,
+   "pass@1": 22,
+   "pass@2": 26,
+   "tests@1": 22.0,
+   "tests@2": 26.56,
+   "final_pass": 26,
+   "final_tests": 26.56,
+   "capped": 9,
+   "seconds": 3262.6,
+   "completion_tokens": 703949
+  },
+  "kotlin": {
+   "tasks": 4,
+   "pass@1": 4,
+   "pass@2": 4,
+   "tests@1": 4.0,
+   "tests@2": 4.0,
+   "final_pass": 4,
+   "final_tests": 4.0,
+   "capped": 0,
+   "seconds": 99.9,
+   "completion_tokens": 28297
+  },
+  "python": {
+   "tasks": 16,
+   "pass@1": 13,
+   "pass@2": 14,
+   "tests@1": 13.0,
+   "tests@2": 14.0,
+   "final_pass": 14,
+   "final_tests": 14.0,
+   "capped": 5,
+   "seconds": 1834.8,
+   "completion_tokens": 371133
+  },
+  "bash": {
+   "tasks": 9,
+   "pass@1": 5,
+   "pass@2": 8,
+   "tests@1": 5.0,
+   "tests@2": 8.56,
+   "final_pass": 8,
+   "final_tests": 8.56,
+   "capped": 4,
+   "seconds": 1327.9,
+   "completion_tokens": 304519
+  }
+ },
+ "results": [
+  {
+   "id": "kt_fix_money",
+   "lang": "kotlin",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "7/7 passed",
+     "seconds": 34.3,
+     "completion_tokens": 9578,
+     "prompt_tokens": 586,
+     "reply": "```kotlin\nimport java.math.BigDecimal\nimport java.math.BigInteger\nimport java.math.RoundingMode\n\nclass Ledger {\n    private val balances = HashMap<String, BigDecimal>()\n    private val log = HashMap<String, MutableList<BigDecimal>>()\n\n    fun openAccount(id: String, initial: BigDecimal = BigDecimal.ZERO) {\n        if (balances.containsKey(id)) {\n            throw IllegalArgumentException(\"account '$id' already exists\")\n        }\n        val amount = normalize(initial, allowZero = true)\n        balances[id] = amount\n        log[id] = mutableListOf()\n    }\n\n    fun balance(id: String): BigDecimal =\n        balances[id] ?: throw NoSuchElementException(\"unknown account '$id'\")\n\n    fun transfer(from: String, to: String, amount: BigDecimal) {\n        val value = normalize(amount, allowZero = false)\n\n        val fromBalance = balances[from]\n            ?: throw NoSuchElementException(\"unknown account '$from'\")\n        if (!balances.containsKey(to)) {\n            throw NoSuchElementException(\"unknown account '$to'\")\n        }\n        if (fromBalance < value) {\n            throw IllegalStateException(\"insufficient funds\")\n        }\n\n        balances[from] = fromBalance.subtract(value)\n        balances[to] = balances.getValue(to).add(value)\n\n        log.getValue(from).add(value.negate())\n        log.getValue(to).add(value)\n    }\n\n    fun history(id: String): List<BigDecimal> {\n        val entries = log[id]\n            ?: throw NoSuchElementException(\"unknown account '$id'\")\n        return entries.map { it }\n    }\n\n    companion object {\n        fun split(total: BigDecimal, n: Int): List<BigDecimal> {\n            if (n <= 0) {\n                throw IllegalArgumentException(\"n must be positive\")\n            }\n\n            val value = normalize(total, allowZero = false)\n            val cents = value.unscaledValue()\n            val divisor = BigInteger.valueOf(n.toLong())\n\n            val baseCents = cents.divide(divisor)\n            val remainder = cents.remainder(divisor).toInt()\n            val base = BigDecimal(baseCents, 2)\n            val oneCent = BigDecimal(\"0.01\")\n\n            return List(n) { index ->\n                if (index < remainder) base.add(oneCent) else base\n            }\n        }\n\n        private fun normalize(amount: BigDecimal, allowZero: Boolean): BigDecimal {\n            if (amount.scale() > 2) {\n                throw IllegalArgumentException(\"amount must have at most 2 decimal places\")\n            }\n\n            val normalized = try {\n                amount.setScale(2, RoundingMode.UNNECESSARY)\n            } catch (e: ArithmeticException) {\n                throw IllegalArgumentException(\"amount must have at most 2 decimal places\", e)\n            }\n\n            if (normalized.signum() < 0 || (!allowZero && normalized.signum() == 0)) {\n                val message = if (allowZero) {\n                    \"amount must not be negative\"\n                } else {\n                    \"amount must be positive\"\n                }\n                throw IllegalArgumentException(message)\n            }\n\n            return normalized\n        }\n    }\n}\n```",
+     "cached_tokens": 384
+    }
+   ]
+  },
+  {
+   "id": "kt_lru",
+   "lang": "kotlin",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "9/9 passed",
+     "seconds": 8.6,
+     "completion_tokens": 2078,
+     "prompt_tokens": 353,
+     "reply": "```kotlin\nclass LruCache<K, V>(\n    val capacity: Int,\n    private val onEvict: (K, V) -> Unit = { _, _ -> }\n) {\n    init {\n        require(capacity >= 1) { \"capacity must be at least 1\" }\n    }\n\n    private val entries = LinkedHashMap<K, V>()\n\n    val size: Int\n        get() = entries.size\n\n    operator fun get(key: K): V? {\n        if (!entries.containsKey(key)) return null\n\n        val value = entries.getValue(key)\n        entries.remove(key)\n        entries[key] = value\n        return value\n    }\n\n    operator fun set(key: K, value: V) {\n        entries.remove(key)\n        entries[key] = value\n\n        if (entries.size > capacity) {\n            val iterator = entries.entries.iterator()\n            val evicted = iterator.next()\n            iterator.remove()\n            onEvict(evicted.key, evicted.value)\n        }\n    }\n\n    fun remove(key: K): V? = entries.remove(key)\n\n    fun keys(): List<K> = entries.keys.toList()\n\n    operator fun contains(key: K): Boolean = entries.containsKey(key)\n}\n```",
+     "cached_tokens": 0
+    }
+   ]
+  },
+  {
+   "id": "kt_render",
+   "lang": "kotlin",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "8/8 passed",
+     "seconds": 30.0,
+     "completion_tokens": 8742,
+     "prompt_tokens": 415,
+     "reply": "```kotlin\nfun toJson(value: Any?, indent: Int = 0): String {\n    val sb = StringBuilder()\n    appendJson(sb, value, indent, 0)\n    return sb.toString()\n}\n\nprivate const val HEX_DIGITS = \"0123456789abcdef\"\n\nprivate fun appendJson(sb: StringBuilder, value: Any?, indent: Int, level: Int) {\n    when (value) {\n        null -> sb.append(\"null\")\n        is Boolean -> sb.append(if (value) \"true\" else \"false\")\n        is String -> appendJsonString(sb, value)\n        is Int -> sb.append(value.toString())\n        is Long -> sb.append(value.toString())\n        is Double -> {\n            if (!value.isFinite()) {\n                throw IllegalArgumentException(\"Non-finite Double values are not supported\")\n            }\n            sb.append(value.toString())\n        }\n        is Float -> {\n            if (!value.isFinite()) {\n                throw IllegalArgumentException(\"Non-finite Float values are not supported\")\n            }\n            sb.append(value.toString())\n        }\n        is Enum<*> -> appendJsonString(sb, value.name)\n        is Map<*, *> -> appendMap(sb, value, indent, level)\n        is List<*> -> appendList(sb, value, indent, level)\n        is Array<*> -> appendArray(sb, value, indent, level)\n        else -> throw IllegalArgumentException(\"Unsupported type: ${value!!.javaClass.name}\")\n    }\n}\n\nprivate fun appendMap(sb: StringBuilder, map: Map<*, *>, indent: Int, level: Int) {\n    if (map.isEmpty()) {\n        sb.append(\"{}\")\n        return\n    }\n\n    val pretty = indent > 0\n    sb.append('{')\n\n    var first = true\n    for ((key, mapValue) in map) {\n        if (key !is String) {\n            throw IllegalArgumentException(\"Map keys must be String\")\n        }\n\n        if (!first) {\n            sb.append(',')\n        }\n        first = false\n\n        if (pretty) {\n            sb.append('\\n')\n            appendIndent(sb, indent, level + 1)\n        }\n\n        appendJsonString(sb, key)\n        sb.append(':')\n        if (pretty) {\n            sb.append(' ')\n        }\n        appendJson(sb, mapValue, indent, level + 1)\n    }\n\n    if (pretty) {\n        sb.append('\\n')\n        appendIndent(sb, indent, level)\n    }\n    sb.append('}')\n}\n\nprivate fun appendList(sb: StringBuilder, list: List<*>, indent: Int, level: Int) {\n    if (list.isEmpty()) {\n        sb.append(\"[]\")\n        return\n    }\n\n    val pretty = indent > 0\n    sb.append('[')\n\n    var first = true\n    for (item in list) {\n        if (!first) {\n            sb.append(',')\n        }\n        first = false\n\n        if (pretty) {\n            sb.append('\\n')\n            appendIndent(sb, indent, level + 1)\n        }\n        appendJson(sb, item, indent, level + 1)\n    }\n\n    if (pretty) {\n        sb.append('\\n')\n        appendIndent(sb, indent, level)\n    }\n    sb.append(']')\n}\n\nprivate fun appendArray(sb: StringBuilder, array: Array<*>, indent: Int, level: Int) {\n    if (array.size == 0) {\n        sb.append(\"[]\")\n        return\n    }\n\n    val pretty = indent > 0\n    sb.append('[')\n\n    var first = true\n    for (item in array) {\n        if (!first) {\n            sb.append(',')\n        }\n        first = false\n\n        if (pretty) {\n            sb.append('\\n')\n            appendIndent(sb, indent, level + 1)\n        }\n        appendJson(sb, item, indent, level + 1)\n    }\n\n    if (pretty) {\n        sb.append('\\n')\n        appendIndent(sb, indent, level)\n    }\n    sb.append(']')\n}\n\nprivate fun appendIndent(sb: StringBuilder, indent: Int, level: Int) {\n    val count = indent * level\n    for (i in 0 until count) {\n        sb.append(' ')\n    }\n}\n\nprivate fun appendJsonString(sb: StringBuilder, value: String) {\n    sb.append('\"')\n    for (ch in value) {\n        when (ch) {\n            '\"' -> sb.append(\"\\\\\\\"\")\n            '\\\\' -> sb.append(\"\\\\\\\\\")\n            '\\u0008' -> sb.append(\"\\\\b\")\n            '\\u000C' -> sb.append(\"\\\\f\")\n            '\\n' -> sb.append(\"\\\\n\")\n            '\\r' -> sb.append(\"\\\\r\")\n            '\\t' -> sb.append(\"\\\\t\")\n            else -> {\n                if (ch.code < 0x20) {\n                    sb.append(\"\\\\u00\")\n                    sb.append(HEX_DIGITS[ch.code shr 4])\n                    sb.append(HEX_DIGITS[ch.code and 0x0f])\n                } else {\n                    sb.append(ch)\n                }\n            }\n        }\n    }\n    sb.append('\"')\n}\n```",
+     "cached_tokens": 0
+    }
+   ]
+  },
+  {
+   "id": "kt_tokens",
+   "lang": "kotlin",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "8/8 passed",
+     "seconds": 27.0,
+     "completion_tokens": 7899,
+     "prompt_tokens": 523,
+     "reply": "```kotlin\nsealed class Token {\n    abstract val pos: Int  // 0-based index of the token's first character\n    data class Ident(val name: String, override val pos: Int) : Token()\n    data class Str(val value: String, override val pos: Int) : Token()\n    data class Num(val value: Double, override val pos: Int) : Token()\n    data class Op(val symbol: String, override val pos: Int) : Token()\n    data class Paren(val open: Boolean, override val pos: Int) : Token()\n}\n\nclass TokenizeException(message: String, val pos: Int) : Exception(message)\n\nfun tokenize(input: String): List<Token> {\n    val tokens = mutableListOf<Token>()\n    var i = 0\n    val length = input.length\n\n    fun isIdentStart(ch: Char): Boolean =\n        ch in 'A'..'Z' || ch in 'a'..'z' || ch == '_'\n\n    fun isIdentPart(ch: Char): Boolean =\n        isIdentStart(ch) || ch in '0'..'9' || ch == '.'\n\n    fun isDigit(ch: Char): Boolean = ch in '0'..'9'\n\n    fun minusAllowed(): Boolean {\n        val previous = tokens.lastOrNull() ?: return true\n        return previous is Token.Op ||\n            (previous is Token.Paren && previous.open)\n    }\n\n    while (i < length) {\n        val ch = input[i]\n\n        when {\n            ch == ' ' || ch == '\\t' || ch == '\\n' -> {\n                i++\n            }\n\n            isIdentStart(ch) -> {\n                val start = i\n                i++\n                while (i < length && isIdentPart(input[i])) {\n                    i++\n                }\n                tokens.add(Token.Ident(input.substring(start, i), start))\n            }\n\n            isDigit(ch) || ch == '-' -> {\n                val start = i\n\n                if (ch == '-') {\n                    if (!minusAllowed()) {\n                        throw TokenizeException(\"Unexpected '-' at position $start\", start)\n                    }\n                    if (i + 1 >= length || !isDigit(input[i + 1])) {\n                        throw TokenizeException(\"Malformed number at position $start\", start)\n                    }\n                    i++\n                }\n\n                while (i < length && isDigit(input[i])) {\n                    i++\n                }\n\n                if (i < length && input[i] == '.') {\n                    if (i + 1 >= length || !isDigit(input[i + 1])) {\n                        throw TokenizeException(\"Malformed number at position $start\", start)\n                    }\n                    i++\n                    while (i < length && isDigit(input[i])) {\n                        i++\n                    }\n                }\n\n                val text = input.substring(start, i)\n                val value = text.toDoubleOrNull()\n                    ?: throw TokenizeException(\"Malformed number at position $start\", start)\n                tokens.add(Token.Num(value, start))\n            }\n\n            ch == '\"' || ch == '\\'' -> {\n                val start = i\n                val quote = ch\n                i++\n                val value = StringBuilder()\n                var terminated = false\n\n                while (i < length) {\n                    val current = input[i]\n                    when {\n                        current == quote -> {\n                            i++\n                            terminated = true\n                            break\n                        }\n\n                        current == '\\\\' -> {\n                            if (i + 1 >= length) {\n                                throw TokenizeException(\n                                    \"Unterminated string at position $start\",\n                                    start\n                                )\n                            }\n                            val escaped = input[i + 1]\n                            if (escaped == 'n') {\n                                value.append('\\n')\n                            } else {\n                                value.append(escaped)\n                            }\n                            i += 2\n                        }\n\n                        else -> {\n                            value.append(current)\n                            i++\n                        }\n                    }\n                }\n\n                if (!terminated) {\n                    throw TokenizeException(\n                        \"Unterminated string at position $start\",\n                        start\n                    )\n                }\n\n                tokens.add(Token.Str(value.toString(), start))\n            }\n\n            ch == '(' -> {\n                tokens.add(Token.Paren(true, i))\n                i++\n            }\n\n            ch == ')' -> {\n                tokens.add(Token.Paren(false, i))\n                i++\n            }\n\n            ch == '=' -> {\n                if (i + 1 < length && input[i + 1] == '=') {\n                    tokens.add(Token.Op(\"==\", i))\n                    i += 2\n                } else {\n                    throw TokenizeException(\"Unexpected '=' at position $i\", i)\n                }\n            }\n\n            ch == '!' -> {\n                if (i + 1 < length && input[i + 1] == '=') {\n                    tokens.add(Token.Op(\"!=\", i))\n                    i += 2\n                } else {\n                    tokens.add(Token.Op(\"!\", i))\n                    i++\n                }\n            }\n\n            ch == '<' -> {\n                if (i + 1 < length && input[i + 1] == '=') {\n                    tokens.add(Token.Op(\"<=\", i))\n                    i += 2\n                } else {\n                    tokens.add(Token.Op(\"<\", i))\n                    i++\n                }\n            }\n\n            ch == '>' -> {\n                if (i + 1 < length && input[i + 1] == '=') {\n                    tokens.add(Token.Op(\">=\", i))\n                    i += 2\n                } else {\n                    tokens.add(Token.Op(\">\", i))\n                    i++\n                }\n            }\n\n            ch == '&' -> {\n                if (i + 1 < length && input[i + 1] == '&') {\n                    tokens.add(Token.Op(\"&&\", i))\n                    i += 2\n                } else {\n                    throw TokenizeException(\"Unexpected '&' at position $i\", i)\n                }\n            }\n\n            ch == '|' -> {\n                if (i + 1 < length && input[i + 1] == '|') {\n                    tokens.add(Token.Op(\"||\", i))\n                    i += 2\n                } else {\n                    throw TokenizeException(\"Unexpected '|' at position $i\", i)\n                }\n            }\n\n            else -> {\n                throw TokenizeException(\"Unexpected character '$ch' at position $i\", i)\n            }\n        }\n    }\n\n    return tokens\n}\n```",
+     "cached_tokens": 0
+    }
+   ]
+  },
+  {
+   "id": "py_apply_patch",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "11/11 passed",
+     "seconds": 171.0,
+     "completion_tokens": 23566,
+     "prompt_tokens": 377,
+     "reply": "```python\nimport re\n\n_HUNK_HEADER_RE = re.compile(\n    r\"^@@ -(\\d+)(?:,(\\d+))? \\+(\\d+)(?:,(\\d+))? @@\"\n)\n\n\ndef _split_lines_keepends(text: str):\n    \"\"\"Split text into lines, keeping each line's trailing newline.\"\"\"\n    if text == \"\":\n        return []\n\n    lines = []\n    start = 0\n    length = len(text)\n\n    while start < length:\n        newline_index = text.find(\"\\n\", start)\n        if newline_index == -1:\n            lines.append(text[start:])\n            break\n        lines.append(text[start:newline_index + 1])\n        start = newline_index + 1\n\n    return lines\n\n\ndef _remove_line_ending(text: str) -> str:\n    if text.endswith(\"\\r\\n\"):\n        return text[:-2]\n    if text.endswith(\"\\n\") or text.endswith(\"\\r\"):\n        return text[:-1]\n    return text\n\n\ndef _parse_hunks(diff: str):\n    diff_lines = _split_lines_keepends(diff)\n    line_count = len(diff_lines)\n    index = 0\n\n    # Ignore everything before the first hunk header.\n    while index < line_count and not diff_lines[index].startswith(\"@@\"):\n        index += 1\n\n    hunks = []\n\n    while index < line_count:\n        header_line = _remove_line_ending(diff_lines[index])\n        match = _HUNK_HEADER_RE.match(header_line)\n        if match is None:\n            raise ValueError(\"invalid hunk header\")\n\n        old_start = int(match.group(1))\n        old_count = int(match.group(2)) if match.group(2) is not None else 1\n        new_start = int(match.group(3))\n        new_count = int(match.group(4)) if match.group(4) is not None else 1\n\n        index += 1\n\n        # Each entry is [kind, content, has_no_newline_marker].\n        entries = []\n\n        while index < line_count and not diff_lines[index].startswith(\"@@\"):\n            body_line = diff_lines[index]\n            index += 1\n\n            if body_line.startswith(\"\\\\\"):\n                if not entries:\n                    raise ValueError(\n                        \"no-newline marker without a preceding body line\"\n                    )\n                entries[-1][2] = True\n            elif body_line and body_line[0] in (\" \", \"+\", \"-\"):\n                entries.append([body_line[0], body_line[1:], False])\n            else:\n                raise ValueError(\"invalid hunk body line\")\n\n        old_lines = []\n        new_lines = []\n\n        for kind, content, no_newline in entries:\n            if no_newline:\n                content = _remove_line_ending(content)\n\n            if kind == \" \":\n                old_lines.append(content)\n                new_lines.append(content)\n            elif kind == \"-\":\n                old_lines.append(content)\n            else:  # kind == \"+\"\n                new_lines.append(content)\n\n        if len(old_lines) != old_count or len(new_lines) != new_count:\n            raise ValueError(\"hunk line counts do not match header\")\n\n        hunks.append(\n            (\n                old_start,\n                old_count,\n                new_start,\n                new_count,\n                old_lines,\n                new_lines,\n            )\n        )\n\n    return hunks\n\n\ndef apply_patch(original: str, diff: str) -> str:\n    hunks = _parse_hunks(diff)\n    lines = _split_lines_keepends(original)\n    offset = 0\n\n    for (\n        old_start,\n        old_count,\n        new_start,\n        new_count,\n        old_lines,\n        new_lines,\n    ) in hunks:\n        if old_count > 0:\n            old_index = old_start - 1\n        else:\n            old_index = old_start\n\n        if old_index < 0:\n            raise ValueError(\"invalid old start line\")\n\n        current_index = old_index + offset\n        if current_index < 0 or current_index > len(lines):\n            raise ValueError(\"hunk starts outside the file\")\n\n        end_index = current_index + old_count\n        if end_index > len(lines):\n            raise ValueError(\"hunk extends past the end of the file\")\n\n        if lines[current_index:end_index] != old_lines:\n            raise ValueError(\"hunk does not match the original text\")\n\n        lines[current_index:end_index] = new_lines\n        offset += new_count - old_count\n\n    return \"\".join(lines)\n```",
+     "cached_tokens": 0
+    }
+   ]
+  },
+  {
+   "id": "py_async_limit",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": false,
+     "capped": true,
+     "output": "reply cut off at --max-tokens 32768",
+     "seconds": 130.0,
+     "completion_tokens": 32768,
+     "prompt_tokens": 316,
+     "reply": "",
+     "cached_tokens": 0
+    },
+    {
+     "passed": true,
+     "capped": false,
+     "output": "7/7 passed",
+     "seconds": 217.4,
+     "completion_tokens": 27652,
+     "prompt_tokens": 347,
+     "reply": "```python\nfrom __future__ import annotations\n\nimport asyncio\nimport inspect\n\n\nasync def gather_limited(factories, limit: int, timeout: float | None = None) -> list:\n    if limit < 1:\n        raise ValueError(\"limit must be at least 1\")\n\n    n = len(factories)\n    if n == 0:\n        return []\n\n    loop = asyncio.get_running_loop()\n    results = [None] * n\n    running = {}\n    timers = {}\n    events = asyncio.Queue()\n\n    next_index = 0\n    failure = None\n\n    def _on_done(task, idx):\n        handle = timers.pop(task, None)\n        if handle is not None:\n            handle.cancel()\n        events.put_nowait((\"done\", task, idx, None))\n\n    def _on_timeout(task, idx):\n        if task.done():\n            return\n        events.put_nowait((\"timeout\", task, idx, asyncio.TimeoutError()))\n\n    def process_event(event):\n        nonlocal failure\n\n        kind, task, idx, exc = event\n        if task not in running:\n            return\n\n        if kind == \"timeout\":\n            timers.pop(task, None)\n            if failure is None:\n                failure = exc\n            return\n\n        handle = timers.pop(task, None)\n        if handle is not None:\n            handle.cancel()\n\n        running.pop(task, None)\n\n        if task.cancelled():\n            if failure is None:\n                failure = asyncio.CancelledError()\n            return\n\n        task_exc = task.exception()\n        if task_exc is not None:\n            if failure is None:\n                failure = task_exc\n        else:\n            results[idx] = task.result()\n\n    def collect_done():\n        nonlocal failure\n\n        for task, idx in list(running.items()):\n            if failure is not None:\n                break\n            if not task.done():\n                continue\n            process_event((\"done\", task, idx, None))\n\n    def start_available():\n        nonlocal next_index, failure\n\n        while (\n            failure is None\n            and next_index < n\n            and len(running) < limit\n        ):\n            idx = next_index\n            next_index += 1\n\n            try:\n                awaitable = factories[idx]()\n            except BaseException as exc:\n                failure = exc\n                return\n\n            try:\n                task = asyncio.ensure_future(awaitable)\n            except BaseException as exc:\n                if inspect.iscoroutine(awaitable):\n                    awaitable.close()\n                failure = exc\n                return\n\n            running[task] = idx\n            task.add_done_callback(lambda t, i=idx: _on_done(t, i))\n\n            if timeout is not None:\n                timers[task] = loop.call_later(\n                    timeout, _on_timeout, task, idx\n                )\n\n            if task.done():\n                process_event((\"done\", task, idx, None))\n\n    try:\n        start_available()\n\n        while True:\n            if failure is not None:\n                break\n\n            if not running and next_index >= n:\n                break\n\n            event = await events.get()\n            process_event(event)\n\n            while failure is None and not events.empty():\n                process_event(events.get_nowait())\n\n            if failure is None:\n                collect_done()\n\n            if failure is None:\n                start_available()\n\n        if failure is not None:\n            tasks = list(running)\n            for task in tasks:\n                task.cancel()\n\n            for handle in timers.values():\n                handle.cancel()\n            timers.clear()\n\n            if tasks:\n                await asyncio.gather(*tasks, return_exceptions=True)\n\n            running.clear()\n            raise failure\n\n        return results\n\n    except asyncio.CancelledError:\n        tasks = list(running)\n        for task in tasks:\n            task.cancel()\n\n        for handle in timers.values():\n            handle.cancel()\n        timers.clear()\n\n        if tasks:\n            await asyncio.gather(*tasks, return_exceptions=True)\n\n        running.clear()\n        raise\n```",
+     "cached_tokens": 128
+    }
+   ]
+  },
+  {
+   "id": "py_cron_next",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "11/11 passed",
+     "seconds": 42.6,
+     "completion_tokens": 11389,
+     "prompt_tokens": 421,
+     "reply": "```python\nimport datetime\nimport re\nfrom bisect import bisect_left\n\n\n_MONTH_NAMES = {\n    \"JAN\": 1,\n    \"FEB\": 2,\n    \"MAR\": 3,\n    \"APR\": 4,\n    \"MAY\": 5,\n    \"JUN\": 6,\n    \"JUL\": 7,\n    \"AUG\": 8,\n    \"SEP\": 9,\n    \"OCT\": 10,\n    \"NOV\": 11,\n    \"DEC\": 12,\n}\n\n_DOW_NAMES = {\n    \"SUN\": 0,\n    \"MON\": 1,\n    \"TUE\": 2,\n    \"WED\": 3,\n    \"THU\": 4,\n    \"FRI\": 5,\n    \"SAT\": 6,\n}\n\n\ndef _parse_value(token: str, minimum: int, maximum: int, names) -> int:\n    if token == \"\":\n        raise ValueError(\"Empty value in cron field\")\n\n    value = None\n    if names is not None:\n        upper = token.upper()\n        if upper in names:\n            value = names[upper]\n\n    if value is None:\n        if not re.fullmatch(r\"[0-9]+\", token):\n            raise ValueError(f\"Invalid cron value: {token!r}\")\n        value = int(token)\n\n    if value < minimum or value > maximum:\n        raise ValueError(f\"Cron value out of range: {value}\")\n\n    return value\n\n\ndef _parse_field(field: str, minimum: int, maximum: int, names=None, normalize=None):\n    if field == \"\":\n        raise ValueError(\"Empty cron field\")\n\n    values = set()\n\n    for item in field.split(\",\"):\n        if item == \"\":\n            raise ValueError(f\"Invalid cron item in field: {field!r}\")\n\n        has_step = False\n        step = 1\n\n        slash_count = item.count(\"/\")\n        if slash_count > 1:\n            raise ValueError(f\"Invalid step expression: {item!r}\")\n\n        if slash_count == 1:\n            base, step_text = item.split(\"/\")\n            if base == \"\" or not re.fullmatch(r\"[0-9]+\", step_text):\n                raise ValueError(f\"Invalid step expression: {item!r}\")\n            step = int(step_text)\n            if step == 0:\n                raise ValueError(\"Cron step must be greater than zero\")\n            has_step = True\n        else:\n            base = item\n\n        if base == \"*\":\n            start = minimum\n            end = maximum\n        elif \"-\" in base:\n            pieces = base.split(\"-\")\n            if len(pieces) != 2:\n                raise ValueError(f\"Invalid range: {base!r}\")\n            start = _parse_value(pieces[0], minimum, maximum, names)\n            end = _parse_value(pieces[1], minimum, maximum, names)\n            if start > end:\n                raise ValueError(f\"Range start exceeds range end: {base!r}\")\n        else:\n            value = _parse_value(base, minimum, maximum, names)\n            if has_step:\n                start = value\n                end = maximum\n            else:\n                start = value\n                end = value\n\n        for value in range(start, end + 1, step):\n            if normalize is not None:\n                value = normalize(value)\n            values.add(value)\n\n    if not values:\n        raise ValueError(f\"Cron field matches no values: {field!r}\")\n\n    return values\n\n\ndef _add_years(dt: datetime.datetime, years: int) -> datetime.datetime:\n    target_year = dt.year + years\n    if target_year > datetime.MAXYEAR:\n        return datetime.datetime.max\n\n    try:\n        return dt.replace(year=target_year)\n    except ValueError:\n        return dt.replace(year=target_year, day=28)\n\n\ndef next_fire(expr: str, after: datetime.datetime) -> datetime.datetime:\n    if not isinstance(expr, str):\n        raise ValueError(\"Cron expression must be a string\")\n\n    fields = expr.split()\n    if len(fields) != 5:\n        raise ValueError(\"Cron expression must contain exactly 5 fields\")\n\n    minute_field, hour_field, dom_field, month_field, dow_field = fields\n\n    minutes = sorted(_parse_field(minute_field, 0, 59))\n    hours = sorted(_parse_field(hour_field, 0, 23))\n    doms = _parse_field(dom_field, 1, 31)\n    months = _parse_field(month_field, 1, 12, names=_MONTH_NAMES)\n    dows = _parse_field(\n        dow_field,\n        0,\n        7,\n        names=_DOW_NAMES,\n        normalize=lambda v: 0 if v == 7 else v,\n    )\n\n    dom_restricted = dom_field != \"*\"\n    dow_restricted = dow_field != \"*\"\n    either_day_field = dom_restricted and dow_restricted\n\n    try:\n        start = after.replace(second=0, microsecond=0) + datetime.timedelta(minutes=1)\n    except OverflowError as exc:\n        raise ValueError(\"No matching time within the next 5 years\") from exc\n\n    limit = _add_years(after, 5)\n    if start > limit:\n        raise ValueError(\"No matching time within the next 5 years\")\n\n    current_date = start.date()\n    limit_date = limit.date()\n    start_date = start.date()\n    one_day = datetime.timedelta(days=1)\n\n    while current_date <= limit_date:\n        if current_date.month in months:\n            dom_match = current_date.day in doms\n            cron_dow = (current_date.weekday() + 1) % 7\n            dow_match = cron_dow in dows\n\n            if either_day_field:\n                day_matches = dom_match or dow_match\n            else:\n                day_matches = dom_match and dow_match\n\n            if day_matches:\n                same_day = current_date == start_date\n                min_hour = start.hour if same_day else 0\n                min_minute = start.minute if same_day else 0\n\n                for hour in hours:\n                    if hour < min_hour:\n                        continue\n\n                    if same_day and hour == min_hour:\n                        minimum_minute = min_minute\n                    else:\n                        minimum_minute = 0\n\n                    idx = bisect_left(minutes, minimum_minute)\n                    if idx < len(minutes):\n                        candidate = datetime.datetime.combine(\n                            current_date,\n                            datetime.time(hour, minutes[idx]),\n                        )\n                        if candidate <= limit:\n                            return candidate\n                        raise ValueError(\n                            \"No matching time within the next 5 years\"\n                        )\n\n        try:\n            current_date += one_day\n        except OverflowError:\n            break\n\n    raise ValueError(\"No matching time within the next 5 years\")\n```",
+     "cached_tokens": 0
+    }
+   ]
+  },
+  {
+   "id": "py_e_config_merge",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "7/7 passed",
+     "seconds": 63.3,
+     "completion_tokens": 17520,
+     "prompt_tokens": 238,
+     "reply": "```python\nimport copy\n\n_MISSING = object()\n\n\ndef _clone_base_value(value):\n    if isinstance(value, dict):\n        return _clone_base_dict(value)\n    return copy.deepcopy(value)\n\n\ndef _clone_base_dict(src: dict) -> dict:\n    result = {}\n    plus_entries = []\n\n    for key, value in src.items():\n        if isinstance(key, str) and key.endswith(\"+\"):\n            if value is not None:\n                plus_entries.append((key, value))\n            continue\n        result[key] = _clone_base_value(value)\n\n    for key, value in plus_entries:\n        _append_items(result, key[:-1], value)\n\n    return result\n\n\ndef _append_items(dst: dict, target, value) -> None:\n    existing = dst.get(target, _MISSING)\n    if existing is not _MISSING and not isinstance(existing, list):\n        raise TypeError(\n            f\"Cannot append to non-list value for key {target!r}\"\n        )\n\n    if not isinstance(value, (list, tuple)):\n        raise TypeError(\"Append value must be a list\")\n\n    items = copy.deepcopy(list(value))\n\n    if existing is _MISSING:\n        dst[target] = items\n    else:\n        existing.extend(items)\n\n\ndef _apply_override(dst: dict, src: dict) -> None:\n    plus_entries = []\n\n    for key, value in src.items():\n        if value is None:\n            dst.pop(key, None)\n            continue\n\n        if isinstance(key, str) and key.endswith(\"+\"):\n            plus_entries.append((key, value))\n            continue\n\n        if isinstance(value, dict):\n            existing = dst.get(key, _MISSING)\n            if isinstance(existing, dict):\n                _apply_override(existing, value)\n            else:\n                new_dict = {}\n                _apply_override(new_dict, value)\n                dst[key] = new_dict\n        else:\n            dst[key] = copy.deepcopy(value)\n\n    for key, value in plus_entries:\n        _append_items(dst, key[:-1], value)\n\n\ndef merge(base: dict, *overrides: dict) -> dict:\n    result = _clone_base_dict(base)\n    for override in overrides:\n        _apply_override(result, override)\n    return result\n```",
+     "cached_tokens": 0
+    }
+   ]
+  },
+  {
+   "id": "py_e_duration",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "5/5 passed",
+     "seconds": 13.0,
+     "completion_tokens": 3492,
+     "prompt_tokens": 273,
+     "reply": "```python\nimport re\n\n_UNIT_ORDER = {\"d\": 0, \"h\": 1, \"m\": 2, \"s\": 3}\n_UNIT_SECONDS = {\"d\": 86400, \"h\": 3600, \"m\": 60, \"s\": 1}\n\n_PART_PATTERN = r\"[0-9]+[dDhHmMsS]\"\n_DURATION_PATTERN = rf\"{_PART_PATTERN}(?: ?{_PART_PATTERN})*\"\n\n\ndef parse_duration(s: str) -> int:\n    if not isinstance(s, str) or not re.fullmatch(_DURATION_PATTERN, s):\n        raise ValueError(f\"invalid duration: {s!r}\")\n\n    total = 0\n    last_order = -1\n\n    for value_str, unit in re.findall(r\"([0-9]+)([dDhHmMsS])\", s):\n        unit = unit.lower()\n        order = _UNIT_ORDER[unit]\n\n        if order <= last_order:\n            raise ValueError(f\"invalid duration: {s!r}\")\n\n        last_order = order\n        total += int(value_str) * _UNIT_SECONDS[unit]\n\n    return total\n\n\ndef format_duration(seconds: int) -> str:\n    if seconds < 0:\n        raise ValueError(\"duration cannot be negative\")\n\n    parts = []\n    remaining = seconds\n\n    for size, unit in ((86400, \"d\"), (3600, \"h\"), (60, \"m\"), (1, \"s\")):\n        value, remaining = divmod(remaining, size)\n        if value:\n            parts.append(f\"{value}{unit}\")\n\n    return \"\".join(parts) if parts else \"0s\"\n```",
+     "cached_tokens": 0
+    }
+   ]
+  },
+  {
+   "id": "py_e_fix_paginate",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "6/6 passed",
+     "seconds": 4.2,
+     "completion_tokens": 1157,
+     "prompt_tokens": 348,
+     "reply": "```python\ndef paginate(items, page, per_page):\n    if per_page < 1:\n        raise ValueError(\"per_page\")\n    if page < 1:\n        raise ValueError(\"page\")\n\n    total_pages = max(1, (len(items) + per_page - 1) // per_page)\n    start = (page - 1) * per_page\n    end = start + per_page\n\n    return {\n        \"items\": items[start:end],\n        \"page\": page,\n        \"total_pages\": total_pages,\n        \"has_next\": page < total_pages,\n        \"has_prev\": page > 1,\n    }\n```",
+     "cached_tokens": 0
+    }
+   ]
+  },
+  {
+   "id": "py_e_flatten",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "6/6 passed",
+     "seconds": 71.1,
+     "completion_tokens": 20138,
+     "prompt_tokens": 302,
+     "reply": "```python\n\"\"\"Flatten and unflatten nested dict/list structures.\"\"\"\n\n\nclass _DictNode:\n    __slots__ = (\"children\",)\n\n    def __init__(self):\n        self.children = {}\n\n\nclass _ListNode:\n    __slots__ = (\"children\",)\n\n    def __init__(self):\n        self.children = {}\n\n\ndef _is_list_index_segment(segment):\n    if segment == \"0\":\n        return True\n    if not segment or segment[0] == \"0\":\n        return False\n    for ch in segment:\n        if ch < \"0\" or ch > \"9\":\n            return False\n    return True\n\n\ndef _validate_key(key, sep):\n    if not isinstance(key, str):\n        raise ValueError(\"dictionary keys must be strings\")\n    if sep in key:\n        raise ValueError(\"dictionary keys must not contain the separator\")\n\n\ndef flatten(obj, sep=\".\"):\n    if not isinstance(obj, dict):\n        raise TypeError(\"top-level object must be a dict\")\n    if not isinstance(sep, str):\n        raise TypeError(\"sep must be a string\")\n\n    result = {}\n    stack = []\n\n    top_items = list(obj.items())\n    for key, _ in top_items:\n        _validate_key(key, sep)\n\n    for key, value in reversed(top_items):\n        stack.append((value, key))\n\n    while stack:\n        value, path = stack.pop()\n\n        if isinstance(value, dict):\n            if not value:\n                result[path] = value\n                continue\n\n            items = list(value.items())\n            for key, _ in items:\n                _validate_key(key, sep)\n\n            for key, sub_value in reversed(items):\n                stack.append((sub_value, path + sep + key))\n\n        elif isinstance(value, list):\n            if not value:\n                result[path] = value\n                continue\n\n            for index in range(len(value) - 1, -1, -1):\n                stack.append((value[index], path + sep + str(index)))\n\n        else:\n            result[path] = value\n\n    return result\n\n\ndef _finalize(root):\n    # Validate that every list node has exactly indices 0..n-1.\n    stack = [root]\n    while stack:\n        node = stack.pop()\n\n        if isinstance(node, _ListNode):\n            children = node.children\n            count = len(children)\n            if count == 0:\n                continue\n\n            if max(children) != count - 1:\n                raise ValueError(\"list indices must be exactly 0..n-1\")\n\n            stack.extend(children.values())\n\n        elif isinstance(node, _DictNode):\n            stack.extend(node.children.values())\n\n    # Convert internal nodes to real dicts and lists.\n    if isinstance(root, _DictNode):\n        result = {}\n    else:\n        result = [None] * len(root.children)\n\n    stack = [(root, result)]\n    while stack:\n        node, target = stack.pop()\n\n        if isinstance(node, _DictNode):\n            for key, child in node.children.items():\n                if isinstance(child, _DictNode):\n                    child_target = {}\n                    target[key] = child_target\n                    stack.append((child, child_target))\n                elif isinstance(child, _ListNode):\n                    child_target = [None] * len(child.children)\n                    target[key] = child_target\n                    stack.append((child, child_target))\n                else:\n                    target[key] = child\n\n        else:\n            for index, child in node.children.items():\n                if isinstance(child, _DictNode):\n                    child_target = {}\n                    target[index] = child_target\n                    stack.append((child, child_target))\n                elif isinstance(child, _ListNode):\n                    child_target = [None] * len(child.children)\n                    target[index] = child_target\n                    stack.append((child, child_target))\n                else:\n                    target[index] = child\n\n    return result\n\n\ndef unflatten(flat, sep=\".\"):\n    if not isinstance(flat, dict):\n        raise TypeError(\"flat must be a dict\")\n    if not isinstance(sep, str):\n        raise TypeError(\"sep must be a string\")\n\n    if not flat:\n        return {}\n\n    root = None\n\n    for path, value in flat.items():\n        if not isinstance(path, str):\n            raise ValueError(\"path keys must be strings\")\n\n        segments = path.split(sep)\n        first_is_index = _is_list_index_segment(segments[0])\n\n        if root is None:\n            root = _ListNode() if first_is_index else _DictNode()\n\n        node = root\n        last_index = len(segments) - 1\n\n        for i, segment in enumerate(segments):\n            is_index = _is_list_index_segment(segment)\n\n            if isinstance(node, _ListNode):\n                if not is_index:\n                    raise ValueError(\"conflicting path segment types\")\n                key = int(segment)\n            else:\n                if is_index:\n                    raise ValueError(\"conflicting path segment types\")\n                key = segment\n\n            children = node.children\n\n            if i == last_index:\n                if key in children:\n                    raise ValueError(\"conflicting paths\")\n                children[key] = value\n            else:\n                next_is_index = _is_list_index_segment(segments[i + 1])\n\n                if key in children:\n                    child = children[key]\n\n                    if next_is_index:\n                        if not isinstance(child, _ListNode):\n                            raise ValueError(\"conflicting paths\")\n                    else:\n                        if not isinstance(child, _DictNode):\n                            raise ValueError(\"conflicting paths\")\n\n                    node = child\n                else:\n                    child = _ListNode() if next_is_index else _DictNode()\n                    children[key] = child\n                    node = child\n\n    return _finalize(root)\n```",
+     "cached_tokens": 0
+    }
+   ]
+  },
+  {
+   "id": "py_e_logstats",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "8/8 passed",
+     "seconds": 28.6,
+     "completion_tokens": 7566,
+     "prompt_tokens": 310,
+     "reply": "```python\nimport re\nfrom datetime import datetime\nfrom typing import Iterable\n\n_LEVELS = (\"DEBUG\", \"INFO\", \"WARN\", \"ERROR\")\n_TIMESTAMP_FORMAT = \"%Y-%m-%dT%H:%M:%SZ\"\n_LINE_RE = re.compile(\n    r\"(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z) \"\n    r\"(DEBUG|INFO|WARN|ERROR) \"\n    r\"\\[([^\\[\\]\\r\\n]+)\\] \"\n    r\"(.*)\"\n)\n\n\ndef summarize(lines: Iterable[str]) -> dict:\n    counts = {level: 0 for level in _LEVELS}\n    errors_by_component = {}\n    hour_counts = {}\n    invalid = 0\n    first_error = None\n    first_error_dt = None\n\n    for raw_line in lines:\n        line = raw_line\n        if line.endswith(\"\\n\"):\n            line = line[:-1]\n        if line.endswith(\"\\r\"):\n            line = line[:-1]\n\n        if line.strip() == \"\":\n            continue\n\n        match = _LINE_RE.fullmatch(line)\n        if match is None:\n            invalid += 1\n            continue\n\n        ts, level, component, message = match.groups()\n\n        try:\n            timestamp = datetime.strptime(ts, _TIMESTAMP_FORMAT)\n        except ValueError:\n            invalid += 1\n            continue\n\n        counts[level] += 1\n\n        hour = ts[:13]\n        hour_counts[hour] = hour_counts.get(hour, 0) + 1\n\n        if level == \"ERROR\":\n            errors_by_component[component] = (\n                errors_by_component.get(component, 0) + 1\n            )\n            if first_error_dt is None or timestamp < first_error_dt:\n                first_error_dt = timestamp\n                first_error = message\n\n    if hour_counts:\n        busiest_hour = min(\n            hour_counts,\n            key=lambda hour: (-hour_counts[hour], hour),\n        )\n    else:\n        busiest_hour = None\n\n    return {\n        \"counts\": counts,\n        \"errors_by_component\": errors_by_component,\n        \"busiest_hour\": busiest_hour,\n        \"first_error\": first_error,\n        \"invalid\": invalid,\n    }\n```",
+     "cached_tokens": 0
+    }
+   ]
+  },
+  {
+   "id": "py_expr_eval",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "9/9 passed",
+     "seconds": 140.4,
+     "completion_tokens": 21754,
+     "prompt_tokens": 513,
+     "reply": "```python\ndef _is_digit(ch: str) -> bool:\n    return \"0\" <= ch <= \"9\"\n\n\ndef _is_ident_start(ch: str) -> bool:\n    return (\"A\" <= ch <= \"Z\") or (\"a\" <= ch <= \"z\") or ch == \"_\"\n\n\ndef _is_ident_part(ch: str) -> bool:\n    return _is_ident_start(ch) or _is_digit(ch)\n\n\ndef _tokenize(src: str):\n    tokens = []\n    i = 0\n    n = len(src)\n\n    while i < n:\n        ch = src[i]\n\n        if ch.isspace():\n            i += 1\n            continue\n\n        if _is_digit(ch) or (\n            ch == \".\" and i + 1 < n and _is_digit(src[i + 1])\n        ):\n            start = i\n            while i < n and _is_digit(src[i]):\n                i += 1\n\n            is_float = False\n            if i < n and src[i] == \".\":\n                is_float = True\n                i += 1\n                while i < n and _is_digit(src[i]):\n                    i += 1\n\n            text = src[start:i]\n            if is_float:\n                tokens.append((\"NUMBER\", float(text)))\n            else:\n                tokens.append((\"NUMBER\", int(text)))\n            continue\n\n        if _is_ident_start(ch):\n            start = i\n            i += 1\n            while i < n and _is_ident_part(src[i]):\n                i += 1\n            tokens.append((\"IDENT\", src[start:i]))\n            continue\n\n        if i + 1 < n:\n            pair = src[i:i + 2]\n            if pair in (\"||\", \"&&\", \"==\", \"!=\", \"<=\", \">=\"):\n                tokens.append((pair, pair))\n                i += 2\n                continue\n\n        if ch in \"?:+-*/%^()!,<>\":\n            tokens.append((ch, ch))\n            i += 1\n            continue\n\n        raise SyntaxError(f\"Unexpected character: {ch!r}\")\n\n    return tokens\n\n\n_COMPARISON_OPS = (\"==\", \"!=\", \"<\", \"<=\", \">\", \">=\")\n\n\nclass _Parser:\n    def __init__(self, tokens):\n        self.tokens = tokens\n        self.pos = 0\n\n    def _peek(self):\n        if self.pos < len(self.tokens):\n            return self.tokens[self.pos]\n        return (\"EOF\", None)\n\n    def _peek_kind(self):\n        return self._peek()[0]\n\n    def _advance(self):\n        tok = self._peek()\n        self.pos += 1\n        return tok\n\n    def _match(self, kind: str) -> bool:\n        if self._peek_kind() == kind:\n            self.pos += 1\n            return True\n        return False\n\n    def _expect(self, kind: str):\n        tok = self._peek()\n        if tok[0] != kind:\n            raise SyntaxError(f\"Expected {kind!r}\")\n        self.pos += 1\n        return tok\n\n    def parse(self):\n        node = self._parse_conditional()\n        if self.pos != len(self.tokens):\n            raise SyntaxError(\"Unexpected token\")\n        return node\n\n    def _parse_conditional(self):\n        node = self._parse_or()\n        if self._match(\"?\"):\n            true_node = self._parse_conditional()\n            self._expect(\":\")\n            false_node = self._parse_conditional()\n            node = (\"cond\", node, true_node, false_node)\n        return node\n\n    def _parse_or(self):\n        node = self._parse_and()\n        while self._match(\"||\"):\n            right = self._parse_and()\n            node = (\"or\", node, right)\n        return node\n\n    def _parse_and(self):\n        node = self._parse_comparison()\n        while self._match(\"&&\"):\n            right = self._parse_comparison()\n            node = (\"and\", node, right)\n        return node\n\n    def _parse_comparison(self):\n        node = self._parse_additive()\n        if self._peek_kind() in _COMPARISON_OPS:\n            op = self._advance()[0]\n            right = self._parse_additive()\n            node = (\"bin\", op, node, right)\n            if self._peek_kind() in _COMPARISON_OPS:\n                raise SyntaxError(\"Comparisons cannot be chained\")\n        return node\n\n    def _parse_additive(self):\n        node = self._parse_multiplicative()\n        while self._peek_kind() in (\"+\", \"-\"):\n            op = self._advance()[0]\n            right = self._parse_multiplicative()\n            node = (\"bin\", op, node, right)\n        return node\n\n    def _parse_multiplicative(self):\n        node = self._parse_unary()\n        while self._peek_kind() in (\"*\", \"/\", \"%\"):\n            op = self._advance()[0]\n            right = self._parse_unary()\n            node = (\"bin\", op, node, right)\n        return node\n\n    def _parse_unary(self):\n        kind = self._peek_kind()\n        if kind in (\"+\", \"-\", \"!\"):\n            self._advance()\n            operand = self._parse_unary()\n            return (\"unary\", kind, operand)\n        return self._parse_power()\n\n    def _parse_power(self):\n        base = self._parse_atom()\n        if self._match(\"^\"):\n            exponent = self._parse_unary()\n            return (\"bin\", \"^\", base, exponent)\n        return base\n\n    def _parse_atom(self):\n        tok = self._peek()\n        kind = tok[0]\n\n        if kind == \"NUMBER\":\n            self._advance()\n            return (\"num\", tok[1])\n\n        if kind == \"IDENT\":\n            self._advance()\n            name = tok[1]\n            if self._match(\"(\"):\n                return self._parse_call(name)\n            return (\"var\", name)\n\n        if kind == \"(\":\n            self._advance()\n            node = self._parse_conditional()\n            self._expect(\")\")\n            return node\n\n        raise SyntaxError(\"Expected expression\")\n\n    def _parse_call(self, name: str):\n        args = []\n\n        if self._peek_kind() != \")\":\n            args.append(self._parse_conditional())\n            while self._match(\",\"):\n                args.append(self._parse_conditional())\n\n        self._expect(\")\")\n\n        if name == \"abs\":\n            if len(args) != 1:\n                raise SyntaxError(\"abs() takes exactly one argument\")\n        elif name in (\"min\", \"max\"):\n            if len(args) < 1:\n                raise SyntaxError(f\"{name}() requires at least one argument\")\n\n        return (\"call\", name, args)\n\n\ndef _divide(left, right):\n    if right == 0:\n        raise ZeroDivisionError(\"division by zero\")\n\n    if type(left) is int and type(right) is int:\n        if left % right == 0:\n            return left // right\n        return left / right\n\n    return left / right\n\n\ndef _evaluate_node(node, env):\n    kind = node[0]\n\n    if kind == \"num\":\n        return node[1]\n\n    if kind == \"var\":\n        name = node[1]\n        if name in env:\n            return env[name]\n        raise NameError(f\"Unknown variable: {name}\")\n\n    if kind == \"unary\":\n        op = node[1]\n        value = _evaluate_node(node[2], env)\n\n        if op == \"+\":\n            return +value\n        if op == \"-\":\n            return -value\n        if op == \"!\":\n            return 1 if value == 0 else 0\n\n        raise SyntaxError(\"Invalid unary operator\")\n\n    if kind == \"cond\":\n        test = _evaluate_node(node[1], env)\n        if test != 0:\n            return _evaluate_node(node[2], env)\n        return _evaluate_node(node[3], env)\n\n    if kind == \"or\":\n        left = _evaluate_node(node[1], env)\n        if left != 0:\n            return 1\n        right = _evaluate_node(node[2], env)\n        return 1 if right != 0 else 0\n\n    if kind == \"and\":\n        left = _evaluate_node(node[1], env)\n        if left == 0:\n            return 0\n        right = _evaluate_node(node[2], env)\n        return 1 if right != 0 else 0\n\n    if kind == \"call\":\n        name = node[1]\n\n        if name not in (\"min\", \"max\", \"abs\"):\n            raise NameError(f\"Unknown function: {name}\")\n\n        args = [_evaluate_node(arg, env) for arg in node[2]]\n\n        if name == \"min\":\n            return min(args)\n        if name == \"max\":\n            return max(args)\n        return abs(args[0])\n\n    if kind == \"bin\":\n        op = node[1]\n        left = _evaluate_node(node[2], env)\n        right = _evaluate_node(node[3], env)\n\n        if op == \"+\":\n            return left + right\n        if op == \"-\":\n            return left - right\n        if op == \"*\":\n            return left * right\n        if op == \"/\":\n            return _divide(left, right)\n        if op == \"%\":\n            if right == 0:\n                raise ZeroDivisionError(\"modulo by zero\")\n            return left % right\n        if op == \"^\":\n            return left ** right\n        if op == \"==\":\n            return 1 if left == right else 0\n        if op == \"!=\":\n            return 1 if left != right else 0\n        if op == \"<\":\n            return 1 if left < right else 0\n        if op == \"<=\":\n            return 1 if left <= right else 0\n        if op == \">\":\n            return 1 if left > right else 0\n        if op == \">=\":\n            return 1 if left >= right else 0\n\n        raise SyntaxError(\"Invalid binary operator\")\n\n    raise SyntaxError(\"Invalid expression\")\n\n\ndef evaluate(expr: str, env: dict[str, float] | None = None) -> int | float:\n    tokens = _tokenize(expr)\n\n    if not tokens:\n        raise SyntaxError(\"Empty expression\")\n\n    node = _Parser(tokens).parse()\n\n    if env is None:\n        env = {}\n\n    return _evaluate_node(node, env)\n```",
+     "cached_tokens": 0
+    }
+   ]
+  },
+  {
+   "id": "py_fix_lru",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "7/7 passed",
+     "seconds": 20.1,
+     "completion_tokens": 5471,
+     "prompt_tokens": 615,
+     "reply": "```python\nimport functools\nimport time\nfrom collections import OrderedDict\n\n\ndef ttl_lru(maxsize=128, ttl=None, clock=time.monotonic):\n    def deco(fn):\n        data = OrderedDict()\n        hits = 0\n        misses = 0\n\n        @functools.wraps(fn)\n        def wrapper(*args, **kwargs):\n            nonlocal hits, misses\n\n            key = (args, tuple(sorted(kwargs.items())))\n\n            entry = data.get(key)\n            if entry is not None:\n                value, stored_at = entry\n                if ttl is None or clock() - stored_at < ttl:\n                    hits += 1\n                    data.move_to_end(key)\n                    return value\n                del data[key]\n\n            misses += 1\n            value = fn(*args, **kwargs)\n            data[key] = (value, clock())\n\n            if maxsize is not None:\n                limit = max(0, maxsize)\n                while len(data) > limit:\n                    data.popitem(last=False)\n\n            return value\n\n        def cache_info():\n            return hits, misses, len(data)\n\n        def cache_clear():\n            nonlocal hits, misses\n            data.clear()\n            hits = 0\n            misses = 0\n\n        wrapper.cache_info = cache_info\n        wrapper.cache_clear = cache_clear\n        return wrapper\n\n    return deco\n```",
+     "cached_tokens": 0
+    }
+   ]
+  },
+  {
+   "id": "py_fix_merge_intervals",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "5/5 passed",
+     "seconds": 31.3,
+     "completion_tokens": 4828,
+     "prompt_tokens": 636,
+     "reply": "```python\nimport bisect\n\n\nclass IntervalSet:\n    def __init__(self, intervals=()):\n        self._iv = []\n        for s, e in intervals:\n            self.add(s, e)\n\n    def add(self, start, end):\n        if start >= end:\n            return\n\n        i = bisect.bisect_left(self._iv, (start, end))\n        if i > 0 and self._iv[i - 1][1] >= start:\n            i -= 1\n\n        j = i\n        while j < len(self._iv) and self._iv[j][0] <= end:\n            start = min(start, self._iv[j][0])\n            end = max(end, self._iv[j][1])\n            j += 1\n\n        self._iv[i:j] = [(start, end)]\n\n    def remove(self, start, end):\n        if start >= end:\n            return\n\n        out = []\n        for s, e in self._iv:\n            if e <= start or s >= end:\n                out.append((s, e))\n                continue\n            if s < start:\n                out.append((s, start))\n            if e > end:\n                out.append((end, e))\n        self._iv = out\n\n    def contains(self, x):\n        i = bisect.bisect_right(self._iv, (x, float(\"inf\"))) - 1\n        return i >= 0 and self._iv[i][0] <= x < self._iv[i][1]\n\n    def free(self, lo, hi):\n        if lo >= hi:\n            return []\n\n        gaps = []\n        cur = lo\n        for s, e in self._iv:\n            if e <= lo:\n                continue\n            if s >= hi:\n                break\n            if s > cur:\n                gaps.append((cur, s))\n            if e > cur:\n                cur = e\n            if cur >= hi:\n                break\n\n        if cur < hi:\n            gaps.append((cur, hi))\n        return gaps\n\n    def __iter__(self):\n        return iter(self._iv)\n\n    def __len__(self):\n        return len(self._iv)\n```",
+     "cached_tokens": 0
+    }
+   ]
+  },
+  {
+   "id": "py_grid_route",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "8/8 passed",
+     "seconds": 33.8,
+     "completion_tokens": 8914,
+     "prompt_tokens": 356,
+     "reply": "```python\nimport heapq\n\n\ndef route(grid: list[str]) -> tuple[int, str] | None:\n    if not isinstance(grid, list) or not grid:\n        raise ValueError(\"grid must be a non-empty list of strings\")\n    if any(not isinstance(row, str) for row in grid):\n        raise ValueError(\"every row must be a string\")\n\n    rows = len(grid)\n    cols = len(grid[0])\n\n    if any(len(row) != cols for row in grid):\n        raise ValueError(\"grid rows must all have the same length\")\n    if cols == 0:\n        raise ValueError(\"grid must contain exactly one S and one E\")\n\n    cells = []\n    s_idx = -1\n    e_idx = -1\n    s_count = 0\n    e_count = 0\n    pad_positions: dict[str, list[int]] = {}\n\n    for r, row in enumerate(grid):\n        for c, ch in enumerate(row):\n            if ch not in \"#.SE123456789\" and not (\"a\" <= ch <= \"z\"):\n                raise ValueError(f\"unknown character: {ch!r}\")\n\n            idx = r * cols + c\n            cells.append(ch)\n\n            if ch == \"S\":\n                s_count += 1\n                s_idx = idx\n            elif ch == \"E\":\n                e_count += 1\n                e_idx = idx\n            elif \"a\" <= ch <= \"z\":\n                pad_positions.setdefault(ch, []).append(idx)\n\n    if s_count != 1 or e_count != 1:\n        raise ValueError(\"grid must contain exactly one S and one E\")\n\n    for positions in pad_positions.values():\n        if len(positions) != 2:\n            raise ValueError(\"each teleport letter must appear exactly twice\")\n\n    n = rows * cols\n    costs = [0] * n\n    teleport = [-1] * n\n\n    for positions in pad_positions.values():\n        p, q = positions\n        teleport[p] = q\n        teleport[q] = p\n\n    for idx, ch in enumerate(cells):\n        if ch == \"#\":\n            costs[idx] = 0\n        elif \"1\" <= ch <= \"9\":\n            costs[idx] = ord(ch) - ord(\"0\")\n        else:\n            costs[idx] = 1\n\n    inf = 10**18\n    dist = [inf] * n\n    dist[e_idx] = 0\n    heap = [(0, e_idx)]\n\n    # Reverse Dijkstra from E. For a forward orthogonal move u -> v,\n    # the cost is costs[v], so in reverse the edge v -> u has weight costs[v].\n    while heap:\n        d, v = heapq.heappop(heap)\n        if d != dist[v]:\n            continue\n\n        r, c = divmod(v, cols)\n        enter_v = costs[v]\n\n        if r > 0:\n            u = v - cols\n            if cells[u] != \"#\":\n                nd = d + enter_v\n                if nd < dist[u]:\n                    dist[u] = nd\n                    heapq.heappush(heap, (nd, u))\n\n        if r + 1 < rows:\n            u = v + cols\n            if cells[u] != \"#\":\n                nd = d + enter_v\n                if nd < dist[u]:\n                    dist[u] = nd\n                    heapq.heappush(heap, (nd, u))\n\n        if c > 0:\n            u = v - 1\n            if cells[u] != \"#\":\n                nd = d + enter_v\n                if nd < dist[u]:\n                    dist[u] = nd\n                    heapq.heappush(heap, (nd, u))\n\n        if c + 1 < cols:\n            u = v + 1\n            if cells[u] != \"#\":\n                nd = d + enter_v\n                if nd < dist[u]:\n                    dist[u] = nd\n                    heapq.heappush(heap, (nd, u))\n\n        u = teleport[v]\n        if u != -1:\n            nd = d + 2\n            if nd < dist[u]:\n                dist[u] = nd\n                heapq.heappush(heap, (nd, u))\n\n    if dist[s_idx] == inf:\n        return None\n\n    total_cost = dist[s_idx]\n    pos = s_idx\n    moves = []\n\n    # Greedily choose the smallest move that can still complete an optimal path.\n    # Alphabet order: D < L < R < T < U\n    while pos != e_idx:\n        r, c = divmod(pos, cols)\n        remaining = dist[pos]\n\n        if r + 1 < rows:\n            nxt = pos + cols\n            if cells[nxt] != \"#\" and costs[nxt] + dist[nxt] == remaining:\n                moves.append(\"D\")\n                pos = nxt\n                continue\n\n        if c > 0:\n            nxt = pos - 1\n            if cells[nxt] != \"#\" and costs[nxt] + dist[nxt] == remaining:\n                moves.append(\"L\")\n                pos = nxt\n                continue\n\n        if c + 1 < cols:\n            nxt = pos + 1\n            if cells[nxt] != \"#\" and costs[nxt] + dist[nxt] == remaining:\n                moves.append(\"R\")\n                pos = nxt\n                continue\n\n        nxt = teleport[pos]\n        if nxt != -1 and 2 + dist[nxt] == remaining:\n            moves.append(\"T\")\n            pos = nxt\n            continue\n\n        if r > 0:\n            nxt = pos - cols\n            if cells[nxt] != \"#\" and costs[nxt] + dist[nxt] == remaining:\n                moves.append(\"U\")\n                pos = nxt\n                continue\n\n        raise RuntimeError(\"failed to reconstruct optimal route\")\n\n    return total_cost, \"\".join(moves)\n```",
+     "cached_tokens": 0
+    }
+   ]
+  },
+  {
+   "id": "py_ini_interp",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": false,
+     "capped": true,
+     "output": "reply cut off at --max-tokens 32768",
+     "seconds": 130.3,
+     "completion_tokens": 32768,
+     "prompt_tokens": 445,
+     "reply": "",
+     "cached_tokens": 0
+    },
+    {
+     "passed": false,
+     "capped": true,
+     "output": "reply cut off at --max-tokens 32768",
+     "seconds": 136.6,
+     "completion_tokens": 32768,
+     "prompt_tokens": 476,
+     "reply": "",
+     "cached_tokens": 256
+    }
+   ]
+  },
+  {
+   "id": "py_semver_range",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": false,
+     "capped": true,
+     "output": "reply cut off at --max-tokens 32768",
+     "seconds": 113.9,
+     "completion_tokens": 32768,
+     "prompt_tokens": 872,
+     "reply": "",
+     "cached_tokens": 0
+    },
+    {
+     "passed": false,
+     "capped": true,
+     "output": "reply cut off at --max-tokens 32768",
+     "seconds": 210.1,
+     "completion_tokens": 32768,
+     "prompt_tokens": 903,
+     "reply": "",
+     "cached_tokens": 768
+    }
+   ]
+  },
+  {
+   "id": "py_shell_split",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "7/7 passed",
+     "seconds": 185.9,
+     "completion_tokens": 26497,
+     "prompt_tokens": 419,
+     "reply": "```python\ndef _is_name_start(ch: str) -> bool:\n    return ch == \"_\" or (\"A\" <= ch <= \"Z\") or (\"a\" <= ch <= \"z\")\n\n\ndef _is_name_char(ch: str) -> bool:\n    return _is_name_start(ch) or (\"0\" <= ch <= \"9\")\n\n\ndef _split_word(pieces: list[tuple[str, bool]], has_quote: bool) -> list[str]:\n    fields: list[str] = []\n    current: list[str] = []\n    has_current = False\n\n    for text, splittable in pieces:\n        if not splittable:\n            if text:\n                current.append(text)\n                has_current = True\n            continue\n\n        for ch in text:\n            if ch in \" \\t\\n\":\n                if has_current:\n                    fields.append(\"\".join(current))\n                    current = []\n                    has_current = False\n            else:\n                current.append(ch)\n                has_current = True\n\n    if has_current:\n        fields.append(\"\".join(current))\n\n    if not fields and has_quote:\n        fields.append(\"\")\n\n    return fields\n\n\nclass _Parser:\n    def __init__(self, line: str, env: dict[str, str]) -> None:\n        self.line = line\n        self.env = env\n        self.n = len(line)\n\n    def parse_words(self) -> list[tuple[list[tuple[str, bool]], bool]]:\n        words: list[tuple[list[tuple[str, bool]], bool]] = []\n        pieces: list[tuple[str, bool]] = []\n        active = False\n        quoted = False\n\n        i = 0\n        while i < self.n:\n            ch = self.line[i]\n\n            if ch in \" \\t\\n\":\n                if active:\n                    words.append((pieces, quoted))\n                    pieces = []\n                    active = False\n                    quoted = False\n                i += 1\n\n            elif ch == \"'\":\n                active = True\n                quoted = True\n                j = i + 1\n                while j < self.n and self.line[j] != \"'\":\n                    j += 1\n                if j >= self.n:\n                    raise ValueError(\"unterminated single quote\")\n                text = self.line[i + 1:j]\n                if text:\n                    pieces.append((text, False))\n                i = j + 1\n\n            elif ch == '\"':\n                active = True\n                quoted = True\n                quoted_pieces, i = self._parse_double(i + 1)\n                pieces.extend(quoted_pieces)\n\n            elif ch == \"\\\\\":\n                if i + 1 >= self.n:\n                    raise ValueError(\"trailing backslash\")\n                nxt = self.line[i + 1]\n                if nxt == \"\\n\":\n                    i += 2\n                else:\n                    active = True\n                    pieces.append((nxt, False))\n                    i += 2\n\n            elif ch == \"$\":\n                text, j, is_expansion = self._parse_dollar(i)\n                active = True\n                pieces.append((text, is_expansion))\n                i = j\n\n            else:\n                active = True\n                pieces.append((ch, False))\n                i += 1\n\n        if active:\n            words.append((pieces, quoted))\n\n        return words\n\n    def _parse_double(self, start: int) -> tuple[list[tuple[str, bool]], int]:\n        pieces: list[tuple[str, bool]] = []\n        i = start\n\n        while i < self.n:\n            ch = self.line[i]\n\n            if ch == '\"':\n                return pieces, i + 1\n\n            if ch == \"\\\\\":\n                if i + 1 >= self.n:\n                    raise ValueError(\"unterminated double quote\")\n                nxt = self.line[i + 1]\n                if nxt == \"\\n\":\n                    i += 2\n                elif nxt in ('$', '\"', \"\\\\\"):\n                    pieces.append((nxt, False))\n                    i += 2\n                else:\n                    pieces.append((\"\\\\\", False))\n                    i += 1\n\n            elif ch == \"$\":\n                text, j, _ = self._parse_dollar(i)\n                pieces.append((text, False))\n                i = j\n\n            else:\n                pieces.append((ch, False))\n                i += 1\n\n        raise ValueError(\"unterminated double quote\")\n\n    def _parse_dollar(self, i: int) -> tuple[str, int, bool]:\n        if i + 1 >= self.n:\n            return \"$\", i + 1, False\n\n        ch = self.line[i + 1]\n\n        if ch == \"{\":\n            value, j = self._parse_brace(i + 2)\n            return value, j, True\n\n        if _is_name_start(ch):\n            j = i + 2\n            while j < self.n and _is_name_char(self.line[j]):\n                j += 1\n            name = self.line[i + 1:j]\n            return self.env.get(name, \"\"), j, True\n\n        return \"$\", i + 1, False\n\n    def _parse_brace(self, start: int) -> tuple[str, int]:\n        line = self.line\n        n = self.n\n        i = start\n\n        if i >= n or not _is_name_start(line[i]):\n            raise ValueError(\"invalid or unterminated ${\")\n\n        j = i + 1\n        while j < n and _is_name_char(line[j]):\n            j += 1\n\n        name = line[i:j]\n\n        if j >= n:\n            raise ValueError(\"unterminated ${\")\n\n        ch = line[j]\n\n        if ch == \"}\":\n            return self.env.get(name, \"\"), j + 1\n\n        if ch == \":\" and j + 1 < n and line[j + 1] == \"-\":\n            operator = \":-\"\n            default_start = j + 2\n        elif ch == \"-\":\n            operator = \"-\"\n            default_start = j + 1\n        else:\n            raise ValueError(\"invalid parameter expansion\")\n\n        end = self._find_brace_end(default_start)\n        present = name in self.env\n        value = self.env.get(name, \"\")\n\n        if operator == \":-\":\n            use_default = not present or value == \"\"\n        else:\n            use_default = not present\n\n        if use_default:\n            result = self._expand_text(line[default_start:end])\n        else:\n            result = value\n\n        return result, end + 1\n\n    def _find_brace_end(self, start: int) -> int:\n        line = self.line\n        n = self.n\n        depth = 1\n        i = start\n\n        while i < n:\n            if line[i] == \"$\" and i + 1 < n and line[i + 1] == \"{\":\n                depth += 1\n                i += 2\n            elif line[i] == \"}\":\n                depth -= 1\n                if depth == 0:\n                    return i\n                i += 1\n            else:\n                i += 1\n\n        raise ValueError(\"unterminated ${\")\n\n    def _expand_text(self, text: str) -> str:\n        sub = _Parser(text, self.env)\n        out: list[str] = []\n        i = 0\n\n        while i < sub.n:\n            if sub.line[i] == \"$\":\n                value, j, _ = sub._parse_dollar(i)\n                out.append(value)\n                i = j\n            else:\n                out.append(sub.line[i])\n                i += 1\n\n        return \"\".join(out)\n\n\ndef split_command(line: str, env: dict[str, str]) -> list[str]:\n    parser = _Parser(line, env)\n    words = parser.parse_words()\n\n    result: list[str] = []\n    for pieces, has_quote in words:\n        result.extend(_split_word(pieces, has_quote))\n\n    return result\n```",
+     "cached_tokens": 0
+    }
+   ]
+  },
+  {
+   "id": "py_typed_load",
+   "lang": "python",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "13/13 passed",
+     "seconds": 91.2,
+     "completion_tokens": 27349,
+     "prompt_tokens": 531,
+     "reply": "```python\n\"\"\"Type-checked loading of nested dataclasses from JSON-like data.\"\"\"\n\nimport dataclasses\nimport inspect\nimport types\nimport typing\nfrom typing import Any, Literal, Union, get_args, get_origin\n\n__all__ = [\"load\", \"LoadError\"]\n\n\nclass LoadError(ValueError):\n    \"\"\"Raised when input data cannot be loaded into the requested type.\"\"\"\n\n    def __init__(self, path: str, message: str = \"\"):\n        self.path = path\n        self.message = message\n        super().__init__(f\"{path}: {message}\")\n\n\n_NONE_TYPE = type(None)\n_UNION_ORIGINS = {Union}\n_union_type = getattr(types, \"UnionType\", None)\nif _union_type is not None:\n    _UNION_ORIGINS.add(_union_type)\n\n_TYPE_HINTS_CACHE: dict[type, dict[str, Any]] = {}\n\n\ndef _is_none_type(tp: Any) -> bool:\n    return tp is None or tp is _NONE_TYPE\n\n\ndef _describe(value: Any) -> str:\n    if value is None:\n        return \"None\"\n    return type(value).__name__\n\n\ndef _resolve_type_hints(cls: type) -> dict[str, Any]:\n    if cls in _TYPE_HINTS_CACHE:\n        return _TYPE_HINTS_CACHE[cls]\n\n    try:\n        hints = typing.get_type_hints(cls)\n    except NameError:\n        # Support dataclasses declared in local scopes when annotations are\n        # postponed strings and cannot be found in the module globals alone.\n        localns: dict[str, Any] = {}\n        frame = inspect.currentframe()\n        try:\n            if frame is not None:\n                frame = frame.f_back\n            while frame is not None:\n                if frame.f_globals.get(\"__name__\") != __name__:\n                    localns.update(frame.f_locals)\n                frame = frame.f_back\n        finally:\n            del frame\n        hints = typing.get_type_hints(cls, localns=localns)\n\n    _TYPE_HINTS_CACHE[cls] = hints\n    return hints\n\n\ndef _load_dataclass(cls: type, data: Any, path: str) -> Any:\n    if not isinstance(data, dict):\n        raise LoadError(\n            path,\n            f\"expected object for {cls.__name__}, got {_describe(data)}\",\n        )\n\n    try:\n        hints = _resolve_type_hints(cls)\n    except Exception as exc:\n        raise LoadError(\n            path,\n            f\"failed to resolve annotations for {cls.__name__}: {exc}\",\n        ) from exc\n\n    fields = dataclasses.fields(cls)\n    known_names = {f.name for f in fields}\n\n    # Unknown keys are reported at the first unknown key in input order.\n    for key in data:\n        if key not in known_names:\n            raise LoadError(f\"{path}.{key}\", f\"unknown field {key!r}\")\n\n    init_values: dict[str, Any] = {}\n    deferred_values: dict[str, Any] = {}\n\n    for field in fields:\n        name = field.name\n        child_path = f\"{path}.{name}\"\n\n        if name in data:\n            if name not in hints:\n                raise LoadError(child_path, \"field has no type annotation\")\n            value = _load(hints[name], data[name], child_path)\n        elif field.default is not dataclasses.MISSING:\n            value = field.default\n        elif field.default_factory is not dataclasses.MISSING:\n            value = field.default_factory()\n        else:\n            raise LoadError(child_path, \"missing required field\")\n\n        if field.init:\n            init_values[name] = value\n        else:\n            deferred_values[name] = value\n\n    try:\n        obj = cls(**init_values)\n    except LoadError:\n        raise\n    except Exception as exc:\n        raise LoadError(\n            path,\n            f\"failed to construct {cls.__name__}: {exc}\",\n        ) from exc\n\n    for name, value in deferred_values.items():\n        try:\n            object.__setattr__(obj, name, value)\n        except Exception as exc:\n            raise LoadError(\n                path,\n                f\"failed to set field {name!r}: {exc}\",\n            ) from exc\n\n    return obj\n\n\ndef _load(tp: Any, data: Any, path: str) -> Any:\n    if _is_none_type(tp):\n        if data is not None:\n            raise LoadError(path, f\"expected None, got {_describe(data)}\")\n        return None\n\n    if tp is bool:\n        if type(data) is not bool:\n            raise LoadError(path, f\"expected bool, got {_describe(data)}\")\n        return data\n\n    if tp is int:\n        if type(data) is not int:\n            raise LoadError(path, f\"expected int, got {_describe(data)}\")\n        return data\n\n    if tp is float:\n        if type(data) is float:\n            return data\n        if type(data) is int:\n            return float(data)\n        raise LoadError(path, f\"expected float, got {_describe(data)}\")\n\n    if tp is str:\n        if type(data) is not str:\n            raise LoadError(path, f\"expected str, got {_describe(data)}\")\n        return data\n\n    origin = get_origin(tp)\n\n    if origin is Literal:\n        for literal in get_args(tp):\n            if type(data) is type(literal) and data == literal:\n                return data\n        raise LoadError(\n            path,\n            f\"expected one of {get_args(tp)!r}, got {data!r}\",\n        )\n\n    if origin is list:\n        if not isinstance(data, list):\n            raise LoadError(path, f\"expected list, got {_describe(data)}\")\n        args = get_args(tp)\n        if not args:\n            return list(data)\n        if len(args) != 1:\n            raise LoadError(path, f\"unsupported list annotation {tp!r}\")\n        item_type = args[0]\n        return [\n            _load(item_type, item, f\"{path}[{i}]\")\n            for i, item in enumerate(data)\n        ]\n\n    if origin is dict:\n        if not isinstance(data, dict):\n            raise LoadError(path, f\"expected object, got {_describe(data)}\")\n        args = get_args(tp)\n        if not args:\n            return dict(data)\n        if len(args) != 2:\n            raise LoadError(path, f\"unsupported dict annotation {tp!r}\")\n\n        key_type, value_type = args\n        if key_type is not str:\n            raise LoadError(path, f\"unsupported dict key type {key_type!r}\")\n\n        result: dict[str, Any] = {}\n        for key, value in data.items():\n            key_path = f\"{path}.{key}\"\n            if type(key) is not str:\n                raise LoadError(\n                    key_path,\n                    f\"expected str dict key, got {_describe(key)}\",\n                )\n            result[key] = _load(value_type, value, key_path)\n        return result\n\n    if origin is tuple:\n        if not isinstance(data, list):\n            raise LoadError(\n                path,\n                f\"expected list for tuple, got {_describe(data)}\",\n            )\n        args = get_args(tp)\n        if not args:\n            return tuple(data)\n\n        if len(args) == 2 and args[1] is Ellipsis:\n            item_type = args[0]\n            return tuple(\n                _load(item_type, item, f\"{path}[{i}]\")\n                for i, item in enumerate(data)\n            )\n\n        expected_length = len(args)\n        if len(data) != expected_length:\n            raise LoadError(\n                path,\n                f\"expected tuple of length {expected_length}, got {len(data)}\",\n            )\n\n        return tuple(\n            _load(item_type, item, f\"{path}[{i}]\")\n            for i, (item_type, item) in enumerate(zip(args, data))\n        )\n\n    if origin in _UNION_ORIGINS:\n        args = get_args(tp)\n        has_none = any(_is_none_type(arg) for arg in args)\n\n        if has_none:\n            if data is None:\n                return None\n\n            non_none = [arg for arg in args if not _is_none_type(arg)]\n            if len(non_none) == 1:\n                # For T | None with non-null data, propagate T's error so that\n                # the path can point deep inside the nested value.\n                return _load(non_none[0], data, path)\n\n            for member in non_none:\n                try:\n                    return _load(member, data, path)\n                except LoadError:\n                    continue\n            raise LoadError(path, \"value does not match any union member\")\n\n        for member in args:\n            try:\n                return _load(member, data, path)\n            except LoadError:\n                continue\n        raise LoadError(path, \"value does not match any union member\")\n\n    if isinstance(tp, type) and dataclasses.is_dataclass(tp):\n        return _load_dataclass(tp, data, path)\n\n    raise LoadError(path, f\"unsupported type annotation {tp!r}\")\n\n\ndef load(cls: type, data: Any) -> Any:\n    \"\"\"Load ``data`` into an instance of dataclass ``cls``.\"\"\"\n\n    return _load(cls, data, \"$\")\n```",
+     "cached_tokens": 0
+    }
+   ]
+  },
+  {
+   "id": "sh_access_log",
+   "lang": "bash",
+   "attempts": [
+    {
+     "passed": false,
+     "capped": true,
+     "output": "reply cut off at --max-tokens 32768",
+     "seconds": 109.4,
+     "completion_tokens": 32768,
+     "prompt_tokens": 407,
+     "reply": "```bash\n#!/usr/bin/env bash\nset -u\n\nLC_ALL=C\nexport LC_ALL\n\nfor f in \"$@\"; do\n  if [ \"$f\" = \"-\" ]; then\n    continue\n  fi\n  if [ ! -e \"$f\" ]; then\n    printf '%s: %s: No such file or directory\\n' \"$0\" \"$f\" >&2\n    exit 1\n  fi\n  if [ ! -f \"$f\" ]; then\n    printf '%s: %s: Not a regular file\\n' \"$0\" \"$f\" >&2\n    exit 1\n  fi\n  if [ ! -r \"$f\" ]; then\n    printf '%s: %s: Permission denied\\n' \"$0\" \"$f\" >&2\n    exit 1\n  fi\ndone\n\n{\n  for f in \"$@\"; do\n    if [ \"$f\" = \"-\" ]; then\n      cat\n    elif [[ \"$f\" == *.gz ]]; then\n      zcat -- \"$f\"\n    else\n      cat -- \"$f\"\n    fi\n  done\n} | awk '\nfunction read_token(   start, c) {\n  start = pos\n  while (pos <= len) {\n    c = substr(line, pos, 1)\n    if (c == \" \" || c == \"\\t\") {\n      break\n    }\n    pos++\n  }\n  if (pos == start) {\n    parse_err = 1\n    return \"\"\n  }\n  return substr(line, start, pos - start)\n}\n\nfunction require_ws(   old, c) {\n  old = pos\n  while (pos <= len) {\n    c = substr(line, pos, 1)\n    if (c == \" \" || c == \"\\t\") {\n      pos++\n    } else {\n      break\n    }\n  }\n  if (pos == old) {\n    parse_err = 1\n    return 0\n  }\n  return 1\n}\n\nfunction read_bracket(   start, c, val) {\n  if (substr(line, pos, 1) != \"[\") {\n    parse_err = 1\n    return \"\"\n  }\n  pos++\n  start = pos\n  while (pos <= len) {\n    c = substr(line, pos, 1)\n    if (c == \"]\") {\n      val = substr(line, start, pos - start)\n      pos++\n      if (val == \"\") {\n        parse_err = 1\n      }\n      return val\n    }\n    pos++\n  }\n  parse_err = 1\n  return \"\"\n}\n\nfunction read_quoted(   c, val) {\n  if (substr(line, pos, 1) != \"\\\"\") {\n    parse_err = 1\n    return \"\"\n  }\n  pos++\n  val = \"\"\n  while (pos <= len) {\n    c = substr(line, pos, 1)\n    if (c == \"\\\\\") {\n      val = val c\n      pos++\n      if (pos > len) {\n        parse_err = 1\n        return \"\"\n      }\n      val = val substr(line, pos, 1)\n      pos++\n    } else if (c == \"\\\"\") {\n      pos++\n      return val\n    } else {\n      val = val c\n      pos++\n    }\n  }\n  parse_err = 1\n  return \"\"\n}\n\nfunction parse_line(s,   tok, dat, req, ref, ua, c) {\n  line = s\n  pos = 1\n  len = length(line)\n  parse_err = 0\n  out_ip = \"\"\n  out_status = 0\n  out_bytes = 0\n  out_request = \"\"\n\n  tok = read_token()\n  if (parse_err) {\n    return 0\n  }\n  out_ip = tok\n\n  require_ws()\n  if (parse_err) {\n    return 0\n  }\n  tok = read_token()\n  if (parse_err) {\n    return 0\n  }\n\n  require_ws()\n  if (parse_err) {\n    return 0\n  }\n  tok = read_token()\n  if (parse_err) {\n    return 0\n  }\n\n  require_ws()\n  if (parse_err) {\n    return 0\n  }\n  dat = read_bracket()\n  if (parse_err) {\n    return 0\n  }\n\n  require_ws()\n  if (parse_err) {\n    return 0\n  }\n  req = read_quoted()\n  if (parse_err) {\n    return 0\n  }\n\n  require_ws()\n  if (parse_err) {\n    return 0\n  }\n  tok = read_token()\n  if (parse_err) {\n    return 0\n  }\n  if (tok !~ /^[0-9]+$/) {\n    return 0\n  }\n  out_status = tok + 0\n\n  require_ws()\n  if (parse_err) {\n    return 0\n  }\n  tok = read_token()\n  if (parse_err) {\n    return 0\n  }\n  if (tok == \"-\") {\n    out_bytes = 0\n  } else if (tok ~ /^[0-9]+$/) {\n    out_bytes = tok + 0\n  } else {\n    return 0\n  }\n\n  require_ws()\n  if (parse_err) {\n    return 0\n  }\n  ref = read_quoted()\n  if (parse_err) {\n    return 0\n  }\n\n  require_ws()\n  if (parse_err) {\n    return 0\n  }\n  ua = read_quoted()\n  if (parse_err) {\n    return 0\n  }\n\n  while (pos <= len) {\n    c = substr(line, pos, 1)\n    if (c == \" \" || c == \"\\t\") {\n      pos++\n    } else {\n      return 0\n    }\n  }\n\n  out_request = req\n  return 1\n}\n\nfunction ip_better(a, b,   ba, bb) {\n  ba = ip_bytes[a] + 0\n  bb = ip_bytes[b] + 0\n  if (ba > bb) {\n    return 1\n  }\n  if (ba < bb) {\n    return 0\n  }\n  return ((a \"\") < (b \"\"))\n}\n\nfunction insert_top_ip(ip,   i, j) {\n  for (i = 1; i <= top_ip_n; i++) {\n    if (ip_better(ip, top_ip[i",
+     "cached_tokens": 0
+    },
+    {
+     "passed": true,
+     "capped": false,
+     "output": "5/5 passed",
+     "seconds": 24.2,
+     "completion_tokens": 7061,
+     "prompt_tokens": 1836,
+     "reply": "```bash\n#!/usr/bin/env bash\nset -u\n\nLC_ALL=C\nexport LC_ALL\n\nfor f in \"$@\"; do\n  if [ \"$f\" = \"-\" ]; then\n    continue\n  fi\n  if [ ! -e \"$f\" ]; then\n    printf '%s: %s: No such file or directory\\n' \"$0\" \"$f\" >&2\n    exit 1\n  fi\n  if [ ! -f \"$f\" ]; then\n    printf '%s: %s: Not a regular file\\n' \"$0\" \"$f\" >&2\n    exit 1\n  fi\n  if [ ! -r \"$f\" ]; then\n    printf '%s: %s: Permission denied\\n' \"$0\" \"$f\" >&2\n    exit 1\n  fi\ndone\n\n{\n  for f in \"$@\"; do\n    if [ \"$f\" = \"-\" ]; then\n      cat\n    elif [[ \"$f\" == *.gz ]]; then\n      zcat -- \"$f\"\n    else\n      cat -- \"$f\"\n    fi\n  done\n} | awk '\nfunction read_token(   start, c) {\n  start = pos\n  while (pos <= len) {\n    c = substr(line, pos, 1)\n    if (c == \" \" || c == \"\\t\") {\n      break\n    }\n    pos++\n  }\n  if (pos == start) {\n    parse_err = 1\n    return \"\"\n  }\n  return substr(line, start, pos - start)\n}\n\nfunction require_ws(   old, c) {\n  old = pos\n  while (pos <= len) {\n    c = substr(line, pos, 1)\n    if (c == \" \" || c == \"\\t\") {\n      pos++\n    } else {\n      break\n    }\n  }\n  if (pos == old) {\n    parse_err = 1\n    return 0\n  }\n  return 1\n}\n\nfunction read_bracket(   start, c, val) {\n  if (substr(line, pos, 1) != \"[\") {\n    parse_err = 1\n    return \"\"\n  }\n  pos++\n  start = pos\n  while (pos <= len) {\n    c = substr(line, pos, 1)\n    if (c == \"]\") {\n      val = substr(line, start, pos - start)\n      pos++\n      if (val == \"\") {\n        parse_err = 1\n      }\n      return val\n    }\n    pos++\n  }\n  parse_err = 1\n  return \"\"\n}\n\nfunction read_quoted(   c, val) {\n  if (substr(line, pos, 1) != \"\\\"\") {\n    parse_err = 1\n    return \"\"\n  }\n  pos++\n  val = \"\"\n  while (pos <= len) {\n    c = substr(line, pos, 1)\n    if (c == \"\\\\\") {\n      val = val c\n      pos++\n      if (pos > len) {\n        parse_err = 1\n        return \"\"\n      }\n      val = val substr(line, pos, 1)\n      pos++\n    } else if (c == \"\\\"\") {\n      pos++\n      return val\n    } else {\n      val = val c\n      pos++\n    }\n  }\n  parse_err = 1\n  return \"\"\n}\n\nfunction parse_line(s,   tok, dat, req, ref, ua, c) {\n  line = s\n  pos = 1\n  len = length(line)\n  parse_err = 0\n  out_ip = \"\"\n  out_status = 0\n  out_bytes = 0\n  out_request = \"\"\n\n  tok = read_token()\n  if (parse_err) {\n    return 0\n  }\n  out_ip = tok\n\n  require_ws()\n  if (parse_err) {\n    return 0\n  }\n  tok = read_token()\n  if (parse_err) {\n    return 0\n  }\n\n  require_ws()\n  if (parse_err) {\n    return 0\n  }\n  tok = read_token()\n  if (parse_err) {\n    return 0\n  }\n\n  require_ws()\n  if (parse_err) {\n    return 0\n  }\n  dat = read_bracket()\n  if (parse_err) {\n    return 0\n  }\n\n  require_ws()\n  if (parse_err) {\n    return 0\n  }\n  req = read_quoted()\n  if (parse_err) {\n    return 0\n  }\n\n  require_ws()\n  if (parse_err) {\n    return 0\n  }\n  tok = read_token()\n  if (parse_err) {\n    return 0\n  }\n  if (tok !~ /^[0-9]+$/) {\n    return 0\n  }\n  out_status = tok + 0\n\n  require_ws()\n  if (parse_err) {\n    return 0\n  }\n  tok = read_token()\n  if (parse_err) {\n    return 0\n  }\n  if (tok == \"-\") {\n    out_bytes = 0\n  } else if (tok ~ /^[0-9]+$/) {\n    out_bytes = tok + 0\n  } else {\n    return 0\n  }\n\n  require_ws()\n  if (parse_err) {\n    return 0\n  }\n  ref = read_quoted()\n  if (parse_err) {\n    return 0\n  }\n\n  require_ws()\n  if (parse_err) {\n    return 0\n  }\n  ua = read_quoted()\n  if (parse_err) {\n    return 0\n  }\n\n  while (pos <= len) {\n    c = substr(line, pos, 1)\n    if (c == \" \" || c == \"\\t\") {\n      pos++\n    } else {\n      return 0\n    }\n  }\n\n  out_request = req\n  return 1\n}\n\nfunction extract_path(req,   i, n, c, start, tok, q, count) {\n  n = length(req)\n  i = 1\n\n  while (i <= n) {\n    c = substr(req, i, 1)\n    if (c == \" \" || c == \"\\t\") {\n      i++\n    } else {\n      break\n    }\n  }\n\n  count = 0\n  while (i <= n) {\n    start = i\n    while (i <= n) {\n      c = substr(req, i, 1)\n      if (c == \" \" || c == \"\\t\") {\n        break\n      }\n      i++\n    }\n    tok = substr(req, start, i - start)\n    count++\n    if (count == 2) {\n      q = index(tok, \"?\")\n      if (q > 0) {\n        tok = substr(tok, 1, q - 1)\n      }\n      return tok\n    }\n    while (i <= n) {\n      c = substr(req, i, 1)\n      if (c == \" \" || c == \"\\t\") {\n        i++\n      } else {\n        break\n      }\n    }\n  }\n\n  return \"\"\n}\n\nfunction str_lt(a, b,   la, lb, n, i, ca, cb) {\n  la = length(a)\n  lb = length(b)\n  n = (la < lb ? la : lb)\n  for (i = 1; i <= n; i++) {\n    ca = substr(a, i, 1)\n    cb = substr(b, i, 1)\n    if (ca == cb) {\n      continue\n    }\n    return (ca < cb)\n  }\n  return (la < lb)\n}\n\nfunction ip_better(a, b,   ba, bb) {\n  ba = ip_bytes[a] + 0\n  bb = ip_bytes[b] + 0\n  if (ba > bb) {\n    return 1\n  }\n  if (ba < bb) {\n    return 0\n  }\n  return str_lt(a, b)\n}\n\nfunction path_better(a, b,   ca, cb) {\n  ca = path_count[a] + 0\n  cb = path_count[b] + 0\n  if (ca > cb) {\n    return 1\n  }\n  if (ca < cb) {\n    return 0\n  }\n  return str_lt(a, b)\n}\n\nBEGIN {\n  requests = 0\n  malformed = 0\n}\n\n{\n  if (parse_line($0)) {\n    requests++\n    status_count[out_status]++\n    ip_bytes[out_ip] += out_bytes\n    path = extract_path(out_request)\n    if (path != \"\") {\n      path_count[path]++\n    }\n  } else {\n    malformed++\n  }\n}\n\nEND {\n  print \"requests: \" requests\n  print \"malformed: \" malformed\n\n  print \"status:\"\n  n = 0\n  for (s in status_count) {\n    n++\n    codes[n] = s\n  }\n  for (i = 1; i <= n; i++) {\n    min = i\n    for (j = i + 1; j <= n; j++) {\n      if ((codes[j] + 0) < (codes[min] + 0)) {\n        min = j\n      }\n    }\n    if (min != i) {\n      tmp = codes[i]\n      codes[i] = codes[min]\n      codes[min] = tmp\n    }\n    print \"  \" codes[i] \" \" status_count[codes[i]]\n  }\n\n  print \"top_ips:\"\n  for (i = 1; i <= 3; i++) {\n    best = \"\"\n    for (k in ip_bytes) {\n      if (k in ip_used) {\n        continue\n      }\n      if (best == \"\" || ip_better(k, best)) {\n        best = k\n      }\n    }\n    if (best == \"\") {\n      break\n    }\n    print \"  \" best \" \" ip_bytes[best]\n    ip_used[best] = 1\n  }\n\n  print \"top_paths:\"\n  for (i = 1; i <= 3; i++) {\n    best = \"\"\n    for (k in path_count) {\n      if (k in path_used) {\n        continue\n      }\n      if (best == \"\" || path_better(k, best)) {\n        best = k\n      }\n    }\n    if (best == \"\") {\n      break\n    }\n    print \"  \" best \" \" path_count[best]\n    path_used[best] = 1\n  }\n}\n'\n```",
+     "cached_tokens": 384
+    }
+   ]
+  },
+  {
+   "id": "sh_csv_col",
+   "lang": "bash",
+   "attempts": [
+    {
+     "passed": false,
+     "capped": true,
+     "output": "reply cut off at --max-tokens 32768",
+     "seconds": 116.5,
+     "completion_tokens": 32768,
+     "prompt_tokens": 427,
+     "reply": "",
+     "cached_tokens": 0
+    },
+    {
+     "passed": true,
+     "capped": false,
+     "output": "10/10 passed",
+     "seconds": 58.5,
+     "completion_tokens": 17188,
+     "prompt_tokens": 458,
+     "reply": "```bash\n#!/usr/bin/env bash\nset -u\n\ndelim=','\nsflag=0\n\nwhile getopts \":d:s\" opt; do\n  case $opt in\n    d) delim=$OPTARG ;;\n    s) sflag=1 ;;\n    :) printf 'Option -%s requires an argument\\n' \"$OPTARG\" >&2; exit 1 ;;\n    \\?) printf 'Invalid option: -%s\\n' \"$OPTARG\" >&2; exit 1 ;;\n  esac\ndone\nshift $((OPTIND - 1))\n\nif [ \"$#\" -lt 1 ] || [ \"$#\" -gt 2 ]; then\n  echo \"Usage: $0 [-d DELIM] [-s] COLUMN [FILE]\" >&2\n  exit 1\nfi\n\ncolumn=$1\nhave_file=0\nif [ \"$#\" -eq 2 ]; then\n  have_file=1\n  file=$2\nfi\n\nAWK_PROG='\nfunction endfield() {\n  nf++\n  fields[nf] = field\n  field = \"\"\n}\n\nfunction process_row(   i, v, num) {\n  row_num++\n\n  if (row_num == 1) {\n    colidx = 0\n\n    if (col ~ /^#[0-9]+$/) {\n      colidx = substr(col, 2) + 0\n      if (colidx < 1 || colidx > nf) {\n        print \"Unknown column: \" col > \"/dev/stderr\"\n        exit 3\n      }\n    } else {\n      for (i = 1; i <= nf; i++) {\n        if (fields[i] == col) {\n          colidx = i\n          break\n        }\n      }\n      if (colidx == 0) {\n        print \"Unknown column: \" col > \"/dev/stderr\"\n        exit 3\n      }\n    }\n    return\n  }\n\n  if (colidx <= nf) {\n    v = fields[colidx]\n  } else {\n    v = \"\"\n  }\n\n  if (sflag) {\n    if (v != \"\" && v ~ /^[+-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)$/) {\n      num = v + 0\n      cnt++\n      sum += num\n      if (cnt == 1) {\n        min = num\n        max = num\n      } else {\n        if (num < min) min = num\n        if (num > max) max = num\n      }\n    }\n  } else {\n    out[++outn] = v\n  }\n}\n\nfunction endrow() {\n  endfield()\n  process_row()\n  nf = 0\n  field = \"\"\n}\n\nBEGIN {\n  state = 0\n  nf = 0\n  field = \"\"\n  row_pending = 0\n  row_num = 0\n  colidx = 0\n\n  outn = 0\n  cnt = 0\n  sum = 0\n  min = 0\n  max = 0\n\n  data = \"\"\n  while ((getline line) > 0) {\n    data = data line \"\\n\"\n  }\n\n  n = length(data)\n  i = 1\n\n  while (i <= n) {\n    c = substr(data, i, 1)\n\n    if (state == 1) {\n      if (c == \"\\\"\") {\n        if (i < n && substr(data, i + 1, 1) == \"\\\"\") {\n          field = field \"\\\"\"\n          i += 2\n        } else {\n          state = 2\n          i++\n        }\n      } else if (c == \"\\r\" && i < n && substr(data, i + 1, 1) == \"\\n\") {\n        field = field \"\\n\"\n        i += 2\n      } else {\n        field = field c\n        i++\n      }\n      continue\n    }\n\n    if (c == delim) {\n      endfield()\n      row_pending = 1\n      state = 0\n      i++\n      continue\n    }\n\n    if (c == \"\\r\" || c == \"\\n\") {\n      if (c == \"\\r\" && i < n && substr(data, i + 1, 1) == \"\\n\") {\n        i += 2\n      } else {\n        i++\n      }\n      endrow()\n      row_pending = 0\n      state = 0\n      continue\n    }\n\n    if (state == 0 && c == \"\\\"\" && field == \"\") {\n      state = 1\n      row_pending = 1\n      i++\n      continue\n    }\n\n    field = field c\n    row_pending = 1\n    state = 0\n    i++\n  }\n\n  if (state == 1) {\n    print \"Unterminated quote\" > \"/dev/stderr\"\n    exit 4\n  }\n\n  if (row_pending) {\n    endrow()\n  }\n\n  if (row_num == 0) {\n    print \"Unknown column: \" col > \"/dev/stderr\"\n    exit 3\n  }\n\n  if (sflag) {\n    if (cnt == 0) {\n      print \"count=0\"\n    } else {\n      printf \"count=%d sum=%g min=%g max=%g\\n\", cnt, sum, min, max\n    }\n  } else {\n    for (j = 1; j <= outn; j++) {\n      v = out[j]\n      gsub(/\\n/, \"\\\\n\", v)\n      print v\n    }\n  }\n}\n'\n\nif [ \"$have_file\" -eq 1 ]; then\n  exec awk -v delim=\"$delim\" -v sflag=\"$sflag\" -v col=\"$column\" \"$AWK_PROG\" < \"$file\"\nelse\n  exec awk -v delim=\"$delim\" -v sflag=\"$sflag\" -v col=\"$column\" \"$AWK_PROG\"\nfi\n```",
+     "cached_tokens": 256
+    }
+   ]
+  },
+  {
+   "id": "sh_e_ext_count",
+   "lang": "bash",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "4/4 passed",
+     "seconds": 70.8,
+     "completion_tokens": 17385,
+     "prompt_tokens": 291,
+     "reply": "```bash\n#!/usr/bin/env bash\n\nLC_ALL=C\nexport LC_ALL\n\nif [ \"$#\" -ne 1 ]; then\n    echo \"usage: $0 DIR\" >&2\n    exit 1\nfi\n\ndir=$1\n\nif [ ! -d \"$dir\" ]; then\n    echo \"not a directory: $dir\" >&2\n    exit 1\nfi\n\nfind_dir=$dir\ncase $find_dir in\n    -*) find_dir=\"./$find_dir\" ;;\nesac\n\ndeclare -A counts=()\n\nwhile IFS= read -r -d '' path; do\n    base=${path##*/}\n\n    if [[ $base != *.* ]] || [[ $base == .* && ${base#.} != *.* ]]; then\n        ext='(none)'\n    else\n        ext=${base##*.}\n        ext=${ext,,}\n    fi\n\n    key=\"x$ext\"\n    counts[\"$key\"]=$(( ${counts[\"$key\"]:-0} + 1 ))\ndone < <(\n    find -P \"$find_dir\" \\\n        \\( -type d \\( -name .git -o -name node_modules \\) -prune \\) -o \\\n        \\( -type f -print0 \\)\n)\n\nif (( ${#counts[@]} == 0 )); then\n    exit 0\nfi\n\ntab=$'\\t'\n\nfor key in \"${!counts[@]}\"; do\n    ext=${key#x}\n    printf '%s\\t%s\\000' \"${counts[\"$key\"]}\" \"$ext\"\ndone | sort -z -t \"$tab\" -k1,1nr -k2 | while IFS= read -r -d '' record; do\n    count=${record%%\"$tab\"*}\n    ext=${record#*\"$tab\"}\n    printf '%s %s\\n' \"$ext\" \"$count\"\ndone\n```",
+     "cached_tokens": 128
+    }
+   ]
+  },
+  {
+   "id": "sh_e_lowercase",
+   "lang": "bash",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "7/7 passed",
+     "seconds": 137.3,
+     "completion_tokens": 17605,
+     "prompt_tokens": 333,
+     "reply": "```bash\n#!/usr/bin/env bash\n\nexport LC_ALL=C\n\ndry_run=0\n\nif (( $# > 0 )) && [[ $1 == \"-n\" ]]; then\n    dry_run=1\n    shift\nfi\n\nif (( $# > 0 )) && [[ $1 == \"--\" ]]; then\n    shift\nfi\n\nif (( $# != 1 )); then\n    printf 'missing DIR\\n' >&2\n    exit 2\nfi\n\ndir=$1\n\nif [[ -z $dir || ! -d $dir ]]; then\n    printf 'missing DIR: %s\\n' \"$dir\" >&2\n    exit 2\nfi\n\nif ! cd -- \"$dir\"; then\n    printf 'cannot enter DIR: %s\\n' \"$dir\" >&2\n    exit 2\nfi\n\ndeclare -A claimed=()\nstatus=0\n\nis_claimed() {\n    local key=\"$1\"\n    [[ -n \"${claimed[\"$key\"]+x}\" ]]\n}\n\nwhile IFS= read -r -d '' path; do\n    old=${path#./}\n    new=${old,,}\n\n    if [[ $new == \"$old\" ]]; then\n        continue\n    fi\n\n    if [[ -e \"$new\" || -L \"$new\" ]] || is_claimed \"$new\"; then\n        printf 'skip: %s (exists)\\n' \"$old\" >&2\n        status=1\n        continue\n    fi\n\n    if (( dry_run )); then\n        claimed[\"$new\"]=1\n        printf '%s -> %s\\n' \"$old\" \"$new\"\n    else\n        if mv -n -- \"$old\" \"$new\"; then\n            claimed[\"$new\"]=1\n            printf '%s -> %s\\n' \"$old\" \"$new\"\n        else\n            printf 'error: cannot rename %s\\n' \"$old\" >&2\n            status=1\n        fi\n    fi\ndone < <(find . -mindepth 1 -maxdepth 1 -type f -print0 | LC_ALL=C sort -z)\n\nexit \"$status\"\n```",
+     "cached_tokens": 0
+    }
+   ]
+  },
+  {
+   "id": "sh_e_replace",
+   "lang": "bash",
+   "attempts": [
+    {
+     "passed": false,
+     "capped": true,
+     "output": "reply cut off at --max-tokens 32768",
+     "seconds": 125.6,
+     "completion_tokens": 32768,
+     "prompt_tokens": 355,
+     "reply": "```bash\n#!/usr/bin/env bash\n\nprog=${0##*/}\n\nusage() {\n    printf 'Usage: %s [-n] [-b] OLD NEW FILE...\\n' \"$prog\" >&2\n}\n\ndry_run=0\nkeep_backup=0\n\nwhile getopts ':nb' opt; do\n    case $opt in\n        n) dry_run=1 ;;\n       ",
+     "cached_tokens": 0
+    },
+    {
+     "passed": true,
+     "capped": false,
+     "output": "15/15 passed",
+     "seconds": 122.9,
+     "completion_tokens": 31560,
+     "prompt_tokens": 472,
+     "reply": "```bash\n#!/usr/bin/env bash\n\nprog=${0##*/}\n\nusage() {\n    printf 'Usage: %s [-n] [-b] OLD NEW FILE...\\n' \"$prog\" >&2\n}\n\ndry_run=0\nkeep_backup=0\n\nwhile getopts ':nb' opt; do\n    case $opt in\n        n) dry_run=1 ;;\n        b) keep_backup=1 ;;\n        \\?)\n            printf '%s: invalid option -- %s\\n' \"$prog\" \"${OPTARG:-}\" >&2\n            usage\n            exit 2\n            ;;\n        :)\n            printf '%s: option requires an argument -- %s\\n' \"$prog\" \"${OPTARG:-}\" >&2\n            usage\n            exit 2\n            ;;\n    esac\ndone\n\nshift $((OPTIND - 1))\n\nif (( $# < 3 )); then\n    usage\n    exit 2\nfi\n\nold=$1\nnew=$2\nshift 2\n\nif [[ -z $old ]]; then\n    printf '%s: OLD must be non-empty\\n' \"$prog\" >&2\n    exit 2\nfi\n\nif [[ $old == *$'\\n'* ]]; then\n    printf '%s: OLD must not contain a newline\\n' \"$prog\" >&2\n    exit 2\nfi\n\n# Check every file before modifying any of them.\nfor f in \"$@\"; do\n    if [[ ! -e $f ]]; then\n        printf '%s: %s: No such file or directory\\n' \"$prog\" \"$f\" >&2\n        exit 2\n    fi\n    if [[ ! -f $f ]]; then\n        printf '%s: %s: not a regular file\\n' \"$prog\" \"$f\" >&2\n        exit 2\n    fi\ndone\n\n# Replacing a string by itself changes nothing.\nif [[ $old == \"$new\" ]]; then\n    exit 1\nfi\n\nLC_ALL=C\nexport LC_ALL\n\nTMP_OUT=\nTMP_CNT=\n\ncleanup() {\n    if [[ -n ${TMP_OUT:-} ]]; then\n        rm -f -- \"$TMP_OUT\"\n    fi\n    if [[ -n ${TMP_CNT:-} ]]; then\n        rm -f -- \"$TMP_CNT\"\n    fi\n}\ntrap cleanup EXIT\n\nTMP_OUT=$(mktemp \"${TMPDIR:-/tmp}/solution.out.XXXXXX\") || {\n    printf '%s: cannot create a temporary file\\n' \"$prog\" >&2\n    exit 2\n}\nTMP_CNT=$(mktemp \"${TMPDIR:-/tmp}/solution.cnt.XXXXXX\") || {\n    printf '%s: cannot create a temporary file\\n' \"$prog\" >&2\n    exit 2\n}\n\nOLD=\"$old\"\nNEW=\"$new\"\nDRY=\"$dry_run\"\nexport OLD NEW DRY TMP_OUT TMP_CNT\n\nchanged=0\n\nfor f in \"$@\"; do\n    : > \"$TMP_OUT\" || {\n        printf '%s: %s: cannot prepare temporary file\\n' \"$prog\" \"$f\" >&2\n        exit 2\n    }\n    : > \"$TMP_CNT\" || {\n        printf '%s: %s: cannot prepare temporary file\\n' \"$prog\" \"$f\" >&2\n        exit 2\n    }\n\n    if ! awk '\n        BEGIN {\n            old = ENVIRON[\"OLD\"]\n            new = ENVIRON[\"NEW\"]\n            outfile = ENVIRON[\"TMP_OUT\"]\n            cntfile = ENVIRON[\"TMP_CNT\"]\n            dry = (ENVIRON[\"DRY\"] == \"1\")\n            olen = length(old)\n            total = 0\n            opened = 0\n        }\n        {\n            line = $0\n            out = \"\"\n            n = 0\n            while ((p = index(line, old)) > 0) {\n                out = out substr(line, 1, p - 1) new\n                line = substr(line, p + olen)\n                n++\n            }\n            out = out line\n            total += n\n            if (!dry) {\n                opened = 1\n                print out >> outfile\n            }\n        }\n        END {\n            printf \"%d\\n\", total > cntfile\n            if (opened) close(outfile)\n            close(cntfile)\n        }\n    ' < \"$f\"; then\n        printf '%s: %s: cannot read file\\n' \"$prog\" \"$f\" >&2\n        exit 2\n    fi\n\n    count=$(<\"$TMP_CNT\")\n    count=${count//[[:space:]]/}\n    if [[ -z $count ]]; then\n        count=0\n    fi\n    if [[ ! $count =~ ^[0-9]+$ ]]; then\n        printf '%s: %s: internal error while counting replacements\\n' \"$prog\" \"$f\" >&2\n        exit 2\n    fi\n\n    if (( count == 0 )); then\n        continue\n    fi\n\n    if (( dry_run )); then\n        printf '%s: %s\\n' \"$f\" \"$count\"\n        changed=1\n        continue\n    fi\n\n    # awk's default output record separator adds a final newline. Remove\n    # that newline if the original file did not end with one.\n    needs_strip=0\n    if [[ -s $f ]]; then\n        last_nl=$(tail -c 1 -- \"$f\" | wc -l)\n        last_nl=${last_nl//[[:space:]]/}\n        if [[ $last_nl == 0 ]]; then\n            needs_strip=1\n        fi\n    fi\n\n    if (( needs_strip )); then\n        if ! truncate -s -1 -- \"$TMP_OUT\"; then\n            printf '%s: %s: cannot adjust trailing newline\\n' \"$prog\" \"$f\" >&2\n            exit 2\n        fi\n    fi\n\n    saved_mode=$(stat -L -c '%a' -- \"$f\" 2>/dev/null) || saved_mode=\n\n    if (( keep_backup )); then\n        if ! cp -p -- \"$f\" \"$f.bak\"; then\n            printf '%s: %s: cannot create backup %s.bak\\n' \"$prog\" \"$f\" \"$f\" >&2\n            exit 2\n        fi\n    fi\n\n    if ! cat -- \"$TMP_OUT\" > \"$f\"; then\n        printf '%s: %s: cannot write file\\n' \"$prog\" \"$f\" >&2\n        exit 2\n    fi\n\n    if [[ -n $saved_mode ]]; then\n        cur_mode=$(stat -L -c '%a' -- \"$f\" 2>/dev/null) || cur_mode=\n        if [[ $cur_mode != \"$saved_mode\" ]]; then\n            if ! chmod -- \"$saved_mode\" \"$f\"; then\n                printf '%s: %s: cannot restore file permissions\\n' \"$prog\" \"$f\" >&2\n                exit 2\n            fi\n        fi\n    fi\n\n    printf '%s: %s\\n' \"$f\" \"$count\"\n    changed=1\ndone\n\nif (( changed )); then\n    exit 0\nelse\n    exit 1\nfi\n```",
+     "cached_tokens": 256
+    }
+   ]
+  },
+  {
+   "id": "sh_env_export",
+   "lang": "bash",
+   "attempts": [
+    {
+     "passed": false,
+     "capped": true,
+     "output": "reply cut off at --max-tokens 32768",
+     "seconds": 119.4,
+     "completion_tokens": 32768,
+     "prompt_tokens": 451,
+     "reply": "```bash\n#!/usr/bin/env bash\nDOTENV_FILE=\"$1\" awk '\nBEGIN {\n  file = ENVIRON[\"DOTENV_FILE\"]\n  bad = 0\n  cnt = 0\n}\n\nfunction is_alpha(c) {\n  return index(\"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\", c) > 0\n}\n\nfunction is_key_char(c) {\n  return index(\"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_\", c) > 0\n}\n\nfunction fail(ln) {\n  print file \":\" ln \": invalid line\" > \"/dev/stderr\"\n  bad = 1\n  exit 1\n}\n\nfunction trim_right(s,   c) {\n  while (length(s) > 0) {\n    c = substr(s, length(s), 1)\n    if (c == \" \" || c == \"\\t\") {\n      s = substr(s, 1, length(s) - 1)\n    } else {\n      break\n    }\n  }\n  return s\n}\n\nfunction comment_ok(s,   i, n, c) {\n  n = length(s)\n  for (i = 1; i <= n; i++) {\n    c = substr(s, i, 1)\n    if (c == \" \" || c == \"\\t\") continue\n    if (c == \"#\") return 1\n    return 0\n  }\n  return 1\n}\n\nfunction parse_single(raw,   rest, idx, after) {\n  rest = substr(raw, 2)\n  idx = index(rest, \"\\047\")\n  if (idx == 0) return 0\n  after = substr(rest, idx + 1)\n  if (!comment_ok(after)) return 0\n  parsed = substr(rest, 1, idx - 1)\n  return 1\n}\n\nfunction parse_double(raw,   i, n, c, nextc, out, after) {\n  n = length(raw)\n  out = \"\"\n  i = 2\n  while (i <= n) {\n    c = substr(raw, i, 1)\n    if (c == \"\\\\\") {\n      if (i == n) return 0\n      nextc = substr(raw, i + 1, 1)\n      if (nextc == \"n\") {\n        out = out \"\\n\"\n      } else if (nextc == \"\\\"\") {\n        out = out \"\\\"\"\n      } else if (nextc == \"\\\\\") {\n        out = out \"\\\\\"\n      } else {\n        out = out \"\\\\\" nextc\n      }\n      i += 2\n    } else if (c == \"\\\"\") {\n      after = substr(raw, i + 1)\n      if (!comment_ok(after)) return 0\n      parsed = out\n      return 1\n    } else {\n      out = out c\n      i++\n    }\n  }\n  return 0\n}\n\nfunction parse_unquoted(raw,   idx, v) {\n  idx = index(raw, \" #\")\n  if (idx > 0) {\n    v = substr(raw, 1, idx - 1)\n  } else {\n    v = raw\n  }\n  parsed = trim_right(v)\n  return 1\n}\n\nfunction squote(s,   i, n, c, out) {\n  out = \"\\047\"\n  n = length(s)\n  for (i = 1; i <= n; i++) {\n    c = substr(s, i, 1)\n    if (c == \"\\047\") {\n      out = out \"\\047\\134\\047\\047\"\n    } else {\n      out = out c\n    }\n  }\n  return out \"\\047\"\n}\n\n{\n  line = $0\n  n = length(line)\n  p = 1\n  while (p <= n) {\n    c = substr(line, p, 1)\n    if (c == \" \" || c == \"\\t\") {\n      p++\n    } else {\n      break\n    }\n  }\n  if (p > n) next\n\n  rest = substr(line, p)\n  c = substr(rest, 1, 1)\n  if (c == \"#\") next\n\n  if (substr(rest, 1, 7) == \"export \") {\n    rest = substr(rest, 8)\n  }\n\n  if (length(rest) == 0) fail(NR)\n\n  c = substr(rest, 1, 1)\n",
+     "cached_tokens": 0
+    },
+    {
+     "passed": false,
+     "capped": false,
+     "output": "FAIL rc\n  expected: 0\n  actual:   1\nFAIL lines\n  expected: $'export A\\nexport C\\nexport D\\nexport E\\nexport F\\nexport G\\nexport B\\nexport H\\nexport I'\n  actual:   ''\nFAIL A\n  expected: plain\\ value\n  actual:   ''\nFAIL B\n  expected: second\n  actual:   ''\nFAIL C\n  expected: a\\ \\ b\\ \n  actual:   ''\nFAIL D\n  expected: single\\ \\$HOME\\ \\`x\\`\\ \\\"q\\\"\n  actual:   ''\nFAIL E\n  expected: $'line1\\nline2 \"q\" back\\\\slash \\\\t $HOME'\n  actual:   ''\nFAIL H\n  expected: x\\'y\n  actual:   ''\nFAIL I\n  expected: $'\\tspaced'\n  actual:   ''\nFAIL line_count\n  expected: 1\n  actual:   0\nFAIL quoting_single\n  expected: 1\n  actual:   0\n14/25 passed\nfixture.env:13: invalid line",
+     "seconds": 68.0,
+     "completion_tokens": 19013,
+     "prompt_tokens": 1472,
+     "reply": "```bash\n#!/usr/bin/env bash\nDOTENV_FILE=\"$1\" awk '\nfunction fail(ln) {\n  printf \"%s:%d: invalid line\\n\", file, ln > \"/dev/stderr\"\n  bad = 1\n  exit 1\n}\n\nfunction is_alpha(c) {\n  return index(\"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_\", c) > 0\n}\n\nfunction is_key_char(c) {\n  return index(\"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_\", c) > 0\n}\n\nfunction trim_right(s,   c) {\n  while (length(s) > 0) {\n    c = substr(s, length(s), 1)\n    if (c == \" \" || c == \"\\t\") {\n      s = substr(s, 1, length(s) - 1)\n    } else {\n      break\n    }\n  }\n  return s\n}\n\nfunction comment_ok(s,   i, n, c) {\n  n = length(s)\n  i = 1\n  while (i <= n) {\n    c = substr(s, i, 1)\n    if (c == \" \" || c == \"\\t\") {\n      i++\n      continue\n    }\n    if (c == \"#\") return 1\n    return 0\n  }\n  return 1\n}\n\nfunction parse_single(raw,   body, idx, after) {\n  body = substr(raw, 2)\n  idx = index(body, sq)\n  if (idx == 0) return 0\n  after = substr(body, idx + 1)\n  if (!comment_ok(after)) return 0\n  outval = substr(body, 1, idx - 1)\n  return 1\n}\n\nfunction parse_double(raw,   i, n, c, nc, out, after) {\n  n = length(raw)\n  out = \"\"\n  i = 2\n  while (i <= n) {\n    c = substr(raw, i, 1)\n    if (c == bs) {\n      if (i == n) return 0\n      nc = substr(raw, i + 1, 1)\n      if (nc == \"n\") {\n        out = out \"\\n\"\n      } else if (nc == \"\\\"\") {\n        out = out \"\\\"\"\n      } else if (nc == bs) {\n        out = out bs\n      } else {\n        out = out bs nc\n      }\n      i += 2\n    } else if (c == \"\\\"\") {\n      after = substr(raw, i + 1)\n      if (!comment_ok(after)) return 0\n      outval = out\n      return 1\n    } else {\n      out = out c\n      i++\n    }\n  }\n  return 0\n}\n\nfunction parse_unquoted(raw,   idx, v) {\n  idx = index(raw, \" #\")\n  if (idx > 0) {\n    v = substr(raw, 1, idx - 1)\n  } else {\n    v = raw\n  }\n  outval = trim_right(v)\n  return 1\n}\n\nfunction shquote(s,   i, n, c, out) {\n  out = sq\n  n = length(s)\n  for (i = 1; i <= n; i++) {\n    c = substr(s, i, 1)\n    if (c == sq) {\n      out = out sq bs sq sq\n    } else {\n      out = out c\n    }\n  }\n  return out sq\n}\n\nBEGIN {\n  file = ENVIRON[\"DOTENV_FILE\"]\n  sq = \"\\047\"\n  bs = \"\\\\\"\n  bad = 0\n  nrec = 0\n}\n\n{\n  line = $0\n  n = length(line)\n  p = 1\n  while (p <= n) {\n    c = substr(line, p, 1)\n    if (c == \" \" || c == \"\\t\") {\n      p++\n    } else {\n      break\n    }\n  }\n  if (p > n) next\n\n  rest = substr(line, p)\n  if (substr(rest, 1, 1) == \"#\") next\n\n  if (substr(rest, 1, 7) == \"export \") {\n    rest = substr(rest, 8)\n  }\n\n  m = length(rest)\n  if (m == 0) fail(NR)\n\n  c = substr(rest, 1, 1)\n  if (!is_alpha(c)) fail(NR)\n\n  q = 2\n  while (q <= m) {\n    c = substr(rest, q, 1)\n    if (c == \"=\") break\n    if (!is_key_char(c)) fail(NR)\n    q++\n  }\n  if (q > m) fail(NR)\n\n  key = substr(rest, 1, q - 1)\n  raw = substr(rest, q + 1)\n\n  if (length(raw) > 0) {\n    c = substr(raw, 1, 1)\n    if (c == \" \" || c == \"\\t\") fail(NR)\n  }\n\n  if (length(raw) == 0) {\n    val = \"\"\n  } else {\n    c = substr(raw, 1, 1)\n    if (c == sq) {\n      if (!parse_single(raw)) fail(NR)\n      val = outval\n    } else if (c == \"\\\"\") {\n      if (!parse_double(raw)) fail(NR)\n      val = outval\n    } else {\n      parse_unquoted(raw)\n      val = outval\n    }\n  }\n\n  nrec++\n  keys[nrec] = key\n  vals[nrec] = val\n  last[key] = nrec\n}\n\nEND {\n  if (bad) exit 1\n  for (i = 1; i <= nrec; i++) {\n    if (last[keys[i]] == i) {\n      print \"export \" keys[i] \"=\" shquote(vals[i])\n    }\n  }\n}\n' \"$1\"\n```",
+     "cached_tokens": 384
+    }
+   ]
+  },
+  {
+   "id": "sh_retry",
+   "lang": "bash",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "18/18 passed",
+     "seconds": 97.4,
+     "completion_tokens": 26035,
+     "prompt_tokens": 474,
+     "reply": "```bash\n#!/usr/bin/env bash\n\nusage() {\n    printf 'usage: solution.sh [-n ATTEMPTS] [-d DELAY] [-b FACTOR] [-r CODES] -- COMMAND [ARGS...]\\n' >&2\n    exit 64\n}\n\nvalid_nonneg_number() {\n    [[ $1 =~ ^([0-9]+([.][0-9]+)?|[.][0-9]+)$ ]]\n}\n\nattempts=3\ndelay=1\nfactor=2\ncodes_spec=\"\"\nhas_codes=0\n\nwhile (($# > 0)); do\n    case $1 in\n        --)\n            shift\n            break\n            ;;\n        -n)\n            (($# >= 2)) || usage\n            attempts=$2\n            shift 2\n            ;;\n        -n*)\n            attempts=${1#-n}\n            shift\n            ;;\n        -d)\n            (($# >= 2)) || usage\n            delay=$2\n            shift 2\n            ;;\n        -d*)\n            delay=${1#-d}\n            shift\n            ;;\n        -b)\n            (($# >= 2)) || usage\n            factor=$2\n            shift 2\n            ;;\n        -b*)\n            factor=${1#-b}\n            shift\n            ;;\n        -r)\n            (($# >= 2)) || usage\n            codes_spec=$2\n            has_codes=1\n            shift 2\n            ;;\n        -r*)\n            codes_spec=${1#-r}\n            has_codes=1\n            shift\n            ;;\n        *)\n            usage\n            ;;\n    esac\ndone\n\nif (($# == 0)); then\n    usage\nfi\n\n[[ $attempts =~ ^[1-9][0-9]*$ ]] || usage\nvalid_nonneg_number \"$delay\" || usage\nvalid_nonneg_number \"$factor\" || usage\n\ndeclare -A retryable=()\n\nif ((has_codes)); then\n    [[ $codes_spec =~ ^[0-9]+(,[0-9]+)*$ ]] || usage\n\n    if ! LC_ALL=C awk -v s=\"$codes_spec\" '\n        BEGIN {\n            n = split(s, a, \",\")\n            for (i = 1; i <= n; i++) {\n                if (a[i] + 0 > 255) exit 1\n            }\n        }\n    '; then\n        usage\n    fi\n\n    IFS=',' read -ra code_parts <<< \"$codes_spec\"\n    for c in \"${code_parts[@]}\"; do\n        c_num=$((10#$c))\n        retryable[$c_num]=1\n    done\nfi\n\nattempt=1\n\nwhile :; do\n    if ((attempt == 1)); then\n        ( \"$@\" )\n    else\n        ( \"$@\" ) </dev/null\n    fi\n    rc=$?\n\n    if ((rc == 0)); then\n        exit 0\n    fi\n\n    if ((attempt >= attempts)); then\n        exit \"$rc\"\n    fi\n\n    if ((has_codes)) && [[ -z ${retryable[$rc]+x} ]]; then\n        exit \"$rc\"\n    fi\n\n    sleep_display=$(LC_ALL=C awk -v d=\"$delay\" 'BEGIN { printf \"%g\", d }')\n    printf 'retry: attempt %d/%d failed with exit code %d, sleeping %s s\\n' \\\n        \"$attempt\" \"$attempts\" \"$rc\" \"$sleep_display\" >&2\n\n    LC_ALL=C sleep \"$sleep_display\"\n\n    delay=$(LC_ALL=C awk -v d=\"$delay\" -v f=\"$factor\" 'BEGIN { printf \"%.15g\", d * f }')\n    attempt=$((attempt + 1))\ndone\n```",
+     "cached_tokens": 0
+    }
+   ]
+  },
+  {
+   "id": "sh_rotate",
+   "lang": "bash",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "10/10 passed",
+     "seconds": 165.5,
+     "completion_tokens": 22346,
+     "prompt_tokens": 367,
+     "reply": "```bash\n#!/usr/bin/env bash\nset -u\nexport LC_ALL=C\n\ndry_run=0\nkeep=7\n\nwhile getopts ':nk:' opt; do\n  case $opt in\n    n)\n      dry_run=1\n      ;;\n    k)\n      keep=$OPTARG\n      case $keep in\n        ''|*[!0-9]*)\n          printf 'Error: KEEP must be a non-negative integer: %s\\n' \"$keep\" >&2\n          exit 2\n          ;;\n      esac\n      ;;\n    :)\n      printf 'Error: option -%s requires an argument\\n' \"$OPTARG\" >&2\n      exit 2\n      ;;\n    \\?)\n      printf 'Error: unknown option -%s\\n' \"$OPTARG\" >&2\n      exit 2\n      ;;\n  esac\ndone\n\nshift $((OPTIND - 1))\n\nif [[ $# -ne 2 ]]; then\n  printf 'Usage: %s [-n] [-k KEEP] DIR PREFIX\\n' \"${0##*/}\" >&2\n  exit 2\nfi\n\nDIR=$1\nPREFIX=$2\n\nif [[ ! -d $DIR ]]; then\n  printf 'Error: missing directory: %s\\n' \"$DIR\" >&2\n  exit 2\nfi\n\nprefix_dash=\"${PREFIX}-\"\nprefix_len=${#prefix_dash}\n\nfind_root=$DIR\nif [[ $find_root == -* ]]; then\n  find_root=\"./$find_root\"\nfi\n\nmatches=()\nwhile IFS= read -r -d '' name; do\n  if [[ ${name:0:prefix_len} == \"$prefix_dash\" ]]; then\n    rest=${name:prefix_len}\n    if [[ $rest == [0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-[0-9][0-9][0-9][0-9][0-9][0-9].tar.gz ]]; then\n      matches+=(\"$name\")\n    fi\n  fi\ndone < <(find -H \"$find_root\" -mindepth 1 -maxdepth 1 -type f -printf '%f\\000')\n\nif (( ${#matches[@]} == 0 )); then\n  exit 0\nfi\n\nsorted=()\nwhile IFS= read -r -d '' name; do\n  sorted+=(\"$name\")\ndone < <(printf '%s\\000' \"${matches[@]}\" | sort -z)\n\nn=${#sorted[@]}\n\nkeep_norm=$(printf '%s' \"$keep\" | sed 's/^0*//')\nif [[ -z $keep_norm ]]; then\n  keep_norm=0\nfi\n\nn_len=${#n}\nk_len=${#keep_norm}\n\nif [[ $keep_norm == 0 ]]; then\n  k=0\nelif (( k_len > n_len )); then\n  k=$n\nelif (( k_len < n_len )); then\n  k=$((10#$keep_norm))\nelse\n  if [[ $keep_norm > $n ]]; then\n    k=$n\n  else\n    k=$((10#$keep_norm))\n  fi\nfi\n\ndeclare -a keep_flag=()\nfor ((i = 0; i < n; i++)); do\n  keep_flag[i]=0\ndone\n\nstart=$((n - k))\nfor ((i = start; i < n; i++)); do\n  keep_flag[i]=1\ndone\n\ndeclare -A seen_month=()\nmonths_kept=0\n\nfor ((i = n - 1; i >= 0 && months_kept < 4; i--)); do\n  name=${sorted[i]}\n  rest=${name:prefix_len}\n  month=${rest:0:6}\n\n  if [[ -z ${seen_month[$month]+x} ]]; then\n    seen_month[$month]=1\n    keep_flag[i]=1\n    months_kept=$((months_kept + 1))\n  fi\ndone\n\nfor ((i = 0; i < n; i++)); do\n  if (( keep_flag[i] == 0 )); then\n    printf 'delete %s\\n' \"${sorted[i]}\"\n    if (( dry_run == 0 )); then\n      rm -- \"$DIR/${sorted[i]}\"\n    fi\n  fi\ndone\n\nexit 0\n```",
+     "cached_tokens": 0
+    }
+   ]
+  },
+  {
+   "id": "sh_wordfreq",
+   "lang": "bash",
+   "attempts": [
+    {
+     "passed": true,
+     "capped": false,
+     "output": "14/14 passed",
+     "seconds": 112.4,
+     "completion_tokens": 15254,
+     "prompt_tokens": 312,
+     "reply": "```bash\n#!/usr/bin/env bash\nset -u\nexport LC_ALL=C\n\nusage() {\n    printf 'Usage: %s [-n N] [-i]\\n' \"${0##*/}\" >&2\n}\n\nset_n() {\n    local v=$1\n\n    if [[ ! $v =~ ^[0-9]+$ ]] || [[ $v =~ ^0+$ ]]; then\n        return 1\n    fi\n\n    # Normalize leading zeros without numeric overflow.\n    v=${v#\"${v%%[!0]*}\"}\n    N=$v\n}\n\nN=10\ncase_insensitive=0\nOPTIND=1\n\nwhile getopts \":n:i\" opt; do\n    case \"$opt\" in\n        n)\n            if ! set_n \"$OPTARG\"; then\n                usage\n                exit 2\n            fi\n            ;;\n        i)\n            case_insensitive=1\n            ;;\n        :)\n            usage\n            exit 2\n            ;;\n        \\?)\n            usage\n            exit 2\n            ;;\n    esac\ndone\n\nshift $((OPTIND - 1))\nif [ \"$#\" -ne 0 ]; then\n    usage\n    exit 2\nfi\n\nawk -v icase=\"$case_insensitive\" '\nBEGIN {\n    apos = sprintf(\"%c\", 39)\n    FS = \"[^A-Za-z0-9\" apos \"]+\"\n    lead = \"^\" apos \"+\"\n    trail = apos \"+$\"\n}\n{\n    for (i = 1; i <= NF; i++) {\n        w = $i\n        sub(lead, \"\", w)\n        sub(trail, \"\", w)\n\n        if (w == \"\")\n            continue\n\n        if (icase)\n            w = tolower(w)\n\n        count[w]++\n    }\n}\nEND {\n    for (w in count)\n        printf \"%d %s\\n\", count[w], w\n}\n' | sort -k1,1nr -k2,2 | awk -v n=\"$N\" '\nBEGIN {\n    nlen = length(n)\n}\n{\n    nr = NR \"\"\n    if (length(nr) < nlen ||\n        (length(nr) == nlen && (\"x\" nr) <= (\"x\" n)))\n        print\n}\n'\n```",
+     "cached_tokens": 0
+    }
+   ]
+  }
+ ]
+}

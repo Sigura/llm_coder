@@ -164,35 +164,35 @@ Solo columns: seeds solved at pass@2 (DeepSeek: seeds 2,3; its seed 1 lost 23 ta
 
 | task | lang | DS solo | Q8 solo | Q6 solo | Q8+rDS | Q8+rQ6 | Q6+rQ8 | DS+rQ8 | DS+rDS | Q6+rDS | PAIR | DS>DS | DS>DS keep | DS>DS tdd | PAIR-KT | DS>Q8 tdd | DS>Q6 | Q8>DS | Q8>DS tdd | Q8>Q8 | Q8>Q8 tdd | Q8>Q6 | Q6>DS | Q6>Q8 | Q6>Q6 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| sh_access_log | bash | 2/2 | 0/3 | 1/3 | 2 | 2 | 2 | 2 | 2 | 1 | 2 | 0 | 0 | 2 | 0 | 2 | 0 | 0 | 2 | 0 | 1 | 1 | 2 | 0 | 0 |
-| sh_csv_col | bash | 1/2 | 1/3 | 0/3 | 0 | 0 | 0 | 1 | 1 | 0 | 0 | 1 | 1 | 1 | 0 | 0 | 2 | 1 | 0 | 0 | 0 | 0 | 2 | 0 | 0 |
-| sh_e_ext_count | bash | 2/2 | 3/3 | 3/3 | 1 | 1 | 2 | 2 | 0 | 2 | 2 | 2 | 1 | 2 | 2 | 2 | 1 | 2 | 2 | 2 | 2 | 1 | 2 | 2 | 2 |
-| sh_e_lowercase | bash | 2/2 | 2/3 | 1/3 | 0 | 2 | 2 | 2 | 2 | 1 | 2 | 2 | 2 | 0 | 2 | 2 | 1 | 1 | 2 | 1 | 2 | 2 | 2 | 2 | 0 |
-| sh_e_replace | bash | 2/2 | 2/3 | 0/3 | 1 | 2 | 0 | 1 | 2 | 0 | 0 | 2 | 1 | 2 | 2 | 0 | 0 | 0 | 2 | 0 | 1 | 0 | 1 | 1 | 0 |
-| sh_env_export | bash | 1/2 | 1/3 | 0/3 | 0 | 0 | 0 | 2 | 1 | 0 | 0 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 1 | 0 | 2 | 0 | 0 |
-| sh_retry | bash | 0/2 | 0/3 | 2/3 | 2 | 1 | 0 | 2 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 0 |
-| sh_rotate | bash | 2/2 | 2/3 | 2/3 | 2 | 2 | 2 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 0 | 1 | 2 | 0 | 2 | 1 | 1 | 0 | 0 | 1 |
-| sh_wordfreq | bash | 2/2 | 1/3 | 2/3 | 1 | 0 | 2 | 2 | 2 | 2 | 1 | 0 | 2 | 2 | 2 | 2 | 1 | 2 | 2 | 2 | 0 | 0 | 2 | 2 | 0 |
-| kt_fix_money | kotlin | 1/2 | 2/3 | 1/3 | 1 | 2 | 2 | 1 | 1 | 1 | 0 | 2 | 2 | 2 | 1 | 1 | 2 | 2 | 2 | 0 | 2 | 1 | 1 | 2 | 0 |
-| kt_lru | kotlin | 2/2 | 1/3 | 2/3 | 2 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 1 | 2 | 2 | 2 | 2 | 0 | 1 | 0 | 2 | 2 | 1 |
-| kt_render | kotlin | 2/2 | 3/3 | 1/3 | 1 | 1 | 1 | 2 | 2 | 1 | 1 | 2 | 2 | 2 | 1 | 2 | 0 | 1 | 2 | 1 | 2 | 1 | 2 | 0 | 0 |
-| kt_tokens | kotlin | 2/2 | 2/3 | 0/3 | 2 | 2 | 0 | 2 | 2 | 0 | 2 | 1 | 2 | 2 | 1 | 2 | 0 | 2 | 2 | 0 | 2 | 0 | 2 | 0 | 1 |
-| py_apply_patch | python | 1/2 | 0/3 | 0/3 | 0 | 0 | 0 | 1 | 2 | 1 | 2 | 1 | 2 | 2 | 1 | 2 | 0 | 2 | 1 | 0 | 0 | 0 | 2 | 0 | 0 |
-| py_async_limit | python | 2/2 | 2/3 | 1/3 | 2 | 1 | 0 | 2 | 2 | 0 | 2 | 2 | 2 | 2 | 1 | 2 | 0 | 2 | 2 | 0 | 1 | 0 | 2 | 2 | 2 |
-| py_cron_next | python | 2/2 | 2/3 | 2/3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 1 | 1 | 2 | 0 | 2 | 2 | 2 | 2 | 0 |
-| py_e_config_merge | python | 2/2 | 3/3 | 3/3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
-| py_e_duration | python | 0/2 | 2/3 | 0/3 | 2 | 0 | 0 | 2 | 1 | 0 | 1 | 1 | 0 | 2 | 2 | 0 | 0 | 1 | 2 | 2 | 0 | 0 | 1 | 0 | 0 |
-| py_e_fix_paginate | python | 2/2 | 3/3 | 3/3 | 2 | 2 | 2 | 2 | 2 | 2 | 1 | 2 | 2 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
-| py_e_flatten | python | 1/2 | 0/3 | 0/3 | 0 | 0 | 0 | 2 | 2 | 0 | 2 | 2 | 0 | 2 | 0 | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |
-| py_e_logstats | python | 2/2 | 3/3 | 2/3 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 |
-| py_expr_eval | python | 1/2 | 0/3 | 0/3 | 0 | 0 | 0 | 2 | 1 | 0 | 0 | 1 | 1 | 2 | 0 | 2 | 0 | 1 | 2 | 1 | 1 | 0 | 2 | 1 | 0 |
-| py_fix_lru | python | 2/2 | 3/3 | 1/3 | 2 | 2 | 0 | 2 | 2 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 1 |
-| py_fix_merge_intervals | python | 2/2 | 2/3 | 0/3 | 1 | 0 | 0 | 2 | 2 | 0 | 0 | 2 | 2 | 2 | 0 | 2 | 0 | 2 | 2 | 1 | 1 | 0 | 2 | 1 | 0 |
-| py_grid_route | python | 2/2 | 1/3 | 1/3 | 1 | 0 | 1 | 2 | 2 | 2 | 1 | 2 | 2 | 2 | 0 | 0 | 1 | 2 | 1 | 2 | 2 | 2 | 2 | 2 | 1 |
-| py_ini_interp | python | 1/2 | 3/3 | 0/3 | 2 | 2 | 1 | 1 | 2 | 2 | 0 | 2 | 2 | 0 | 0 | 0 | 0 | 2 | 0 | 1 | 2 | 0 | 0 | 1 | 0 |
-| py_semver_range | python | 2/2 | 1/3 | 0/3 | 0 | 1 | 0 | 2 | 1 | 0 | 1 | 0 | 1 | 1 | 0 | 0 | 0 | 2 | 1 | 1 | 0 | 0 | 2 | 0 | 0 |
-| py_shell_split | python | 2/2 | 0/3 | 0/3 | 1 | 1 | 0 | 2 | 1 | 0 | 0 | 2 | 2 | 0 | 1 | 0 | 0 | 2 | 1 | 0 | 2 | 0 | 1 | 1 | 0 |
-| py_typed_load | python | 1/2 | 2/3 | 0/3 | 2 | 2 | 0 | 1 | 2 | 0 | 2 | 1 | 1 | 2 | 2 | 1 | 1 | 2 | 2 | 2 | 0 | 0 | 1 | 0 | 0 |
+| [sh_access_log](tasks/21-small-sh_access_log.md) | bash | 2/2 | 0/3 | 1/3 | 2 | 2 | 2 | 2 | 2 | 1 | 2 | 0 | 0 | 2 | 0 | 2 | 0 | 0 | 2 | 0 | 1 | 1 | 2 | 0 | 0 |
+| [sh_csv_col](tasks/22-small-sh_csv_col.md) | bash | 1/2 | 1/3 | 0/3 | 0 | 0 | 0 | 1 | 1 | 0 | 0 | 1 | 1 | 1 | 0 | 0 | 2 | 1 | 0 | 0 | 0 | 0 | 2 | 0 | 0 |
+| [sh_e_ext_count](tasks/23-small-sh_e_ext_count.md) | bash | 2/2 | 3/3 | 3/3 | 1 | 1 | 2 | 2 | 0 | 2 | 2 | 2 | 1 | 2 | 2 | 2 | 1 | 2 | 2 | 2 | 2 | 1 | 2 | 2 | 2 |
+| [sh_e_lowercase](tasks/24-small-sh_e_lowercase.md) | bash | 2/2 | 2/3 | 1/3 | 0 | 2 | 2 | 2 | 2 | 1 | 2 | 2 | 2 | 0 | 2 | 2 | 1 | 1 | 2 | 1 | 2 | 2 | 2 | 2 | 0 |
+| [sh_e_replace](tasks/25-small-sh_e_replace.md) | bash | 2/2 | 2/3 | 0/3 | 1 | 2 | 0 | 1 | 2 | 0 | 0 | 2 | 1 | 2 | 2 | 0 | 0 | 0 | 2 | 0 | 1 | 0 | 1 | 1 | 0 |
+| [sh_env_export](tasks/26-small-sh_env_export.md) | bash | 1/2 | 1/3 | 0/3 | 0 | 0 | 0 | 2 | 1 | 0 | 0 | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 1 | 0 | 2 | 0 | 0 |
+| [sh_retry](tasks/27-small-sh_retry.md) | bash | 0/2 | 0/3 | 2/3 | 2 | 1 | 0 | 2 | 0 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 0 | 0 | 0 | 0 |
+| [sh_rotate](tasks/28-small-sh_rotate.md) | bash | 2/2 | 2/3 | 2/3 | 2 | 2 | 2 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 0 | 1 | 2 | 0 | 2 | 1 | 1 | 0 | 0 | 1 |
+| [sh_wordfreq](tasks/29-small-sh_wordfreq.md) | bash | 2/2 | 1/3 | 2/3 | 1 | 0 | 2 | 2 | 2 | 2 | 1 | 0 | 2 | 2 | 2 | 2 | 1 | 2 | 2 | 2 | 0 | 0 | 2 | 2 | 0 |
+| [kt_fix_money](tasks/01-small-kt_fix_money.md) | kotlin | 1/2 | 2/3 | 1/3 | 1 | 2 | 2 | 1 | 1 | 1 | 0 | 2 | 2 | 2 | 1 | 1 | 2 | 2 | 2 | 0 | 2 | 1 | 1 | 2 | 0 |
+| [kt_lru](tasks/02-small-kt_lru.md) | kotlin | 2/2 | 1/3 | 2/3 | 2 | 0 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 1 | 2 | 2 | 2 | 2 | 0 | 1 | 0 | 2 | 2 | 1 |
+| [kt_render](tasks/03-small-kt_render.md) | kotlin | 2/2 | 3/3 | 1/3 | 1 | 1 | 1 | 2 | 2 | 1 | 1 | 2 | 2 | 2 | 1 | 2 | 0 | 1 | 2 | 1 | 2 | 1 | 2 | 0 | 0 |
+| [kt_tokens](tasks/04-small-kt_tokens.md) | kotlin | 2/2 | 2/3 | 0/3 | 2 | 2 | 0 | 2 | 2 | 0 | 2 | 1 | 2 | 2 | 1 | 2 | 0 | 2 | 2 | 0 | 2 | 0 | 2 | 0 | 1 |
+| [py_apply_patch](tasks/05-small-py_apply_patch.md) | python | 1/2 | 0/3 | 0/3 | 0 | 0 | 0 | 1 | 2 | 1 | 2 | 1 | 2 | 2 | 1 | 2 | 0 | 2 | 1 | 0 | 0 | 0 | 2 | 0 | 0 |
+| [py_async_limit](tasks/06-small-py_async_limit.md) | python | 2/2 | 2/3 | 1/3 | 2 | 1 | 0 | 2 | 2 | 0 | 2 | 2 | 2 | 2 | 1 | 2 | 0 | 2 | 2 | 0 | 1 | 0 | 2 | 2 | 2 |
+| [py_cron_next](tasks/07-small-py_cron_next.md) | python | 2/2 | 2/3 | 2/3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 1 | 1 | 2 | 0 | 2 | 2 | 2 | 2 | 0 |
+| [py_e_config_merge](tasks/08-small-py_e_config_merge.md) | python | 2/2 | 3/3 | 3/3 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
+| [py_e_duration](tasks/09-small-py_e_duration.md) | python | 0/2 | 2/3 | 0/3 | 2 | 0 | 0 | 2 | 1 | 0 | 1 | 1 | 0 | 2 | 2 | 0 | 0 | 1 | 2 | 2 | 0 | 0 | 1 | 0 | 0 |
+| [py_e_fix_paginate](tasks/10-small-py_e_fix_paginate.md) | python | 2/2 | 3/3 | 3/3 | 2 | 2 | 2 | 2 | 2 | 2 | 1 | 2 | 2 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
+| [py_e_flatten](tasks/11-small-py_e_flatten.md) | python | 1/2 | 0/3 | 0/3 | 0 | 0 | 0 | 2 | 2 | 0 | 2 | 2 | 0 | 2 | 0 | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 |
+| [py_e_logstats](tasks/12-small-py_e_logstats.md) | python | 2/2 | 3/3 | 2/3 | 0 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 |
+| [py_expr_eval](tasks/13-small-py_expr_eval.md) | python | 1/2 | 0/3 | 0/3 | 0 | 0 | 0 | 2 | 1 | 0 | 0 | 1 | 1 | 2 | 0 | 2 | 0 | 1 | 2 | 1 | 1 | 0 | 2 | 1 | 0 |
+| [py_fix_lru](tasks/14-small-py_fix_lru.md) | python | 2/2 | 3/3 | 1/3 | 2 | 2 | 0 | 2 | 2 | 1 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 1 |
+| [py_fix_merge_intervals](tasks/15-small-py_fix_merge_intervals.md) | python | 2/2 | 2/3 | 0/3 | 1 | 0 | 0 | 2 | 2 | 0 | 0 | 2 | 2 | 2 | 0 | 2 | 0 | 2 | 2 | 1 | 1 | 0 | 2 | 1 | 0 |
+| [py_grid_route](tasks/16-small-py_grid_route.md) | python | 2/2 | 1/3 | 1/3 | 1 | 0 | 1 | 2 | 2 | 2 | 1 | 2 | 2 | 2 | 0 | 0 | 1 | 2 | 1 | 2 | 2 | 2 | 2 | 2 | 1 |
+| [py_ini_interp](tasks/17-small-py_ini_interp.md) | python | 1/2 | 3/3 | 0/3 | 2 | 2 | 1 | 1 | 2 | 2 | 0 | 2 | 2 | 0 | 0 | 0 | 0 | 2 | 0 | 1 | 2 | 0 | 0 | 1 | 0 |
+| [py_semver_range](tasks/18-small-py_semver_range.md) | python | 2/2 | 1/3 | 0/3 | 0 | 1 | 0 | 2 | 1 | 0 | 1 | 0 | 1 | 1 | 0 | 0 | 0 | 2 | 1 | 1 | 0 | 0 | 2 | 0 | 0 |
+| [py_shell_split](tasks/19-small-py_shell_split.md) | python | 2/2 | 0/3 | 0/3 | 1 | 1 | 0 | 2 | 1 | 0 | 0 | 2 | 2 | 0 | 1 | 0 | 0 | 2 | 1 | 0 | 2 | 0 | 1 | 1 | 0 |
+| [py_typed_load](tasks/20-small-py_typed_load.md) | python | 1/2 | 2/3 | 0/3 | 2 | 2 | 0 | 1 | 2 | 0 | 2 | 1 | 1 | 2 | 2 | 1 | 1 | 2 | 2 | 2 | 0 | 0 | 1 | 0 | 0 |
 
 ## Tests-first (V4, `--tests-first`)
 
@@ -254,12 +254,12 @@ Per task (attempts: + passed, - failed; last attempt's hidden tests):
 
 | task | DeepSeek alone | DS + Qwen3.8 review | nav DS + driver DS | nav Qwen3.8 + driver DS | DS + DeepSeek review |
 |---|---|---|---|---|---|
-| kt_cache_render | -+ | + | + | + | + |
-| py_patcher | -- 25/29 | -+ | -+ | -- 28/29 | -- 28/29 |
-| py_release | -- 26/28 | -- 25/28 | -- 26/28 | -- 27/28 | -- 27/28 |
-| py_scheduler | -- 18/28 | + | -+ | -+ | + |
-| sh_log_report | -+ | -- 39/41 | -+ | -- usage error | -- 39/41 |
-| sh_ops | -- usage error | -- fixture parse error | -- 70/71 | -- runtime error | -- 70/71 |
+| [kt_cache_render](tasks/30-joined-kt_cache_render.md) | -+ | + | + | + | + |
+| [py_patcher](tasks/31-joined-py_patcher.md) | -- 25/29 | -+ | -+ | -- 28/29 | -- 28/29 |
+| [py_release](tasks/32-joined-py_release.md) | -- 26/28 | -- 25/28 | -- 26/28 | -- 27/28 | -- 27/28 |
+| [py_scheduler](tasks/33-joined-py_scheduler.md) | -- 18/28 | + | -+ | -+ | + |
+| [sh_log_report](tasks/34-joined-sh_log_report.md) | -+ | -- 39/41 | -+ | -- usage error | -- 39/41 |
+| [sh_ops](tasks/35-joined-sh_ops.md) | -- usage error | -- fixture parse error | -- 70/71 | -- runtime error | -- 70/71 |
 
 Readout (one seed, 6 tasks: indicative only; times overlap, since two runs shared KT's slots most of the time):
 - The harder tasks separate the second look from solo by quality more than by solved tasks: +0.07 (review) and +0.12
@@ -276,7 +276,7 @@ Readout (one seed, 6 tasks: indicative only; times overlap, since two runs share
 
 ## Joined tasks 2, seed 1 (Nov 26-27)
 
-6 more composite tasks (stack/eval/tasks-joined2: py_splitter, py_table, py_build, sh_files, sh_net, kt_booking; 18-60
+6 more composite tasks (stack/eval/tasks-joined2: [py_splitter](tasks/38-joined-py_splitter.md), [py_table](tasks/39-joined-py_table.md), [py_build](tasks/37-joined-py_build.md), [sh_files](tasks/40-joined-sh_files.md), [sh_net](tasks/41-joined-sh_net.md), [kt_booking](tasks/36-joined-kt_booking.md); 18-60
 hidden tests per task), built like tasks-joined. Each reference passes its tests, and the tests catch every planted bug
 that changes behaviour. Seed 1 of DeepSeek alone, DS + Qwen3.8 review, the DS>DS pair, and (new on joined tasks)
 DS + DeepSeek review (reviewer on KT :8080, no thinking, temperature 0.2, 600 tokens, as in matrix #2). Launchers
@@ -294,12 +294,12 @@ Per task (attempts: + passed, - failed; last attempt's hidden tests):
 
 | task | DeepSeek alone | DS + Qwen3.8 review | nav DS + driver DS | DS + DeepSeek review |
 |---|---|---|---|---|
-| kt_booking | + | -+ | + | -- 14/19 |
-| py_build | + | -+ | + | -- 17/18 |
-| py_splitter | -+ | -- 20/21 | + | -- 20/21 |
-| py_table | -- 19/20 | -+ | -+ | -+ |
-| sh_files | -- runtime error (52/57) | -- 54/57 | -+ | + |
-| sh_net | -- 49/60 | + | -- 47/60 | -+ |
+| [kt_booking](tasks/36-joined-kt_booking.md) | + | -+ | + | -- 14/19 |
+| [py_build](tasks/37-joined-py_build.md) | + | -+ | + | -- 17/18 |
+| [py_splitter](tasks/38-joined-py_splitter.md) | -+ | -- 20/21 | + | -- 20/21 |
+| [py_table](tasks/39-joined-py_table.md) | -- 19/20 | -+ | -+ | -+ |
+| [sh_files](tasks/40-joined-sh_files.md) | -- runtime error (52/57) | -- 54/57 | -+ | + |
+| [sh_net](tasks/41-joined-sh_net.md) | -- 49/60 | + | -- 47/60 | -+ |
 
 Readout (one seed):
 - These tasks are easier than tasks-joined for DeepSeek alone (3 of 6 solved, quality 0.947, vs 2 and 0.867), so the
@@ -324,9 +324,9 @@ Pooled over the 12 joined tasks (tasks-joined + tasks-joined2, seed 1):
 | DeepSeek + DeepSeek review | 3 | 5 | 0.958 | 387 min | 77 |
 
 Paired per task against DeepSeek alone (tasks gained / lost): DS>DS pair +4 / −0, DS + Qwen3.8 review +4 / −2
-(py_splitter, sh_log_report), DS + DeepSeek review +4 / −4 (kt_booking, py_build, py_splitter, sh_log_report). Pair vs
+(py_splitter, [sh_log_report](tasks/34-joined-sh_log_report.md)), DS + DeepSeek review +4 / −4 (kt_booking, py_build, py_splitter, sh_log_report). Pair vs
 Qwen3.8 review: the pair alone solves py_splitter, sh_files and sh_log_report, the review alone sh_net. 10 of 12 tasks
-are solved by some setup; py_release and sh_ops by none (near misses: 25-27/28, 70/71).
+are solved by some setup; [py_release](tasks/32-joined-py_release.md) and [sh_ops](tasks/35-joined-sh_ops.md) by none (near misses: 25-27/28, 70/71).
 Later, with 4 rounds, py_release was solved in 3 of 4 task-runs and sh_ops in 1 of 4
 ([rounds-study.md](rounds-study.md), Task by task).
 
@@ -347,13 +347,13 @@ distinct stored solutions that passed them against the navigators' test files th
 (written from the task text alone, as in EvalPlus; kept only if the reference passes them twice in a row, since some
 write to fixed /tmp paths). Results: llm/results/thinking-check/hidden-test-audit.json.
 
-- 9 of 28 audited tasks: no passing solution fails any extra test (py_e_config_merge, py_e_fix_paginate,
-  py_fix_merge_intervals, py_shell_split, sh_e_ext_count, sh_env_export, sh_wordfreq, kt_render, kt_tokens).
+- 9 of 28 audited tasks: no passing solution fails any extra test ([py_e_config_merge](tasks/08-small-py_e_config_merge.md), [py_e_fix_paginate](tasks/10-small-py_e_fix_paginate.md),
+  [py_fix_merge_intervals](tasks/15-small-py_fix_merge_intervals.md), [py_shell_split](tasks/19-small-py_shell_split.md), [sh_e_ext_count](tasks/23-small-sh_e_ext_count.md), [sh_env_export](tasks/26-small-sh_env_export.md), [sh_wordfreq](tasks/29-small-sh_wordfreq.md), [kt_render](tasks/03-small-kt_render.md), [kt_tokens](tasks/04-small-kt_tokens.md)).
 - Real gaps, where the task text states the behaviour the hidden tests skip:
-  py_e_flatten 20 of 35 passing solutions (non-string keys must raise), py_e_logstats 20 of 51 (empty message),
-  py_typed_load 13 of 52 (error path of an unknown key at the root), kt_lru 10 of 57 (`contains` true for a
+  [py_e_flatten](tasks/11-small-py_e_flatten.md) 20 of 35 passing solutions (non-string keys must raise), [py_e_logstats](tasks/12-small-py_e_logstats.md) 20 of 51 (empty message),
+  [py_typed_load](tasks/20-small-py_typed_load.md) 13 of 52 (error path of an unknown key at the root), [kt_lru](tasks/02-small-kt_lru.md) 10 of 57 (`contains` true for a
   null value, stated in the task).
-- Mostly ambiguity, not a gap: sh_e_replace 37 of 47 fail a test of bundled flags (`-nb`), which the usage line
+- Mostly ambiguity, not a gap: [sh_e_replace](tasks/25-small-sh_e_replace.md) 37 of 47 fail a test of bundled flags (`-nb`), which the usage line
   `[-n] [-b]` does not promise.
 - Smaller counts (1-11 solutions) in 14 other tasks are not yet sorted into gap vs ambiguity.
 
