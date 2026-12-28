@@ -34,7 +34,8 @@ load_key() {
     [[ -s $1 ]] || { echo "key file $1 missing or empty (mounted? devbox mount ~/.config/devbox/llm)" >&2; exit 1; }
     local k
     k=$(tr -d '\r\n' <"$1")
-    CODING_EVAL_API_KEY=${k#*=}
+    [[ $k =~ ^[A-Za-z_][A-Za-z0-9_]*=[^=] ]] && k=${k#*=}
+    CODING_EVAL_API_KEY=$k
     export CODING_EVAL_API_KEY
 }
 
